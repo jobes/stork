@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 class StorkNavigationTile extends StatelessWidget {
   final String title;
   final String? subtitle;
+  final Color? subtitleColor;
   final IconData icon;
   final VoidCallback onTap;
   final bool highlighted;
@@ -12,6 +13,7 @@ class StorkNavigationTile extends StatelessWidget {
     super.key,
     required this.title,
     this.subtitle,
+    this.subtitleColor,
     required this.icon,
     required this.onTap,
     this.highlighted = false,
@@ -47,7 +49,9 @@ class StorkNavigationTile extends StatelessWidget {
               subtitle!,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.bodySmall?.copyWith(color: secondary),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: subtitleColor ?? secondary,
+              ),
             ),
       trailing: const Icon(Icons.chevron_right_rounded),
       onTap: onTap,

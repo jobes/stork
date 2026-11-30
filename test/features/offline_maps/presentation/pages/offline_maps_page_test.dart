@@ -1,5 +1,3 @@
-import '../../../../support/prepared_map_style.dart';
-
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -8,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:maplibre/maplibre.dart';
 import 'package:maplibre_platform_interface/maplibre_platform_interface.dart'
     as platform;
-import 'package:stork/core/services/style_provider.dart';
+import 'package:stork/features/offline_maps/presentation/providers/offline_map_style_provider.dart';
 import 'package:stork/features/offline_maps/domain/offline_maps_state.dart';
 import 'package:stork/features/offline_maps/presentation/pages/offline_maps_page.dart';
 import 'package:stork/features/offline_maps/presentation/providers/offline_maps_provider.dart';
@@ -78,8 +76,8 @@ Future<_OfflineMaps> _pumpPage(WidgetTester tester) async {
     ProviderScope(
       overrides: [
         offlineMapsProvider.overrideWith(() => maps),
-        mapStyleProvider.overrideWith(
-          (ref) => Completer<PreparedMapStyle>().future,
+        offlineMapStyleProvider.overrideWith(
+          (ref) => Completer<String>().future,
         ),
       ],
       child: const MaterialApp(
@@ -105,9 +103,8 @@ void main() {
         ProviderScope(
           overrides: [
             offlineMapsProvider.overrideWith(() => maps),
-            mapStyleProvider.overrideWith(
-              (_) async =>
-                  testPreparedStyle('{"version":8,"sources":{},"layers":[]}'),
+            offlineMapStyleProvider.overrideWith(
+              (_) async => '{"version":8,"sources":{},"layers":[]}',
             ),
           ],
           child: const MaterialApp(
