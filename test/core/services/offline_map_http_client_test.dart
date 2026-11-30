@@ -75,6 +75,71 @@ void main() {
     },
   );
 
+  for (final status in [200, 404, 503]) {
+    test(
+      'cancels an unfinished HTTP $status body and preserves its status',
+      () async {
+        var attempts = 0;
+        var cancellations = 0;
+        final client = OfflineMapHttpClient(
+          retryDelay: Duration.zero,
+          inner: MockClient.streaming((request, body) async {
+            attempts++;
+            final responseBody = StreamController<List<int>>(
+              onCancel: () => cancellations++,
+            );
+            return http.StreamedResponse(
+              responseBody.stream,
+              status,
+              headers: {'content-length': '1000000000000'},
+              reasonPhrase: 'Unexpected response',
+            );
+          }),
+        );
+        addTearDown(client.close);
+        final response = await client
+            .get(uri)
+            .timeout(const Duration(seconds: 2));
+        expect(response.statusCode, status);
+        expect(response.bodyBytes, isEmpty);
+        expect(response.reasonPhrase, 'Unexpected response');
+        expect(response.headers['content-length'], '1000000000000');
+        expect(attempts, status == 503 ? 3 : 1);
+        expect(cancellations, attempts);
+      },
+    );
+  }
+
+  test(
+    'cancels a transient error body before retrying a valid range',
+    () async {
+      var attempts = 0;
+      var cancellations = 0;
+      final client = OfflineMapHttpClient(
+        retryDelay: Duration.zero,
+        inner: MockClient.streaming((request, body) async {
+          attempts++;
+          if (attempts == 1) {
+            return http.StreamedResponse(
+              StreamController<List<int>>(onCancel: () => cancellations++)
+                  .stream,
+              503,
+            );
+          }
+          return http.StreamedResponse(Stream.value([1, 2, 3]), 206);
+        }),
+      );
+      addTearDown(client.close);
+      final response = await client
+          .get(uri)
+          .timeout(const Duration(seconds: 2));
+      expect(response.statusCode, 206);
+      expect(response.bodyBytes, [1, 2, 3]);
+      expect(attempts, 2);
+      expect(cancellations, 1);
+    },
+  );
+
   test('permanent network failure stops after three attempts', () async {
     var attempts = 0;
     final client = OfflineMapHttpClient(

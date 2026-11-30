@@ -47,7 +47,15 @@ class OfflineMapHttpClient extends http.BaseClient {
             ..maxRedirects = request.maxRedirects;
       try {
         final response = await _inner.send(retry);
-        final bytes = await response.stream.toBytes();
+        final List<int> bytes;
+        if (response.statusCode == HttpStatus.partialContent) {
+          bytes = await response.stream.toBytes();
+        } else {
+          // A server ignoring Range may send the entire planet archive. Cancel
+          // unexpected bodies and leave status validation to PMTiles.
+          await response.stream.listen(null).cancel();
+          bytes = const [];
+        }
         if (_closed) {
           throw http.ClientException('Download stopped', request.url);
         }
