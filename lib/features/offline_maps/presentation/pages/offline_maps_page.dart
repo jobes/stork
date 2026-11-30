@@ -9,7 +9,7 @@ import 'dart:math';
 
 import '../../../../core/utils/number_formatter.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../../core/services/style_provider.dart';
+import '../providers/offline_map_style_provider.dart';
 import '../providers/offline_maps_provider.dart';
 import '../../domain/offline_maps_state.dart';
 
@@ -151,7 +151,7 @@ class _OfflineMapsPageState extends ConsumerState<OfflineMapsPage> {
     OfflineMapsNotifier notifier,
     AppLocalizations l10n,
   ) {
-    final styleAsync = ref.watch(mapStyleProvider);
+    final styleAsync = ref.watch(offlineMapStyleProvider);
 
     return Stack(
       key: _mapKey,
@@ -163,7 +163,7 @@ class _OfflineMapsPageState extends ConsumerState<OfflineMapsPage> {
                 center: Geographic(lon: 0, lat: 0),
                 zoom: 1,
               ),
-              style: MapStyle.json(style.json),
+              style: MapStyle.json(style),
               minZoom: 1,
               maxZoom: 6,
               movements: _shouldDisableMapGestures

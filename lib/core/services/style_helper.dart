@@ -1,4 +1,16 @@
 class StyleHelper {
+  /// Keeps only the OpenStreetMap base map, without aviation data or terrain.
+  static void keepBaseMapOnly(Map<String, dynamic> style) {
+    final sources = style['sources'] as Map<String, dynamic>;
+    sources.removeWhere((id, _) => id != 'protomaps');
+    final layers = style['layers'] as List<dynamic>;
+    layers.removeWhere(
+      (layer) =>
+          layer['source'] != 'protomaps' && layer['type'] != 'background',
+    );
+    style.remove('terrain');
+  }
+
   static dynamic scaleTextSize(dynamic textSize, double fontSize) {
     if (fontSize == 1.0) return textSize;
 

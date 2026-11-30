@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -47,14 +48,27 @@ class MapDrawer extends ConsumerWidget {
         ? null
         : ref.watch(
             offlineMapsProvider.select((state) {
-              if (state.isDownloading) return l10n.menuOfflineDownloading;
-              if (state.hasError) return l10n.downloadError;
+              if (state.isDownloading) {
+                return (label: l10n.menuOfflineDownloading, isOld: false);
+              }
+              if (state.hasError) {
+                return (label: l10n.downloadError, isOld: false);
+              }
               if (state.regions.isEmpty) return null;
-              if (!state.isDownloaded) return l10n.offlineMapsDownloadRequired;
+              if (!state.isDownloaded) {
+                return (label: l10n.offlineMapsDownloadRequired, isOld: false);
+              }
               final date = state.downloadDate;
-              return date == null
-                  ? l10n.offlineMapsReady
-                  : l10n.menuOfflineDownloaded(date);
+              return (
+                label: date == null
+                    ? l10n.offlineMapsReady
+                    : l10n.menuOfflineDownloaded(date),
+                isOld:
+                    date != null &&
+                    date.isBefore(
+                      clock.now().subtract(const Duration(days: 30)),
+                    ),
+              );
             }),
           );
 
@@ -165,7 +179,10 @@ class MapDrawer extends ConsumerWidget {
                 StorkNavigationTile(
                   icon: Icons.map_outlined,
                   title: l10n.offlineMaps,
-                  subtitle: offlineStatus,
+                  subtitle: offlineStatus?.label,
+                  subtitleColor: offlineStatus?.isOld == true
+                      ? colors.error
+                      : null,
                   onTap: () => open('/offline-maps'),
                 ),
               StorkNavigationTile(

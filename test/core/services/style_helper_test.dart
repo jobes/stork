@@ -36,6 +36,28 @@ void main() {
     }
   });
 
+  test('offline style retains only OSM layers and removes terrain', () async {
+    final raw = await rootBundle.loadString('assets/openaip/styles.json');
+    final style = jsonDecode(raw) as Map<String, dynamic>;
+    final originalLayers = style['layers'] as List<dynamic>;
+    final baseLayerIds = originalLayers
+        .where(
+          (layer) =>
+              layer['source'] == 'protomaps' || layer['type'] == 'background',
+        )
+        .map((layer) => layer['id'])
+        .toList();
+
+    StyleHelper.keepBaseMapOnly(style);
+
+    expect((style['sources'] as Map).keys, ['protomaps']);
+    expect(style.containsKey('terrain'), isFalse);
+    expect((style['layers'] as List).map((layer) => layer['id']), baseLayerIds);
+    expect(baseLayerIds, isNotEmpty);
+    expect(style['glyphs'], isNotNull);
+    expect(style['sprite'], isNotNull);
+  });
+
   group('StyleHelper.scaleTextSize', () {
     test('scales simple numeric values', () {
       expect(StyleHelper.scaleTextSize(12, 1.5), 18.0);
