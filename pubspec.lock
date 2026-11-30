@@ -1318,10 +1318,10 @@ packages:
     dependency: "direct main"
     description:
       name: textf
-      sha256: bb1e4cc024c3e91fe9ebd7c0c59615cdc56cbaa18e94d0718eefa6eb52d8a1c9
+      sha256: "4bd6807330df8a8ce11f807cf815925cc7c48e113d0298677afa0382a725035d"
       url: "https://pub.dev"
     source: hosted
-    version: "2.0.2"
+    version: "2.1.0"
   typed_data:
     dependency: transitive
     description:
