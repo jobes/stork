@@ -40,7 +40,9 @@ Regions are defined by two geographic points: Northwest and Southeast. The syste
 The download process is optimized for efficiency and reliability:
 - **Batch Processing**: Tiles are processed in large batches (up to 5000 tiles) to reduce database overhead.
 - **PMTiles Archives**: The system fetches data from PMTiles archives. By ordering tiles by their internal PMTiles ID, the engine can utilize HTTP Range Requests to fetch multiple sequential tiles in a single network request.
-- **Concurrent Archive Access**: Downloads for different layers (e.g., Protomaps and Terrain) run concurrently to maximize bandwidth utilization.
+- **Bounded Concurrency**: Downloads for the three layers run concurrently, but each archive is read in chunks of at most 16 tile IDs. A download-owned native HTTP client limits connections to four per host, independently of the live map's archive clients.
+- **Network Recovery**: Range requests have a 15-second connection timeout and a 60-second request deadline. Temporary network/TLS failures and HTTP 408, 429, and 5xx responses are retried up to three attempts. Each range body is buffered before it reaches PMTiles so a retry cannot mix partial responses.
+- **Failure and Cancellation**: A failed layer aborts the remaining download requests. Cancellation closes only the download's client and joins the producers and database writer before cleanup.
 - **Fallback Mechanism**: If a batch download fails (e.g., due to missing tiles in the source archive), the system recursively splits the batch to identify and skip problematic tiles while successfully downloading the rest.
 
 ### Airspace & Airport Metadata
@@ -50,7 +52,7 @@ A unique feature of the Stork offline system is the two-stage metadata acquisiti
 3. **Local Storage**: These features are parsed and stored in the local database, allowing the map to display interactive aeronautical details even when offline. For more information on how this data is modeled, parsed, and accessed, see the [Aeronautical Metadata and Map Interaction](aeronautical-metadata.md) documentation.
 
 ## Performance Optimizations
-- **Sequential Writes**: Database updates are batched (50 tiles per transaction) to ensure high write performance.
+- **Sequential Writes**: The first completed tile is stored immediately. Subsequent arrivals flush after 50 tiles or when at least 500 ms have elapsed since the last write, with a final flush at the end of the batch. This makes early progress visible while retaining batched writes.
 - **Memory Management**: The system uses streams to process tile data, preventing large chunks of raw data from bloating the application's memory footprint during intensive downloads.
 - **UI Responsiveness**: Progress is polled at 1-second intervals from the database, ensuring the UI stays updated without blocking the main thread with frequent state changes.
 

@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -388,6 +389,34 @@ void main() {
       expect(tiles.where((tile) => tile.highlighted).single.title, 'Route');
     },
   );
+
+  for (final age in [29, 30, 31]) {
+    testWidgets('offline date warning for $age day old maps', (tester) async {
+      final now = DateTime(2026, 11, 30, 12);
+      await withClock(Clock.fixed(now), () async {
+        await _pumpDrawer(
+          tester,
+          maps: OfflineMapsState(
+            regions: [area],
+            isDownloaded: true,
+            downloadDate: now.subtract(Duration(days: age)),
+          ),
+        );
+
+        final tile = find.widgetWithText(StorkNavigationTile, 'Offline maps');
+        final subtitle = find.descendant(
+          of: tile,
+          matching: find.textContaining('Downloaded'),
+        );
+        final context = tester.element(tile);
+        final colors = Theme.of(context).colorScheme;
+        expect(
+          tester.widget<Text>(subtitle).style?.color,
+          age > 30 ? colors.error : colors.onSurfaceVariant,
+        );
+      });
+    });
+  }
 
   testWidgets('formats the download date in Slovak', (tester) async {
     await _pumpDrawer(

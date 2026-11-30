@@ -5,6 +5,9 @@ import 'package:pmtiles/pmtiles.dart';
 
 import 'database/database_service.dart';
 import 'map_assets_server.dart';
+import 'offline_map_http_client.dart';
+
+import 'package:http/http.dart' as http;
 
 /// Service responsible for downloading map tiles for offline use.
 ///
@@ -13,9 +16,8 @@ import 'map_assets_server.dart';
 ///   This ensures that tiles within a single batch are sequential in their respective
 ///   PMTiles archives, enabling the library to optimize network usage through
 ///   HTTP Range Requests (fetching multiple tiles in one request).
-/// - The implementation prioritizes sequential range requests over archive-level
-///   parallelism. Since internet bandwidth is shared, minimizing HTTP overhead
-///   via range requests is more efficient than competing concurrent connections.
+/// - Small chunks bound the PMTiles range fan-out. A session-owned HTTP client
+///   limits connections, retries transient errors and aborts requests on stop.
 /// - It uses a [StreamController] and a dedicated database update loop to provide
 ///   smooth progress updates and decouple downloading from database writes.
 /// - [stopDownload] is a waitable Future, ensuring that background work and
@@ -25,6 +27,12 @@ class TileDownloadService {
   static bool get isDownloading => _isDownloading;
 
   static const int _batchSize = 5000;
+  static const int _archiveChunkSize = 16;
+  static bool _cancelRequested = false;
+  static http.Client? _client;
+
+  @visibleForTesting
+  static http.Client Function() createHttpClient = OfflineMapHttpClient.new;
   static Completer<void>? _downloadCompleter;
 
   /// Starts the tile download process.
@@ -32,12 +40,14 @@ class TileDownloadService {
   /// Fetches empty tiles from the database and downloads them in batches.
   /// Maintains a [_downloadCompleter] to allow tracking and waiting for completion.
   static Future<void> startDownload() async {
-    if (_isDownloading) return;
+    if (_downloadCompleter != null) return;
 
     _isDownloading = true;
+    _cancelRequested = false;
     _downloadCompleter = Completer<void>();
 
     try {
+      _client = createHttpClient();
       debugPrint('TileDownloadService: Starting download process...');
 
       while (_isDownloading) {
@@ -52,7 +62,11 @@ class TileDownloadService {
         // Minimal delay between batches to keep event loop responsive
         await Future.delayed(const Duration(milliseconds: 10));
       }
+    } catch (_) {
+      if (!_cancelRequested) rethrow;
     } finally {
+      _client?.close();
+      _client = null;
       _isDownloading = false;
       _downloadCompleter?.complete();
       _downloadCompleter = null;
@@ -62,12 +76,14 @@ class TileDownloadService {
 
   /// Stops the current download process and waits for it to finish.
   static Future<void> stopDownload() async {
-    if (!_isDownloading) return;
+    if (_downloadCompleter == null) return;
 
     debugPrint(
       'TileDownloadService: Stopping download and waiting for completion...',
     );
+    _cancelRequested = true;
     _isDownloading = false;
+    _client?.close();
     await _downloadCompleter?.future;
   }
 
@@ -99,9 +115,27 @@ class TileDownloadService {
         )
         .toList();
 
-    await Future.wait(downloadFutures);
-    await controller.close();
-    await updateFuture;
+    final downloads = () async {
+      try {
+        await Future.wait(downloadFutures, eagerError: true);
+      } catch (_) {
+        _isDownloading = false;
+        _client?.close();
+        rethrow;
+      } finally {
+        await controller.close();
+      }
+    }();
+    try {
+      await Future.wait([downloads, updateFuture], eagerError: true);
+    } catch (_) {
+      _isDownloading = false;
+      _client?.close();
+      // Join producers and the writer before the notifier clears the database.
+      await Future.wait<void>([downloads, updateFuture, ...downloadFutures])
+          .then<void>((_) {}, onError: (Object _, StackTrace _) {});
+      rethrow;
+    }
 
     return true;
   }
@@ -111,12 +145,18 @@ class TileDownloadService {
     Stream<Map<String, dynamic>> stream,
   ) async {
     final List<Map<String, dynamic>> batch = [];
+    final sinceWrite = Stopwatch();
 
     await for (final res in stream) {
       batch.add(res);
-      if (batch.length >= 50) {
+      if (!sinceWrite.isRunning ||
+          batch.length >= 50 ||
+          sinceWrite.elapsed >= const Duration(milliseconds: 500)) {
         await DatabaseService.updateTilesData(batch);
         batch.clear();
+        sinceWrite
+          ..reset()
+          ..start();
       }
     }
 
@@ -131,7 +171,12 @@ class TileDownloadService {
     List<Map<String, dynamic>> tiles,
     StreamController<Map<String, dynamic>> controller,
   ) async {
-    final archive = await MapAssetsServer.getArchive(kind);
+    // Do not reuse the live map's cached archive/client: stopping a download
+    // must abort its sockets without interrupting the displayed map.
+    final archive = await PmTilesArchive.fromUri(
+      Uri.parse(MapAssetsServer.pmtilesUrls[kind]!),
+      client: _client!,
+    );
 
     final idToCoords = {
       for (final t in tiles)
@@ -143,7 +188,24 @@ class TileDownloadService {
       'TileDownloadService: Requesting ${tileIds.length} tiles for $kind. IDs range: ${tileIds.first} - ${tileIds.last}',
     );
 
-    await _downloadWithFallback(archive, tileIds, kind, idToCoords, controller);
+    try {
+      for (
+        var start = 0;
+        start < tileIds.length && _isDownloading;
+        start += _archiveChunkSize
+      ) {
+        final end = start + _archiveChunkSize;
+        await _downloadWithFallback(
+          archive,
+          tileIds.sublist(start, end < tileIds.length ? end : tileIds.length),
+          kind,
+          idToCoords,
+          controller,
+        );
+      }
+    } finally {
+      await archive.close();
+    }
   }
 
   /// Downloads a list of tile IDs using batching, with fallback to smaller chunks if some tiles are missing.
