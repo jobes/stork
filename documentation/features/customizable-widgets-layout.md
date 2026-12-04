@@ -10,6 +10,10 @@ To allow pilots and operators to tailor their telemetry dashboards, Stork featur
 widgets on the map. Select **Done** to lock them in place. Positions are saved
 for the [active pilot](scoped-settings.md).
 
+The overlay widgets are always part of the map, so live telemetry is visible
+even without a GNSS position (e.g. a DroneCAN node streaming IAS on the bench);
+widgets whose data has not arrived yet show placeholders.
+
 The map's UTC clock opens a dialog with UTC and device-local time. From the
 current GPS fix, Stork calculates sunrise, sunset and the civil twilight
 boundaries offline. The countdown shows the upcoming civil dawn or dusk.

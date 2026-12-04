@@ -15,7 +15,6 @@ import '../../../../core/startup/map_startup_provider.dart';
 import '../../../../core/services/location_provider.dart';
 
 import '../../../telemetry/presentation/providers/telemetry_provider.dart';
-import '../../../telemetry/domain/models/map_view_state.dart';
 import '../components/controls/map_drawer.dart';
 import '../components/controls/map_controls.dart';
 import '../components/dialogs/map_search_dialog.dart';
@@ -484,66 +483,63 @@ class _MapPageState extends ConsumerState<MapPage> with WidgetsBindingObserver {
               right: 0,
               child: AbsorbPointer(key: _compassKey, child: const CompassBar()),
             ),
-            if (mapViewState != MapViewState.init || isEditingWidgets) ...[
-              buildWidget('speed_widget', 150.0, const SpeedTelemetryWidget()),
+            buildWidget('speed_widget', 150.0, const SpeedTelemetryWidget()),
+            buildWidget(
+              'altitude_widget',
+              150.0,
+              const AltitudeTelemetryWidget(),
+            ),
+            buildWidget('vario_widget', 150.0, const VarioTelemetryWidget()),
+            buildWidget(
+              'flight_time_widget',
+              150.0,
+              const FlightTimeTelemetryWidget(),
+            ),
+            if (isOilTempSupported)
               buildWidget(
-                'altitude_widget',
-                150.0,
-                const AltitudeTelemetryWidget(),
+                'oil_temp_widget',
+                50.0,
+                const OilTempTelemetryWidget(),
               ),
-              buildWidget('vario_widget', 150.0, const VarioTelemetryWidget()),
+            if (isOilPressureSupported)
               buildWidget(
-                'flight_time_widget',
-                150.0,
-                const FlightTimeTelemetryWidget(),
+                'oil_pressure_widget',
+                50.0,
+                const OilPressureTelemetryWidget(),
               ),
-              if (isOilTempSupported)
-                buildWidget(
-                  'oil_temp_widget',
-                  50.0,
-                  const OilTempTelemetryWidget(),
-                ),
-              if (isOilPressureSupported)
-                buildWidget(
-                  'oil_pressure_widget',
-                  50.0,
-                  const OilPressureTelemetryWidget(),
-                ),
-              if (hasCylinderTemp)
-                buildWidget(
-                  'cylinder_temp_widget',
-                  50.0,
-                  const CylinderTempTelemetryWidget(),
-                ),
-              if (hasEgt)
-                buildWidget('egt_widget', 50.0, const EgtTelemetryWidget()),
-              if (isFuelSupported)
-                buildWidget(
-                  'fuel_status_widget',
-                  50.0,
-                  const FuelStatusTelemetryWidget(),
-                ),
-              if (isEngineRpmSupported)
-                buildWidget(
-                  'rpm_widget',
-                  150.0,
-                  const RpmHorizontalTelemetryWidget(),
-                ),
-              if (isRadioSupported)
-                buildWidget(
-                  'radio_widget',
-                  150.0,
-                  const VhfRadioTelemetryWidget(),
-                ),
-            ],
+            if (hasCylinderTemp)
+              buildWidget(
+                'cylinder_temp_widget',
+                50.0,
+                const CylinderTempTelemetryWidget(),
+              ),
+            if (hasEgt)
+              buildWidget('egt_widget', 50.0, const EgtTelemetryWidget()),
+            if (isFuelSupported)
+              buildWidget(
+                'fuel_status_widget',
+                50.0,
+                const FuelStatusTelemetryWidget(),
+              ),
+            if (isEngineRpmSupported)
+              buildWidget(
+                'rpm_widget',
+                150.0,
+                const RpmHorizontalTelemetryWidget(),
+              ),
+            if (isRadioSupported)
+              buildWidget(
+                'radio_widget',
+                150.0,
+                const VhfRadioTelemetryWidget(),
+              ),
             if (showUtcClock)
               buildWidget(
                 'utc_clock_widget',
                 120.0 * controlScale,
                 const UtcClockWidget(),
               ),
-            if ((mapViewState != MapViewState.init || isEditingWidgets) &&
-                navigationAsync.value?.isActive == true &&
+            if (navigationAsync.value?.isActive == true &&
                 navigationAsync.value?.points.isNotEmpty == true)
               MapWidgetWrapper(
                 key: _widgetKeys.putIfAbsent(
