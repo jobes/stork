@@ -15,7 +15,10 @@ class DroneCanTransferCapture {
 
   Iterable<DroneCanTransfer> receive(Uint8List data, DateTime at) sync* {
     _pending.removeWhere((_, a) => at.difference(a.startedAt) > timeout);
-    if (data.length < 5 || data.length > 65507 || data[0] != 2 || data[1] != 0) {
+    if (data.length < 5 ||
+        data.length > 65507 ||
+        data[0] != 2 ||
+        data[1] != 0) {
       return;
     }
     final count = (data[3] << 8) | data[4];
