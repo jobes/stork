@@ -3045,6 +3045,12 @@ abstract class AppLocalizations {
   /// **'Do not disconnect power or the CAN connection during the upload, the node could be left without usable firmware.'**
   String get dronecanFirmwareUpdateRiskPower;
 
+  /// No description provided for @dronecanFirmwareUpdateRiskDataLoss.
+  ///
+  /// In en, this message translates to:
+  /// **'Updating firmware may erase files on the device. Back them up before updating.'**
+  String get dronecanFirmwareUpdateRiskDataLoss;
+
   /// No description provided for @dronecanFirmwareUpdateRiskRestart.
   ///
   /// In en, this message translates to:
@@ -6476,6 +6482,984 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Try again'**
   String get startupRetry;
+
+  /// No description provided for @dronecanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'DroneCAN'**
+  String get dronecanTitle;
+
+  /// No description provided for @dronecanTabGraphs.
+  ///
+  /// In en, this message translates to:
+  /// **'Graphs'**
+  String get dronecanTabGraphs;
+
+  /// No description provided for @dronecanTabMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages'**
+  String get dronecanTabMessages;
+
+  /// No description provided for @dronecanTabGenerator.
+  ///
+  /// In en, this message translates to:
+  /// **'Generator'**
+  String get dronecanTabGenerator;
+
+  /// No description provided for @dronecanOpenTools.
+  ///
+  /// In en, this message translates to:
+  /// **'Open DroneCAN tools'**
+  String get dronecanOpenTools;
+
+  /// No description provided for @dronecanGeneratorType.
+  ///
+  /// In en, this message translates to:
+  /// **'Message type'**
+  String get dronecanGeneratorType;
+
+  /// No description provided for @dronecanGeneratorRpm.
+  ///
+  /// In en, this message translates to:
+  /// **'Engine RPM'**
+  String get dronecanGeneratorRpm;
+
+  /// No description provided for @dronecanGeneratorAirspeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Indicated airspeed'**
+  String get dronecanGeneratorAirspeed;
+
+  /// No description provided for @dronecanGeneratorFuel.
+  ///
+  /// In en, this message translates to:
+  /// **'Fuel tank status'**
+  String get dronecanGeneratorFuel;
+
+  /// No description provided for @dronecanGeneratorCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom message (hex)'**
+  String get dronecanGeneratorCustom;
+
+  /// No description provided for @dronecanGeneratorHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Broadcast test data to the connected CAN bus. Receiving instruments may display these values. Use only on the ground.'**
+  String get dronecanGeneratorHint;
+
+  /// No description provided for @dronecanGeneratorWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for Stork node ID allocation'**
+  String get dronecanGeneratorWaiting;
+
+  /// No description provided for @dronecanThisDeviceNodeId.
+  ///
+  /// In en, this message translates to:
+  /// **'This device node ID'**
+  String get dronecanThisDeviceNodeId;
+
+  /// No description provided for @dronecanGeneratorGateway.
+  ///
+  /// In en, this message translates to:
+  /// **'Gateway'**
+  String get dronecanGeneratorGateway;
+
+  /// No description provided for @dronecanGeneratorSendOnce.
+  ///
+  /// In en, this message translates to:
+  /// **'Send once'**
+  String get dronecanGeneratorSendOnce;
+
+  /// No description provided for @dronecanGeneratorStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start repeating'**
+  String get dronecanGeneratorStart;
+
+  /// No description provided for @dronecanGeneratorStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get dronecanGeneratorStop;
+
+  /// No description provided for @dronecanGeneratorApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply values'**
+  String get dronecanGeneratorApply;
+
+  /// No description provided for @dronecanGeneratorPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Edited values have not been applied. Repeating the previous values.'**
+  String get dronecanGeneratorPending;
+
+  /// No description provided for @dronecanGeneratorInterval.
+  ///
+  /// In en, this message translates to:
+  /// **'Interval (ms)'**
+  String get dronecanGeneratorInterval;
+
+  /// No description provided for @dronecanGeneratorIntervalHint.
+  ///
+  /// In en, this message translates to:
+  /// **'100–60,000 ms'**
+  String get dronecanGeneratorIntervalHint;
+
+  /// No description provided for @dronecanGeneratorActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Test messages active'**
+  String get dronecanGeneratorActive;
+
+  /// No description provided for @dronecanGeneratorOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open generator'**
+  String get dronecanGeneratorOpen;
+
+  /// No description provided for @dronecanGeneratorSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get dronecanGeneratorSent;
+
+  /// No description provided for @dronecanGeneratorLastSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Last sent'**
+  String get dronecanGeneratorLastSent;
+
+  /// No description provided for @dronecanGeneratorStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeating stopped.'**
+  String get dronecanGeneratorStopped;
+
+  /// No description provided for @dronecanGeneratorDisconnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeating stopped because the connection changed or was lost. Start it again manually after reconnecting.'**
+  String get dronecanGeneratorDisconnected;
+
+  /// No description provided for @dronecanGeneratorBackground.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeating stopped because the app went into the background.'**
+  String get dronecanGeneratorBackground;
+
+  /// No description provided for @dronecanGeneratorFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The message could not be sent. Check the connection and try again.'**
+  String get dronecanGeneratorFailed;
+
+  /// No description provided for @dronecanGeneratorInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid value within the stated range.'**
+  String get dronecanGeneratorInvalid;
+
+  /// No description provided for @dronecanGeneratorHexInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter hexadecimal bytes in pairs, up to 1,023 bytes.'**
+  String get dronecanGeneratorHexInvalid;
+
+  /// No description provided for @dronecanGeneratorSignatureInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter 1–16 hexadecimal digits.'**
+  String get dronecanGeneratorSignatureInvalid;
+
+  /// No description provided for @dronecanGeneratorTechnical.
+  ///
+  /// In en, this message translates to:
+  /// **'Technical details'**
+  String get dronecanGeneratorTechnical;
+
+  /// No description provided for @dronecanGeneratorPayload.
+  ///
+  /// In en, this message translates to:
+  /// **'Payload (hex)'**
+  String get dronecanGeneratorPayload;
+
+  /// No description provided for @dronecanGeneratorSignature.
+  ///
+  /// In en, this message translates to:
+  /// **'Data type signature (hex)'**
+  String get dronecanGeneratorSignature;
+
+  /// No description provided for @dronecanGeneratorMessageId.
+  ///
+  /// In en, this message translates to:
+  /// **'Data type ID'**
+  String get dronecanGeneratorMessageId;
+
+  /// No description provided for @dronecanGeneratorRawHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Encoded DroneCAN broadcast payload only, without CAN headers, transfer CRC or tail bytes. The signature must match the DSDL definition.'**
+  String get dronecanGeneratorRawHint;
+
+  /// No description provided for @dronecanGeneratorLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Engine load (%)'**
+  String get dronecanGeneratorLoad;
+
+  /// No description provided for @dronecanGeneratorThrottle.
+  ///
+  /// In en, this message translates to:
+  /// **'Throttle position (%)'**
+  String get dronecanGeneratorThrottle;
+
+  /// No description provided for @dronecanGeneratorEcu.
+  ///
+  /// In en, this message translates to:
+  /// **'ECU index'**
+  String get dronecanGeneratorEcu;
+
+  /// No description provided for @dronecanGeneratorEngineState.
+  ///
+  /// In en, this message translates to:
+  /// **'Engine state'**
+  String get dronecanGeneratorEngineState;
+
+  /// No description provided for @dronecanGeneratorEngineStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped'**
+  String get dronecanGeneratorEngineStopped;
+
+  /// No description provided for @dronecanGeneratorEngineStarting.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting'**
+  String get dronecanGeneratorEngineStarting;
+
+  /// No description provided for @dronecanGeneratorEngineRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Running'**
+  String get dronecanGeneratorEngineRunning;
+
+  /// No description provided for @dronecanGeneratorEngineFault.
+  ///
+  /// In en, this message translates to:
+  /// **'Fault'**
+  String get dronecanGeneratorEngineFault;
+
+  /// No description provided for @dronecanGeneratorSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Indicated airspeed (m/s)'**
+  String get dronecanGeneratorSpeed;
+
+  /// No description provided for @dronecanGeneratorVariance.
+  ///
+  /// In en, this message translates to:
+  /// **'Airspeed variance ((m/s)²)'**
+  String get dronecanGeneratorVariance;
+
+  /// No description provided for @dronecanGeneratorFuelPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'Fuel remaining (%)'**
+  String get dronecanGeneratorFuelPercent;
+
+  /// No description provided for @dronecanGeneratorFuelVolume.
+  ///
+  /// In en, this message translates to:
+  /// **'Fuel volume (cm³)'**
+  String get dronecanGeneratorFuelVolume;
+
+  /// No description provided for @dronecanGeneratorFuelRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Fuel consumption (cm³/min)'**
+  String get dronecanGeneratorFuelRate;
+
+  /// No description provided for @dronecanGeneratorFuelTemperature.
+  ///
+  /// In en, this message translates to:
+  /// **'Fuel temperature (K)'**
+  String get dronecanGeneratorFuelTemperature;
+
+  /// No description provided for @dronecanGeneratorTankId.
+  ///
+  /// In en, this message translates to:
+  /// **'Fuel tank ID'**
+  String get dronecanGeneratorTankId;
+
+  /// No description provided for @dronecanGeneratorRpmValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Engine speed (rpm)'**
+  String get dronecanGeneratorRpmValue;
+
+  /// No description provided for @dronecanGeneratorAddMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Add message'**
+  String get dronecanGeneratorAddMessage;
+
+  /// No description provided for @dronecanGeneratorRemoveMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove message'**
+  String get dronecanGeneratorRemoveMessage;
+
+  /// No description provided for @dronecanGeneratorStopAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop all'**
+  String get dronecanGeneratorStopAll;
+
+  /// No description provided for @dronecanTabOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Overview'**
+  String get dronecanTabOverview;
+
+  /// No description provided for @dronecanOverviewIp.
+  ///
+  /// In en, this message translates to:
+  /// **'Gateway IP address'**
+  String get dronecanOverviewIp;
+
+  /// No description provided for @dronecanOverviewPort.
+  ///
+  /// In en, this message translates to:
+  /// **'Gateway UDP port'**
+  String get dronecanOverviewPort;
+
+  /// No description provided for @dronecanOverviewLocalPort.
+  ///
+  /// In en, this message translates to:
+  /// **'Local UDP port'**
+  String get dronecanOverviewLocalPort;
+
+  /// No description provided for @dronecanOverviewTraffic.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection traffic'**
+  String get dronecanOverviewTraffic;
+
+  /// No description provided for @dronecanOverviewSentPackets.
+  ///
+  /// In en, this message translates to:
+  /// **'Packets sent'**
+  String get dronecanOverviewSentPackets;
+
+  /// No description provided for @dronecanOverviewReceivedPackets.
+  ///
+  /// In en, this message translates to:
+  /// **'Packets received'**
+  String get dronecanOverviewReceivedPackets;
+
+  /// No description provided for @dronecanOverviewInvalidPackets.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid received packets'**
+  String get dronecanOverviewInvalidPackets;
+
+  /// No description provided for @dronecanOverviewSendErrors.
+  ///
+  /// In en, this message translates to:
+  /// **'Send errors'**
+  String get dronecanOverviewSendErrors;
+
+  /// No description provided for @dronecanOverviewSocketErrors.
+  ///
+  /// In en, this message translates to:
+  /// **'Socket errors'**
+  String get dronecanOverviewSocketErrors;
+
+  /// No description provided for @dronecanOverviewSentBytes.
+  ///
+  /// In en, this message translates to:
+  /// **'Data sent'**
+  String get dronecanOverviewSentBytes;
+
+  /// No description provided for @dronecanOverviewReceivedBytes.
+  ///
+  /// In en, this message translates to:
+  /// **'Data received'**
+  String get dronecanOverviewReceivedBytes;
+
+  /// No description provided for @dronecanOverviewLastReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Last packet received'**
+  String get dronecanOverviewLastReceived;
+
+  /// No description provided for @dronecanOverviewSince.
+  ///
+  /// In en, this message translates to:
+  /// **'Counting since'**
+  String get dronecanOverviewSince;
+
+  /// No description provided for @dronecanOverviewTrafficHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Local Cannelloni UDP traffic since gateway selection, including telemetry and test messages. Invalid packets are included in received packets. Counters survive reconnects and reset when the selected gateway changes.'**
+  String get dronecanOverviewTrafficHint;
+
+  /// No description provided for @dronecanOverviewUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection overview is unavailable.'**
+  String get dronecanOverviewUnavailable;
+
+  /// No description provided for @dronecanGeneratorCht.
+  ///
+  /// In en, this message translates to:
+  /// **'CHT temperatures'**
+  String get dronecanGeneratorCht;
+
+  /// No description provided for @dronecanGeneratorCylinderCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Number of cylinders'**
+  String get dronecanGeneratorCylinderCount;
+
+  /// No description provided for @dronecanGeneratorChtHint.
+  ///
+  /// In en, this message translates to:
+  /// **'CHT is entered in °C and sent in Kelvin. This engine status message also includes RPM and engine state; other sensor readings are sent as unavailable.'**
+  String get dronecanGeneratorChtHint;
+
+  /// No description provided for @dronecanGeneratorChtCylinder.
+  ///
+  /// In en, this message translates to:
+  /// **'CHT cylinder {cylinder} (°C)'**
+  String dronecanGeneratorChtCylinder(int cylinder);
+
+  /// No description provided for @dronecanGeneratorEngineStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Engine status (1120)'**
+  String get dronecanGeneratorEngineStatus;
+
+  /// No description provided for @dronecanGeneratorEngineStatusHint.
+  ///
+  /// In en, this message translates to:
+  /// **'All engine Status fields are editable. Temperatures are entered in °C and sent in Kelvin. Leave a sensor reading empty for unavailable (NaN).'**
+  String get dronecanGeneratorEngineStatusHint;
+
+  /// No description provided for @dronecanGeneratorEngine.
+  ///
+  /// In en, this message translates to:
+  /// **'Engine'**
+  String get dronecanGeneratorEngine;
+
+  /// No description provided for @dronecanGeneratorEngineSensors.
+  ///
+  /// In en, this message translates to:
+  /// **'Engine sensors'**
+  String get dronecanGeneratorEngineSensors;
+
+  /// No description provided for @dronecanGeneratorCylinder.
+  ///
+  /// In en, this message translates to:
+  /// **'Cylinder {cylinder}'**
+  String dronecanGeneratorCylinder(int cylinder);
+
+  /// No description provided for @dronecanGeneratorUnavailableHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty = unavailable (NaN)'**
+  String get dronecanGeneratorUnavailableHint;
+
+  /// No description provided for @dronecanGeneratorFlags.
+  ///
+  /// In en, this message translates to:
+  /// **'Flags (bitmask)'**
+  String get dronecanGeneratorFlags;
+
+  /// No description provided for @dronecanGeneratorSparkPlug.
+  ///
+  /// In en, this message translates to:
+  /// **'Spark plug usage'**
+  String get dronecanGeneratorSparkPlug;
+
+  /// No description provided for @dronecanGeneratorSparkDwell.
+  ///
+  /// In en, this message translates to:
+  /// **'Spark dwell time (ms)'**
+  String get dronecanGeneratorSparkDwell;
+
+  /// No description provided for @dronecanGeneratorAtmosphericPressure.
+  ///
+  /// In en, this message translates to:
+  /// **'Atmospheric pressure (kPa)'**
+  String get dronecanGeneratorAtmosphericPressure;
+
+  /// No description provided for @dronecanGeneratorManifoldPressure.
+  ///
+  /// In en, this message translates to:
+  /// **'Intake manifold pressure (kPa)'**
+  String get dronecanGeneratorManifoldPressure;
+
+  /// No description provided for @dronecanGeneratorManifoldTemperature.
+  ///
+  /// In en, this message translates to:
+  /// **'Intake manifold temperature (°C)'**
+  String get dronecanGeneratorManifoldTemperature;
+
+  /// No description provided for @dronecanGeneratorCoolantTemperature.
+  ///
+  /// In en, this message translates to:
+  /// **'Coolant temperature (°C)'**
+  String get dronecanGeneratorCoolantTemperature;
+
+  /// No description provided for @dronecanGeneratorOilPressure.
+  ///
+  /// In en, this message translates to:
+  /// **'Oil pressure (kPa)'**
+  String get dronecanGeneratorOilPressure;
+
+  /// No description provided for @dronecanGeneratorOilTemperature.
+  ///
+  /// In en, this message translates to:
+  /// **'Oil temperature (°C)'**
+  String get dronecanGeneratorOilTemperature;
+
+  /// No description provided for @dronecanGeneratorFuelPressure.
+  ///
+  /// In en, this message translates to:
+  /// **'Fuel pressure (kPa)'**
+  String get dronecanGeneratorFuelPressure;
+
+  /// No description provided for @dronecanGeneratorConsumedFuel.
+  ///
+  /// In en, this message translates to:
+  /// **'Consumed fuel volume (cm³)'**
+  String get dronecanGeneratorConsumedFuel;
+
+  /// No description provided for @dronecanGeneratorChtValue.
+  ///
+  /// In en, this message translates to:
+  /// **'CHT (°C)'**
+  String get dronecanGeneratorChtValue;
+
+  /// No description provided for @dronecanGeneratorEgtValue.
+  ///
+  /// In en, this message translates to:
+  /// **'EGT (°C)'**
+  String get dronecanGeneratorEgtValue;
+
+  /// No description provided for @dronecanGeneratorIgnitionTiming.
+  ///
+  /// In en, this message translates to:
+  /// **'Ignition timing (°)'**
+  String get dronecanGeneratorIgnitionTiming;
+
+  /// No description provided for @dronecanGeneratorInjectionTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Injection time (ms)'**
+  String get dronecanGeneratorInjectionTime;
+
+  /// No description provided for @dronecanGeneratorLambda.
+  ///
+  /// In en, this message translates to:
+  /// **'Lambda coefficient'**
+  String get dronecanGeneratorLambda;
+
+  /// No description provided for @dronecanGraphParameter.
+  ///
+  /// In en, this message translates to:
+  /// **'Parameter'**
+  String get dronecanGraphParameter;
+
+  /// No description provided for @dronecanGraphAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to graph'**
+  String get dronecanGraphAdd;
+
+  /// No description provided for @dronecanGraphWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for supported DroneCAN messages. Connect a gateway in Settings.'**
+  String get dronecanGraphWaiting;
+
+  /// No description provided for @dronecanGraphUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Graph data is unavailable. Check the connection in Overview.'**
+  String get dronecanGraphUnavailable;
+
+  /// No description provided for @dronecanGraphPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause view'**
+  String get dronecanGraphPause;
+
+  /// No description provided for @dronecanGraphLive.
+  ///
+  /// In en, this message translates to:
+  /// **'Live'**
+  String get dronecanGraphLive;
+
+  /// No description provided for @dronecanGraphZoomIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom in'**
+  String get dronecanGraphZoomIn;
+
+  /// No description provided for @dronecanGraphZoomOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom out'**
+  String get dronecanGraphZoomOut;
+
+  /// No description provided for @dronecanGraphReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset view'**
+  String get dronecanGraphReset;
+
+  /// No description provided for @dronecanGraphTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get dronecanGraphTime;
+
+  /// No description provided for @dronecanGraphEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a received message and parameter, then add it to the graph.'**
+  String get dronecanGraphEmpty;
+
+  /// No description provided for @dronecanGraphAwaitingValues.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for new values…'**
+  String get dronecanGraphAwaitingValues;
+
+  /// No description provided for @dronecanGraphHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to pan, pinch or scroll to zoom. Tap a series to show its Y axis. Manual Y ranges also support vertical pan and pinch. Capture continues while paused. History: 10 min, up to 6,000 samples per series.'**
+  String get dronecanGraphHint;
+
+  /// No description provided for @dronecanGraphColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Series color'**
+  String get dronecanGraphColor;
+
+  /// No description provided for @dronecanGraphRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Y axis range'**
+  String get dronecanGraphRange;
+
+  /// No description provided for @dronecanGraphRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove series'**
+  String get dronecanGraphRemove;
+
+  /// No description provided for @dronecanGraphAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto'**
+  String get dronecanGraphAuto;
+
+  /// No description provided for @dronecanGraphManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual'**
+  String get dronecanGraphManual;
+
+  /// No description provided for @dronecanGraphMin.
+  ///
+  /// In en, this message translates to:
+  /// **'Minimum'**
+  String get dronecanGraphMin;
+
+  /// No description provided for @dronecanGraphMax.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum'**
+  String get dronecanGraphMax;
+
+  /// No description provided for @dronecanGraphInvalidRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter finite numbers with minimum less than maximum.'**
+  String get dronecanGraphInvalidRange;
+
+  /// No description provided for @dronecanGraphLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum 12 series. Remove a series to add another.'**
+  String get dronecanGraphLimit;
+
+  /// No description provided for @dronecanMessagesStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get dronecanMessagesStart;
+
+  /// No description provided for @dronecanMessagesStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get dronecanMessagesStop;
+
+  /// No description provided for @dronecanMessagesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{visible} shown · {total} captured'**
+  String dronecanMessagesCount(int visible, int total);
+
+  /// No description provided for @dronecanMessagesLatest.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest messages'**
+  String get dronecanMessagesLatest;
+
+  /// No description provided for @dronecanMessagesFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Message ID or name'**
+  String get dronecanMessagesFilter;
+
+  /// No description provided for @dronecanMessagesFilterHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. 1120 or reciprocating'**
+  String get dronecanMessagesFilterHint;
+
+  /// No description provided for @dronecanMessagesClearFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear message filter'**
+  String get dronecanMessagesClearFilter;
+
+  /// No description provided for @dronecanMessagesSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Source node ID'**
+  String get dronecanMessagesSource;
+
+  /// No description provided for @dronecanMessagesDestination.
+  ///
+  /// In en, this message translates to:
+  /// **'Destination node ID'**
+  String get dronecanMessagesDestination;
+
+  /// No description provided for @dronecanMessagesInvalidNode.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter 0–127'**
+  String get dronecanMessagesInvalidNode;
+
+  /// No description provided for @dronecanMessagesInvalidDestination.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter 0–127 or All'**
+  String get dronecanMessagesInvalidDestination;
+
+  /// No description provided for @dronecanMessagesUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Message capture is unavailable. Check the connection in Overview.'**
+  String get dronecanMessagesUnavailable;
+
+  /// No description provided for @dronecanMessagesDiscarded.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} oldest messages removed. History limit: 2,000 messages / 2 MiB of payloads.'**
+  String dronecanMessagesDiscarded(int count);
+
+  /// No description provided for @dronecanMessagesPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Capture stopped. Start clears the list and begins a new capture.'**
+  String get dronecanMessagesPaused;
+
+  /// No description provided for @dronecanMessagesWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for received DroneCAN messages…'**
+  String get dronecanMessagesWaiting;
+
+  /// No description provided for @dronecanMessagesNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No messages match these filters.'**
+  String get dronecanMessagesNoMatch;
+
+  /// No description provided for @dronecanMessagesTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Received at'**
+  String get dronecanMessagesTime;
+
+  /// No description provided for @dronecanMessagesSourceColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'Source'**
+  String get dronecanMessagesSourceColumn;
+
+  /// No description provided for @dronecanMessagesDestinationColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get dronecanMessagesDestinationColumn;
+
+  /// No description provided for @dronecanMessagesId.
+  ///
+  /// In en, this message translates to:
+  /// **'Message ID'**
+  String get dronecanMessagesId;
+
+  /// No description provided for @dronecanMessagesName.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get dronecanMessagesName;
+
+  /// No description provided for @dronecanMessagesKind.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get dronecanMessagesKind;
+
+  /// No description provided for @dronecanMessagesUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown message type'**
+  String get dronecanMessagesUnknown;
+
+  /// No description provided for @dronecanMessagesBroadcast.
+  ///
+  /// In en, this message translates to:
+  /// **'Broadcast'**
+  String get dronecanMessagesBroadcast;
+
+  /// No description provided for @dronecanMessagesRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Request'**
+  String get dronecanMessagesRequest;
+
+  /// No description provided for @dronecanMessagesResponse.
+  ///
+  /// In en, this message translates to:
+  /// **'Response'**
+  String get dronecanMessagesResponse;
+
+  /// No description provided for @dronecanMessagesDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Message details'**
+  String get dronecanMessagesDetails;
+
+  /// No description provided for @dronecanMessagesNoFields.
+  ///
+  /// In en, this message translates to:
+  /// **'This request has no payload fields.'**
+  String get dronecanMessagesNoFields;
+
+  /// No description provided for @dronecanMessagesUnknownDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'No decoder is available for this type. The original payload is shown below.'**
+  String get dronecanMessagesUnknownDetails;
+
+  /// No description provided for @dronecanMessagesInvalidPayload.
+  ///
+  /// In en, this message translates to:
+  /// **'The payload could not be decoded or failed its CRC check. The original bytes remain available.'**
+  String get dronecanMessagesInvalidPayload;
+
+  /// No description provided for @dronecanMessagesCanFd.
+  ///
+  /// In en, this message translates to:
+  /// **'CAN-FD payload captured. Structured decoding currently supports classic CAN layouts.'**
+  String get dronecanMessagesCanFd;
+
+  /// No description provided for @dronecanMessagesSingleFrame.
+  ///
+  /// In en, this message translates to:
+  /// **'Single frame (no transfer CRC)'**
+  String get dronecanMessagesSingleFrame;
+
+  /// No description provided for @dronecanMessagesCrcVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer CRC verified'**
+  String get dronecanMessagesCrcVerified;
+
+  /// No description provided for @dronecanMessagesCrcUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer CRC not verified (unknown type signature)'**
+  String get dronecanMessagesCrcUnknown;
+
+  /// No description provided for @dronecanMessagesCrcInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer CRC mismatch'**
+  String get dronecanMessagesCrcInvalid;
+
+  /// No description provided for @dronecanMessagesPriority.
+  ///
+  /// In en, this message translates to:
+  /// **'Priority'**
+  String get dronecanMessagesPriority;
+
+  /// No description provided for @dronecanMessagesSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Payload size'**
+  String get dronecanMessagesSize;
+
+  /// No description provided for @dronecanMessagesIntegrity.
+  ///
+  /// In en, this message translates to:
+  /// **'Integrity'**
+  String get dronecanMessagesIntegrity;
+
+  /// No description provided for @dronecanMessagesFields.
+  ///
+  /// In en, this message translates to:
+  /// **'Decoded fields'**
+  String get dronecanMessagesFields;
+
+  /// No description provided for @dronecanMessagesRaw.
+  ///
+  /// In en, this message translates to:
+  /// **'Raw payload (hex)'**
+  String get dronecanMessagesRaw;
+
+  /// No description provided for @dronecanMessagesUnavailableValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Unavailable'**
+  String get dronecanMessagesUnavailableValue;
+
+  /// No description provided for @dronecanMessagesFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get dronecanMessagesFilters;
+
+  /// No description provided for @dronecanMessagesTransferDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer details'**
+  String get dronecanMessagesTransferDetails;
 }
 
 class _AppLocalizationsDelegate

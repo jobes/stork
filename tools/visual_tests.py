@@ -13,6 +13,11 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 SCREENS = {
+    'dronecan_messages': ('DroneCAN', 'Chronological receive log and filters'),
+    'dronecan_messages_detail': ('DroneCAN', 'Message metadata and decoded fields'),
+    'dronecan_messages_fields': ('DroneCAN', 'Decoded cylinder groups and raw payload'),
+    'dronecan_graphs': ('DroneCAN', 'Live time graph with independent Y ranges'),
+    'dronecan_graphs_series': ('DroneCAN', 'Series colors and Y range controls'),
     'weather_wind_units': ('Wind units', 'Wind and limits in m/s with aircraft speeds in kph'),
     'weather_warning_details': ('Navigation forecast', 'Where, when and why route weather is hazardous'),
     'weather_limits': ('Aircraft settings', 'Dangerous wind and surface gust limits'),
@@ -29,6 +34,12 @@ SCREENS = {
     'weather_altitude': ('Flight forecast', 'Waypoint altitude editor'),
     'weather_navigation': ('Navigation forecast', 'ETA sources and arrival weather'),
     'weather_aircraft': ('Aircraft settings', 'Cruising speed and default weather altitude'),
+    'dronecan_overview': ('DroneCAN', 'Connection details and local UDP packet counters'),
+    'dronecan_generator': ('DroneCAN', 'Test message editor'),
+    'dronecan_generator_active': ('DroneCAN', 'Active generator and global Stop all control'),
+    'dronecan_generator_multiple': ('DroneCAN', 'Two repeat streams and a manual message'),
+    'dronecan_generator_cht': ('DroneCAN', 'Complete engine status 1120'),
+    'dronecan_generator_cylinders': ('DroneCAN', 'Per-cylinder blocks: CHT, EGT, ignition, injection and lambda'),
     'drawer': ('Map menu', 'Active route and offline map download date'),
     'settings': ('Settings overview', 'Settings menu'),
     'data_sources_maps': ('Data sources', 'Maps and terrain'),

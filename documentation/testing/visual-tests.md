@@ -56,6 +56,15 @@ portrait phone in both themes. Logo requests use a synthetic PNG fixture or
 controlled pending/failed responses; no provider images are downloaded. The
 Settings references also include the entry to the data sources screen.
 
+DroneCAN has **8 English-language captures** of the connection Overview and
+**40 English-language captures** of the generator: idle, one repeat, two repeats
+alongside a manually sent third message, complete engine Status 1120 and its
+per-cylinder blocks, with the global Stop all strip where applicable, in both
+themes and all four viewports.
+The connection and message data are fixtures; no real messages are sent.
+Separate interaction tests cover Slovak labels and enlarged text on a compact
+phone, as well as stopping above an open node dialog without closing it.
+
 The fixtures replace profile, settings, discovery, gateway, authentication
 and collision inputs. They never read real preferences or use GPS, network,
 credentials or avionics. System text scaling is fixed at 1.0. These are rendered Flutter widgets,
@@ -100,3 +109,14 @@ https://api.flutter.dev/flutter/flutter_test/matchesGoldenFile.html
 They are tagged `visual`. Run just these with `flutter test test/visual`, or
 exclude them from an unrelated quick suite using `flutter test --exclude-tags visual`.
 No CI configuration has been changed.
+
+DroneCAN graphs include deterministic received RPM/CHT curves, independent Y
+ranges and series controls in phone/tablet portrait/landscape and both themes.
+
+DroneCAN Messages fixtures cover the chronological receive table and filters,
+message details and per-cylinder decoded fields in both themes and all device sizes.
+
+Drawer captures freeze the clock at 16 November 2026, with the offline map
+fixture downloaded on 6 November 2026. This fixes both the displayed date and
+the 30-day stale-map color. Each drawer scenario uses a simulated ambient date
+in 2036 and asserts the fixture's fresh-map subtitle color to catch clock leaks.

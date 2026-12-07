@@ -34,25 +34,6 @@ Future<void> _refreshAll(BuildContext context, WidgetRef ref) async {
   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
 }
 
-class DroneCanInstrumentsPage extends StatelessWidget {
-  const DroneCanInstrumentsPage({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.dronecanInstruments),
-        actions: const [DroneCanRefreshButton()],
-      ),
-      body: const SingleChildScrollView(
-        padding: EdgeInsets.all(16),
-        child: DroneCanInstrumentsContent(),
-      ),
-    );
-  }
-}
-
 class DroneCanRefreshButton extends ConsumerWidget {
   const DroneCanRefreshButton({super.key});
 
@@ -70,8 +51,7 @@ class DroneCanRefreshButton extends ConsumerWidget {
   }
 }
 
-/// Live instruments from the DroneCAN bus, shared by the connection settings
-/// and the standalone instruments route.
+/// Live instruments from the DroneCAN bus, shown in connection settings.
 class DroneCanInstrumentsContent extends ConsumerWidget {
   const DroneCanInstrumentsContent({super.key});
 

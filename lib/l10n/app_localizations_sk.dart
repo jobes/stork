@@ -1601,6 +1601,10 @@ class AppLocalizationsSk extends AppLocalizations {
       'Neprerušujte napájanie ani CAN spojenie počas nahrávania, uzol by mohol zostať bez funkčného firmvéru.';
 
   @override
+  String get dronecanFirmwareUpdateRiskDataLoss =>
+      'Pri aktualizácii firmvéru sa môžu vymazať súbory v zariadení. Pred aktualizáciou ich zálohujte.';
+
+  @override
   String get dronecanFirmwareUpdateRiskRestart =>
       'Uzol sa reštartuje do bootloadera a následne sa vráti s novým firmvérom.';
 
@@ -3557,4 +3561,528 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get startupRetry => 'Skúsiť znova';
+
+  @override
+  String get dronecanTitle => 'DroneCAN';
+
+  @override
+  String get dronecanTabGraphs => 'Grafy';
+
+  @override
+  String get dronecanTabMessages => 'Správy';
+
+  @override
+  String get dronecanTabGenerator => 'Generátor';
+
+  @override
+  String get dronecanOpenTools => 'Otvoriť nástroje DroneCAN';
+
+  @override
+  String get dronecanGeneratorType => 'Typ správy';
+
+  @override
+  String get dronecanGeneratorRpm => 'Otáčky motora';
+
+  @override
+  String get dronecanGeneratorAirspeed => 'Indikovaná rýchlosť';
+
+  @override
+  String get dronecanGeneratorFuel => 'Stav palivovej nádrže';
+
+  @override
+  String get dronecanGeneratorCustom => 'Vlastná správa (hex)';
+
+  @override
+  String get dronecanGeneratorHint =>
+      'Odosielanie testovacích dát na pripojenú CAN zbernicu. Prijímajúce prístroje môžu zobrazovať tieto hodnoty. Používajte iba na zemi.';
+
+  @override
+  String get dronecanGeneratorWaiting => 'Čaká sa na pridelenie ID uzla Storku';
+
+  @override
+  String get dronecanThisDeviceNodeId => 'Node ID tohto zariadenia';
+
+  @override
+  String get dronecanGeneratorGateway => 'Brána';
+
+  @override
+  String get dronecanGeneratorSendOnce => 'Odoslať raz';
+
+  @override
+  String get dronecanGeneratorStart => 'Spustiť opakovanie';
+
+  @override
+  String get dronecanGeneratorStop => 'Zastaviť';
+
+  @override
+  String get dronecanGeneratorApply => 'Použiť hodnoty';
+
+  @override
+  String get dronecanGeneratorPending =>
+      'Upravené hodnoty ešte neboli použité. Opakovane sa odosielajú predchádzajúce hodnoty.';
+
+  @override
+  String get dronecanGeneratorInterval => 'Interval (ms)';
+
+  @override
+  String get dronecanGeneratorIntervalHint => '100 – 60 000 ms';
+
+  @override
+  String get dronecanGeneratorActive => 'Testovacie správy aktívne';
+
+  @override
+  String get dronecanGeneratorOpen => 'Otvoriť generátor';
+
+  @override
+  String get dronecanGeneratorSent => 'Odoslané';
+
+  @override
+  String get dronecanGeneratorLastSent => 'Naposledy odoslané';
+
+  @override
+  String get dronecanGeneratorStopped => 'Opakovanie zastavené.';
+
+  @override
+  String get dronecanGeneratorDisconnected =>
+      'Opakovanie zastavené po zmene alebo strate pripojenia. Po pripojení ho spustite znova ručne.';
+
+  @override
+  String get dronecanGeneratorBackground =>
+      'Opakovanie zastavené po prechode aplikácie do pozadia.';
+
+  @override
+  String get dronecanGeneratorFailed =>
+      'Správu sa nepodarilo odoslať. Skontrolujte pripojenie a skúste to znova.';
+
+  @override
+  String get dronecanGeneratorInvalid =>
+      'Zadajte platnú hodnotu v uvedenom rozsahu.';
+
+  @override
+  String get dronecanGeneratorHexInvalid =>
+      'Zadajte hexadecimálne bajty v pároch, najviac 1 023 bajtov.';
+
+  @override
+  String get dronecanGeneratorSignatureInvalid =>
+      'Zadajte 1 – 16 hexadecimálnych číslic.';
+
+  @override
+  String get dronecanGeneratorTechnical => 'Technické detaily';
+
+  @override
+  String get dronecanGeneratorPayload => 'Payload (hex)';
+
+  @override
+  String get dronecanGeneratorSignature => 'Signatúra dátového typu (hex)';
+
+  @override
+  String get dronecanGeneratorMessageId => 'ID dátového typu';
+
+  @override
+  String get dronecanGeneratorRawHint =>
+      'Iba zakódovaný payload DroneCAN broadcast správy, bez CAN hlavičiek, CRC prenosu a koncových bajtov. Signatúra musí zodpovedať definícii DSDL.';
+
+  @override
+  String get dronecanGeneratorLoad => 'Zaťaženie motora (%)';
+
+  @override
+  String get dronecanGeneratorThrottle => 'Poloha plynu (%)';
+
+  @override
+  String get dronecanGeneratorEcu => 'Index ECU';
+
+  @override
+  String get dronecanGeneratorEngineState => 'Stav motora';
+
+  @override
+  String get dronecanGeneratorEngineStopped => 'Zastavený';
+
+  @override
+  String get dronecanGeneratorEngineStarting => 'Štartuje';
+
+  @override
+  String get dronecanGeneratorEngineRunning => 'Beží';
+
+  @override
+  String get dronecanGeneratorEngineFault => 'Porucha';
+
+  @override
+  String get dronecanGeneratorSpeed => 'Indikovaná rýchlosť (m/s)';
+
+  @override
+  String get dronecanGeneratorVariance => 'Rozptyl rýchlosti ((m/s)²)';
+
+  @override
+  String get dronecanGeneratorFuelPercent => 'Zostávajúce palivo (%)';
+
+  @override
+  String get dronecanGeneratorFuelVolume => 'Objem paliva (cm³)';
+
+  @override
+  String get dronecanGeneratorFuelRate => 'Spotreba paliva (cm³/min)';
+
+  @override
+  String get dronecanGeneratorFuelTemperature => 'Teplota paliva (K)';
+
+  @override
+  String get dronecanGeneratorTankId => 'ID palivovej nádrže';
+
+  @override
+  String get dronecanGeneratorRpmValue => 'Otáčky motora (rpm)';
+
+  @override
+  String get dronecanGeneratorAddMessage => 'Pridať správu';
+
+  @override
+  String get dronecanGeneratorRemoveMessage => 'Odstrániť správu';
+
+  @override
+  String get dronecanGeneratorStopAll => 'Zastaviť všetky';
+
+  @override
+  String get dronecanTabOverview => 'Prehľad';
+
+  @override
+  String get dronecanOverviewIp => 'IP adresa brány';
+
+  @override
+  String get dronecanOverviewPort => 'UDP port brány';
+
+  @override
+  String get dronecanOverviewLocalPort => 'Lokálny UDP port';
+
+  @override
+  String get dronecanOverviewTraffic => 'Prevádzka spojenia';
+
+  @override
+  String get dronecanOverviewSentPackets => 'Odoslané pakety';
+
+  @override
+  String get dronecanOverviewReceivedPackets => 'Prijaté pakety';
+
+  @override
+  String get dronecanOverviewInvalidPackets => 'Neplatné prijaté pakety';
+
+  @override
+  String get dronecanOverviewSendErrors => 'Chyby odosielania';
+
+  @override
+  String get dronecanOverviewSocketErrors => 'Chyby socketu';
+
+  @override
+  String get dronecanOverviewSentBytes => 'Odoslané dáta';
+
+  @override
+  String get dronecanOverviewReceivedBytes => 'Prijaté dáta';
+
+  @override
+  String get dronecanOverviewLastReceived => 'Posledný prijatý paket';
+
+  @override
+  String get dronecanOverviewSince => 'Počítané od';
+
+  @override
+  String get dronecanOverviewTrafficHint =>
+      'Lokálna UDP prevádzka Cannelloni od výberu brány vrátane telemetrie a testovacích správ. Neplatné pakety sú zahrnuté v prijatých paketoch. Počítadlá zostávajú zachované pri opätovnom pripojení a vynulujú sa pri zmene vybranej brány.';
+
+  @override
+  String get dronecanOverviewUnavailable => 'Prehľad spojenia nie je dostupný.';
+
+  @override
+  String get dronecanGeneratorCht => 'Teploty CHT';
+
+  @override
+  String get dronecanGeneratorCylinderCount => 'Počet valcov';
+
+  @override
+  String get dronecanGeneratorChtHint =>
+      'CHT sa zadáva v °C a odosiela v Kelvinoch. Táto správa obsahuje aj otáčky a stav motora; ostatné senzorové hodnoty sa posielajú ako nedostupné.';
+
+  @override
+  String dronecanGeneratorChtCylinder(int cylinder) {
+    return 'CHT valca $cylinder (°C)';
+  }
+
+  @override
+  String get dronecanGeneratorEngineStatus => 'Stav motora (1120)';
+
+  @override
+  String get dronecanGeneratorEngineStatusHint =>
+      'Všetky polia správy Status sú upraviteľné. Teploty sa zadávajú v °C a odosielajú v kelvinoch. Prázdna senzorová hodnota znamená nedostupné meranie (NaN).';
+
+  @override
+  String get dronecanGeneratorEngine => 'Motor';
+
+  @override
+  String get dronecanGeneratorEngineSensors => 'Senzory motora';
+
+  @override
+  String dronecanGeneratorCylinder(int cylinder) {
+    return 'Valec $cylinder';
+  }
+
+  @override
+  String get dronecanGeneratorUnavailableHint => 'Prázdne = nedostupné (NaN)';
+
+  @override
+  String get dronecanGeneratorFlags => 'Flags (bitová maska)';
+
+  @override
+  String get dronecanGeneratorSparkPlug => 'Použitie zapaľovacích sviečok';
+
+  @override
+  String get dronecanGeneratorSparkDwell => 'Čas nabíjania cievky (ms)';
+
+  @override
+  String get dronecanGeneratorAtmosphericPressure => 'Atmosférický tlak (kPa)';
+
+  @override
+  String get dronecanGeneratorManifoldPressure => 'Tlak v sacom potrubí (kPa)';
+
+  @override
+  String get dronecanGeneratorManifoldTemperature =>
+      'Teplota v sacom potrubí (°C)';
+
+  @override
+  String get dronecanGeneratorCoolantTemperature =>
+      'Teplota chladiacej kvapaliny (°C)';
+
+  @override
+  String get dronecanGeneratorOilPressure => 'Tlak oleja (kPa)';
+
+  @override
+  String get dronecanGeneratorOilTemperature => 'Teplota oleja (°C)';
+
+  @override
+  String get dronecanGeneratorFuelPressure => 'Tlak paliva (kPa)';
+
+  @override
+  String get dronecanGeneratorConsumedFuel => 'Spotrebovaný objem paliva (cm³)';
+
+  @override
+  String get dronecanGeneratorChtValue => 'CHT (°C)';
+
+  @override
+  String get dronecanGeneratorEgtValue => 'EGT (°C)';
+
+  @override
+  String get dronecanGeneratorIgnitionTiming => 'Predstih zapaľovania (°)';
+
+  @override
+  String get dronecanGeneratorInjectionTime => 'Čas vstrekovania (ms)';
+
+  @override
+  String get dronecanGeneratorLambda => 'Lambda koeficient';
+
+  @override
+  String get dronecanGraphParameter => 'Parameter';
+
+  @override
+  String get dronecanGraphAdd => 'Pridať do grafu';
+
+  @override
+  String get dronecanGraphWaiting =>
+      'Čakám na podporované DroneCAN správy. Pripojte bránu v nastaveniach.';
+
+  @override
+  String get dronecanGraphUnavailable =>
+      'Údaje pre graf nie sú dostupné. Skontrolujte pripojenie v Prehľade.';
+
+  @override
+  String get dronecanGraphPause => 'Pozastaviť pohľad';
+
+  @override
+  String get dronecanGraphLive => 'Naživo';
+
+  @override
+  String get dronecanGraphZoomIn => 'Priblížiť';
+
+  @override
+  String get dronecanGraphZoomOut => 'Oddialiť';
+
+  @override
+  String get dronecanGraphReset => 'Obnoviť pohľad';
+
+  @override
+  String get dronecanGraphTime => 'Čas';
+
+  @override
+  String get dronecanGraphEmpty =>
+      'Vyberte prijatú správu a parameter a pridajte ho do grafu.';
+
+  @override
+  String get dronecanGraphAwaitingValues => 'Čakám na nové hodnoty…';
+
+  @override
+  String get dronecanGraphHint =>
+      'Posúvajte ťahaním, približujte gestom alebo kolieskom. Ťuknutím na krivku v zozname vyberiete jej os Y. Ručný rozsah Y možno posúvať aj približovať gestom. Príjem pokračuje aj pri pozastavenom pohľade. História: 10 min, najviac 6 000 vzoriek na krivku.';
+
+  @override
+  String get dronecanGraphColor => 'Farba krivky';
+
+  @override
+  String get dronecanGraphRange => 'Rozsah osi Y';
+
+  @override
+  String get dronecanGraphRemove => 'Odstrániť krivku';
+
+  @override
+  String get dronecanGraphAuto => 'Automaticky';
+
+  @override
+  String get dronecanGraphManual => 'Ručne';
+
+  @override
+  String get dronecanGraphMin => 'Minimum';
+
+  @override
+  String get dronecanGraphMax => 'Maximum';
+
+  @override
+  String get dronecanGraphInvalidRange =>
+      'Zadajte konečné čísla. Minimum musí byť menšie ako maximum.';
+
+  @override
+  String get dronecanGraphLimit =>
+      'Najviac 12 kriviek. Ak chcete pridať ďalšiu, odstráňte niektorú existujúcu.';
+
+  @override
+  String get dronecanMessagesStart => 'Spustiť';
+
+  @override
+  String get dronecanMessagesStop => 'Zastaviť';
+
+  @override
+  String dronecanMessagesCount(int visible, int total) {
+    return 'Zobrazených $visible · zaznamenaných $total';
+  }
+
+  @override
+  String get dronecanMessagesLatest => 'Najnovšie správy';
+
+  @override
+  String get dronecanMessagesFilter => 'Číslo alebo názov správy';
+
+  @override
+  String get dronecanMessagesFilterHint => 'napr. 1120 alebo reciprocating';
+
+  @override
+  String get dronecanMessagesClearFilter => 'Vymazať filter správ';
+
+  @override
+  String get dronecanMessagesSource => 'Zdrojový node ID';
+
+  @override
+  String get dronecanMessagesDestination => 'Cieľový node ID';
+
+  @override
+  String get dronecanMessagesInvalidNode => 'Zadajte 0–127';
+
+  @override
+  String get dronecanMessagesInvalidDestination => 'Zadajte 0–127 alebo All';
+
+  @override
+  String get dronecanMessagesUnavailable =>
+      'Záznam správ nie je dostupný. Skontrolujte pripojenie v Prehľade.';
+
+  @override
+  String dronecanMessagesDiscarded(int count) {
+    return 'Odstránených $count najstarších správ. Limit histórie: 2 000 správ / 2 MiB payloadov.';
+  }
+
+  @override
+  String get dronecanMessagesPaused =>
+      'Záznam je zastavený. Spustením sa vymaže zoznam a začne nový záznam.';
+
+  @override
+  String get dronecanMessagesWaiting => 'Čakám na prijaté DroneCAN správy…';
+
+  @override
+  String get dronecanMessagesNoMatch => 'Žiadne správy nezodpovedajú filtrom.';
+
+  @override
+  String get dronecanMessagesTime => 'Čas prijatia';
+
+  @override
+  String get dronecanMessagesSourceColumn => 'Zdroj';
+
+  @override
+  String get dronecanMessagesDestinationColumn => 'Cieľ';
+
+  @override
+  String get dronecanMessagesId => 'Číslo správy';
+
+  @override
+  String get dronecanMessagesName => 'Správa';
+
+  @override
+  String get dronecanMessagesKind => 'Typ';
+
+  @override
+  String get dronecanMessagesUnknown => 'Neznámy typ správy';
+
+  @override
+  String get dronecanMessagesBroadcast => 'Broadcast';
+
+  @override
+  String get dronecanMessagesRequest => 'Požiadavka';
+
+  @override
+  String get dronecanMessagesResponse => 'Odpoveď';
+
+  @override
+  String get dronecanMessagesDetails => 'Podrobnosti správy';
+
+  @override
+  String get dronecanMessagesNoFields =>
+      'Táto požiadavka nemá žiadne polia v payloade.';
+
+  @override
+  String get dronecanMessagesUnknownDetails =>
+      'Pre tento typ nemáme dekodér. Pôvodný payload je zobrazený nižšie.';
+
+  @override
+  String get dronecanMessagesInvalidPayload =>
+      'Payload sa nepodarilo rozparsovať alebo neprešiel kontrolou CRC. Pôvodné bajty sú dostupné nižšie.';
+
+  @override
+  String get dronecanMessagesCanFd =>
+      'CAN-FD payload bol zaznamenaný. Rozparsovanie zatiaľ podporuje formát klasického CAN.';
+
+  @override
+  String get dronecanMessagesSingleFrame => 'Jeden rámec (bez transfer CRC)';
+
+  @override
+  String get dronecanMessagesCrcVerified => 'Transfer CRC overené';
+
+  @override
+  String get dronecanMessagesCrcUnknown =>
+      'Transfer CRC neoverené (neznáma signatúra typu)';
+
+  @override
+  String get dronecanMessagesCrcInvalid => 'Transfer CRC nesúhlasí';
+
+  @override
+  String get dronecanMessagesPriority => 'Priorita';
+
+  @override
+  String get dronecanMessagesSize => 'Veľkosť payloadu';
+
+  @override
+  String get dronecanMessagesIntegrity => 'Integrita';
+
+  @override
+  String get dronecanMessagesFields => 'Rozparsované polia';
+
+  @override
+  String get dronecanMessagesRaw => 'Surový payload (hex)';
+
+  @override
+  String get dronecanMessagesUnavailableValue => 'Nedostupné';
+
+  @override
+  String get dronecanMessagesFilters => 'Filtre';
+
+  @override
+  String get dronecanMessagesTransferDetails => 'Podrobnosti prenosu';
 }

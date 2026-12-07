@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../../core/services/cannelloni_service.dart';
 import '../../../../core/services/mdns_service.dart';
@@ -88,6 +89,13 @@ class GatewaySettingsPage extends ConsumerWidget {
                     child: DroneCanRefreshButton(),
                   ),
                 const DroneCanInstrumentsContent(),
+                ListTile(
+                  leading: const Icon(Icons.developer_board),
+                  title: Text(l10n.dronecanOpenTools),
+                  trailing: const Icon(Icons.chevron_right),
+                  enabled: isConnected,
+                  onTap: isConnected ? () => context.push('/dronecan') : null,
+                ),
               ],
             ),
           ],

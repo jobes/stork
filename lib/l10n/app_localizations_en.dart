@@ -1593,6 +1593,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Do not disconnect power or the CAN connection during the upload, the node could be left without usable firmware.';
 
   @override
+  String get dronecanFirmwareUpdateRiskDataLoss =>
+      'Updating firmware may erase files on the device. Back them up before updating.';
+
+  @override
   String get dronecanFirmwareUpdateRiskRestart =>
       'The node restarts into its bootloader, then comes back with the new firmware.';
 
@@ -3541,4 +3545,530 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get startupRetry => 'Try again';
+
+  @override
+  String get dronecanTitle => 'DroneCAN';
+
+  @override
+  String get dronecanTabGraphs => 'Graphs';
+
+  @override
+  String get dronecanTabMessages => 'Messages';
+
+  @override
+  String get dronecanTabGenerator => 'Generator';
+
+  @override
+  String get dronecanOpenTools => 'Open DroneCAN tools';
+
+  @override
+  String get dronecanGeneratorType => 'Message type';
+
+  @override
+  String get dronecanGeneratorRpm => 'Engine RPM';
+
+  @override
+  String get dronecanGeneratorAirspeed => 'Indicated airspeed';
+
+  @override
+  String get dronecanGeneratorFuel => 'Fuel tank status';
+
+  @override
+  String get dronecanGeneratorCustom => 'Custom message (hex)';
+
+  @override
+  String get dronecanGeneratorHint =>
+      'Broadcast test data to the connected CAN bus. Receiving instruments may display these values. Use only on the ground.';
+
+  @override
+  String get dronecanGeneratorWaiting => 'Waiting for Stork node ID allocation';
+
+  @override
+  String get dronecanThisDeviceNodeId => 'This device node ID';
+
+  @override
+  String get dronecanGeneratorGateway => 'Gateway';
+
+  @override
+  String get dronecanGeneratorSendOnce => 'Send once';
+
+  @override
+  String get dronecanGeneratorStart => 'Start repeating';
+
+  @override
+  String get dronecanGeneratorStop => 'Stop';
+
+  @override
+  String get dronecanGeneratorApply => 'Apply values';
+
+  @override
+  String get dronecanGeneratorPending =>
+      'Edited values have not been applied. Repeating the previous values.';
+
+  @override
+  String get dronecanGeneratorInterval => 'Interval (ms)';
+
+  @override
+  String get dronecanGeneratorIntervalHint => '100–60,000 ms';
+
+  @override
+  String get dronecanGeneratorActive => 'Test messages active';
+
+  @override
+  String get dronecanGeneratorOpen => 'Open generator';
+
+  @override
+  String get dronecanGeneratorSent => 'Sent';
+
+  @override
+  String get dronecanGeneratorLastSent => 'Last sent';
+
+  @override
+  String get dronecanGeneratorStopped => 'Repeating stopped.';
+
+  @override
+  String get dronecanGeneratorDisconnected =>
+      'Repeating stopped because the connection changed or was lost. Start it again manually after reconnecting.';
+
+  @override
+  String get dronecanGeneratorBackground =>
+      'Repeating stopped because the app went into the background.';
+
+  @override
+  String get dronecanGeneratorFailed =>
+      'The message could not be sent. Check the connection and try again.';
+
+  @override
+  String get dronecanGeneratorInvalid =>
+      'Enter a valid value within the stated range.';
+
+  @override
+  String get dronecanGeneratorHexInvalid =>
+      'Enter hexadecimal bytes in pairs, up to 1,023 bytes.';
+
+  @override
+  String get dronecanGeneratorSignatureInvalid =>
+      'Enter 1–16 hexadecimal digits.';
+
+  @override
+  String get dronecanGeneratorTechnical => 'Technical details';
+
+  @override
+  String get dronecanGeneratorPayload => 'Payload (hex)';
+
+  @override
+  String get dronecanGeneratorSignature => 'Data type signature (hex)';
+
+  @override
+  String get dronecanGeneratorMessageId => 'Data type ID';
+
+  @override
+  String get dronecanGeneratorRawHint =>
+      'Encoded DroneCAN broadcast payload only, without CAN headers, transfer CRC or tail bytes. The signature must match the DSDL definition.';
+
+  @override
+  String get dronecanGeneratorLoad => 'Engine load (%)';
+
+  @override
+  String get dronecanGeneratorThrottle => 'Throttle position (%)';
+
+  @override
+  String get dronecanGeneratorEcu => 'ECU index';
+
+  @override
+  String get dronecanGeneratorEngineState => 'Engine state';
+
+  @override
+  String get dronecanGeneratorEngineStopped => 'Stopped';
+
+  @override
+  String get dronecanGeneratorEngineStarting => 'Starting';
+
+  @override
+  String get dronecanGeneratorEngineRunning => 'Running';
+
+  @override
+  String get dronecanGeneratorEngineFault => 'Fault';
+
+  @override
+  String get dronecanGeneratorSpeed => 'Indicated airspeed (m/s)';
+
+  @override
+  String get dronecanGeneratorVariance => 'Airspeed variance ((m/s)²)';
+
+  @override
+  String get dronecanGeneratorFuelPercent => 'Fuel remaining (%)';
+
+  @override
+  String get dronecanGeneratorFuelVolume => 'Fuel volume (cm³)';
+
+  @override
+  String get dronecanGeneratorFuelRate => 'Fuel consumption (cm³/min)';
+
+  @override
+  String get dronecanGeneratorFuelTemperature => 'Fuel temperature (K)';
+
+  @override
+  String get dronecanGeneratorTankId => 'Fuel tank ID';
+
+  @override
+  String get dronecanGeneratorRpmValue => 'Engine speed (rpm)';
+
+  @override
+  String get dronecanGeneratorAddMessage => 'Add message';
+
+  @override
+  String get dronecanGeneratorRemoveMessage => 'Remove message';
+
+  @override
+  String get dronecanGeneratorStopAll => 'Stop all';
+
+  @override
+  String get dronecanTabOverview => 'Overview';
+
+  @override
+  String get dronecanOverviewIp => 'Gateway IP address';
+
+  @override
+  String get dronecanOverviewPort => 'Gateway UDP port';
+
+  @override
+  String get dronecanOverviewLocalPort => 'Local UDP port';
+
+  @override
+  String get dronecanOverviewTraffic => 'Connection traffic';
+
+  @override
+  String get dronecanOverviewSentPackets => 'Packets sent';
+
+  @override
+  String get dronecanOverviewReceivedPackets => 'Packets received';
+
+  @override
+  String get dronecanOverviewInvalidPackets => 'Invalid received packets';
+
+  @override
+  String get dronecanOverviewSendErrors => 'Send errors';
+
+  @override
+  String get dronecanOverviewSocketErrors => 'Socket errors';
+
+  @override
+  String get dronecanOverviewSentBytes => 'Data sent';
+
+  @override
+  String get dronecanOverviewReceivedBytes => 'Data received';
+
+  @override
+  String get dronecanOverviewLastReceived => 'Last packet received';
+
+  @override
+  String get dronecanOverviewSince => 'Counting since';
+
+  @override
+  String get dronecanOverviewTrafficHint =>
+      'Local Cannelloni UDP traffic since gateway selection, including telemetry and test messages. Invalid packets are included in received packets. Counters survive reconnects and reset when the selected gateway changes.';
+
+  @override
+  String get dronecanOverviewUnavailable =>
+      'Connection overview is unavailable.';
+
+  @override
+  String get dronecanGeneratorCht => 'CHT temperatures';
+
+  @override
+  String get dronecanGeneratorCylinderCount => 'Number of cylinders';
+
+  @override
+  String get dronecanGeneratorChtHint =>
+      'CHT is entered in °C and sent in Kelvin. This engine status message also includes RPM and engine state; other sensor readings are sent as unavailable.';
+
+  @override
+  String dronecanGeneratorChtCylinder(int cylinder) {
+    return 'CHT cylinder $cylinder (°C)';
+  }
+
+  @override
+  String get dronecanGeneratorEngineStatus => 'Engine status (1120)';
+
+  @override
+  String get dronecanGeneratorEngineStatusHint =>
+      'All engine Status fields are editable. Temperatures are entered in °C and sent in Kelvin. Leave a sensor reading empty for unavailable (NaN).';
+
+  @override
+  String get dronecanGeneratorEngine => 'Engine';
+
+  @override
+  String get dronecanGeneratorEngineSensors => 'Engine sensors';
+
+  @override
+  String dronecanGeneratorCylinder(int cylinder) {
+    return 'Cylinder $cylinder';
+  }
+
+  @override
+  String get dronecanGeneratorUnavailableHint => 'Empty = unavailable (NaN)';
+
+  @override
+  String get dronecanGeneratorFlags => 'Flags (bitmask)';
+
+  @override
+  String get dronecanGeneratorSparkPlug => 'Spark plug usage';
+
+  @override
+  String get dronecanGeneratorSparkDwell => 'Spark dwell time (ms)';
+
+  @override
+  String get dronecanGeneratorAtmosphericPressure =>
+      'Atmospheric pressure (kPa)';
+
+  @override
+  String get dronecanGeneratorManifoldPressure =>
+      'Intake manifold pressure (kPa)';
+
+  @override
+  String get dronecanGeneratorManifoldTemperature =>
+      'Intake manifold temperature (°C)';
+
+  @override
+  String get dronecanGeneratorCoolantTemperature => 'Coolant temperature (°C)';
+
+  @override
+  String get dronecanGeneratorOilPressure => 'Oil pressure (kPa)';
+
+  @override
+  String get dronecanGeneratorOilTemperature => 'Oil temperature (°C)';
+
+  @override
+  String get dronecanGeneratorFuelPressure => 'Fuel pressure (kPa)';
+
+  @override
+  String get dronecanGeneratorConsumedFuel => 'Consumed fuel volume (cm³)';
+
+  @override
+  String get dronecanGeneratorChtValue => 'CHT (°C)';
+
+  @override
+  String get dronecanGeneratorEgtValue => 'EGT (°C)';
+
+  @override
+  String get dronecanGeneratorIgnitionTiming => 'Ignition timing (°)';
+
+  @override
+  String get dronecanGeneratorInjectionTime => 'Injection time (ms)';
+
+  @override
+  String get dronecanGeneratorLambda => 'Lambda coefficient';
+
+  @override
+  String get dronecanGraphParameter => 'Parameter';
+
+  @override
+  String get dronecanGraphAdd => 'Add to graph';
+
+  @override
+  String get dronecanGraphWaiting =>
+      'Waiting for supported DroneCAN messages. Connect a gateway in Settings.';
+
+  @override
+  String get dronecanGraphUnavailable =>
+      'Graph data is unavailable. Check the connection in Overview.';
+
+  @override
+  String get dronecanGraphPause => 'Pause view';
+
+  @override
+  String get dronecanGraphLive => 'Live';
+
+  @override
+  String get dronecanGraphZoomIn => 'Zoom in';
+
+  @override
+  String get dronecanGraphZoomOut => 'Zoom out';
+
+  @override
+  String get dronecanGraphReset => 'Reset view';
+
+  @override
+  String get dronecanGraphTime => 'Time';
+
+  @override
+  String get dronecanGraphEmpty =>
+      'Choose a received message and parameter, then add it to the graph.';
+
+  @override
+  String get dronecanGraphAwaitingValues => 'Waiting for new values…';
+
+  @override
+  String get dronecanGraphHint =>
+      'Drag to pan, pinch or scroll to zoom. Tap a series to show its Y axis. Manual Y ranges also support vertical pan and pinch. Capture continues while paused. History: 10 min, up to 6,000 samples per series.';
+
+  @override
+  String get dronecanGraphColor => 'Series color';
+
+  @override
+  String get dronecanGraphRange => 'Y axis range';
+
+  @override
+  String get dronecanGraphRemove => 'Remove series';
+
+  @override
+  String get dronecanGraphAuto => 'Auto';
+
+  @override
+  String get dronecanGraphManual => 'Manual';
+
+  @override
+  String get dronecanGraphMin => 'Minimum';
+
+  @override
+  String get dronecanGraphMax => 'Maximum';
+
+  @override
+  String get dronecanGraphInvalidRange =>
+      'Enter finite numbers with minimum less than maximum.';
+
+  @override
+  String get dronecanGraphLimit =>
+      'Maximum 12 series. Remove a series to add another.';
+
+  @override
+  String get dronecanMessagesStart => 'Start';
+
+  @override
+  String get dronecanMessagesStop => 'Stop';
+
+  @override
+  String dronecanMessagesCount(int visible, int total) {
+    return '$visible shown · $total captured';
+  }
+
+  @override
+  String get dronecanMessagesLatest => 'Latest messages';
+
+  @override
+  String get dronecanMessagesFilter => 'Message ID or name';
+
+  @override
+  String get dronecanMessagesFilterHint => 'e.g. 1120 or reciprocating';
+
+  @override
+  String get dronecanMessagesClearFilter => 'Clear message filter';
+
+  @override
+  String get dronecanMessagesSource => 'Source node ID';
+
+  @override
+  String get dronecanMessagesDestination => 'Destination node ID';
+
+  @override
+  String get dronecanMessagesInvalidNode => 'Enter 0–127';
+
+  @override
+  String get dronecanMessagesInvalidDestination => 'Enter 0–127 or All';
+
+  @override
+  String get dronecanMessagesUnavailable =>
+      'Message capture is unavailable. Check the connection in Overview.';
+
+  @override
+  String dronecanMessagesDiscarded(int count) {
+    return '$count oldest messages removed. History limit: 2,000 messages / 2 MiB of payloads.';
+  }
+
+  @override
+  String get dronecanMessagesPaused =>
+      'Capture stopped. Start clears the list and begins a new capture.';
+
+  @override
+  String get dronecanMessagesWaiting =>
+      'Waiting for received DroneCAN messages…';
+
+  @override
+  String get dronecanMessagesNoMatch => 'No messages match these filters.';
+
+  @override
+  String get dronecanMessagesTime => 'Received at';
+
+  @override
+  String get dronecanMessagesSourceColumn => 'Source';
+
+  @override
+  String get dronecanMessagesDestinationColumn => 'To';
+
+  @override
+  String get dronecanMessagesId => 'Message ID';
+
+  @override
+  String get dronecanMessagesName => 'Message';
+
+  @override
+  String get dronecanMessagesKind => 'Type';
+
+  @override
+  String get dronecanMessagesUnknown => 'Unknown message type';
+
+  @override
+  String get dronecanMessagesBroadcast => 'Broadcast';
+
+  @override
+  String get dronecanMessagesRequest => 'Request';
+
+  @override
+  String get dronecanMessagesResponse => 'Response';
+
+  @override
+  String get dronecanMessagesDetails => 'Message details';
+
+  @override
+  String get dronecanMessagesNoFields => 'This request has no payload fields.';
+
+  @override
+  String get dronecanMessagesUnknownDetails =>
+      'No decoder is available for this type. The original payload is shown below.';
+
+  @override
+  String get dronecanMessagesInvalidPayload =>
+      'The payload could not be decoded or failed its CRC check. The original bytes remain available.';
+
+  @override
+  String get dronecanMessagesCanFd =>
+      'CAN-FD payload captured. Structured decoding currently supports classic CAN layouts.';
+
+  @override
+  String get dronecanMessagesSingleFrame => 'Single frame (no transfer CRC)';
+
+  @override
+  String get dronecanMessagesCrcVerified => 'Transfer CRC verified';
+
+  @override
+  String get dronecanMessagesCrcUnknown =>
+      'Transfer CRC not verified (unknown type signature)';
+
+  @override
+  String get dronecanMessagesCrcInvalid => 'Transfer CRC mismatch';
+
+  @override
+  String get dronecanMessagesPriority => 'Priority';
+
+  @override
+  String get dronecanMessagesSize => 'Payload size';
+
+  @override
+  String get dronecanMessagesIntegrity => 'Integrity';
+
+  @override
+  String get dronecanMessagesFields => 'Decoded fields';
+
+  @override
+  String get dronecanMessagesRaw => 'Raw payload (hex)';
+
+  @override
+  String get dronecanMessagesUnavailableValue => 'Unavailable';
+
+  @override
+  String get dronecanMessagesFilters => 'Filters';
+
+  @override
+  String get dronecanMessagesTransferDetails => 'Transfer details';
 }

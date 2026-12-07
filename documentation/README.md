@@ -57,8 +57,16 @@ Documents in this section detail user-facing features, overlay widgets, custom c
     *   *Documents the DroneCAN IndicatedAirspeed message (ID 1021), half-precision float16 DSDL parsing, telemetry decay safety with 1500ms timeout, is-flying detection integration, and speed unit conversion.*
 *   [VHF Radio Control and Monitoring](features/vhf-radio.md)
     *   *Describes the VHF radio DroneCAN protocol (FastStatus, FullStatus, Control service), the interactive radio control dialog with quick/advanced modes, the map overlay telemetry widget, nearby frequency discovery, and persistent favorite frequencies management.*
+*   [DroneCAN Messages](features/dronecan-messages.md)
+    *   *Passive receive log, source/destination filters, millisecond timestamps and decoded message details.*
+*   [DroneCAN Graphs](features/dronecan-graphs.md)
+    *   *Received numeric parameters, per-series colors and Y ranges, time navigation and bounded session history.*
 *   [DroneCAN Instruments (Node Status)](features/dronecan-instruments.md)
     *   *Documents the live DroneCAN node table (NodeStatus heartbeats, GetNodeInfo discovery), the node details, parameter configuration, transport statistics and in-memory firmware update dialogs, and the wire-format details of the implemented DSDL messages.*
+*   [DroneCAN Connection Overview](features/dronecan-overview.md)
+    *   *Documents connection identity, socket-level packet counters, error categories, refresh and counter lifetime.*
+*   [DroneCAN Test Message Generator](features/dronecan-generator.md)
+    *   *Describes the shared DroneCAN workspace, structured and raw broadcast editors, one-shot and periodic sending, atomic payload edits and app-wide session controls.*
 *   [Variometer (Vertical Speed Indicator)](features/vario.md)
     *   *Documents the barometric and GPS-based vertical speed estimation pipeline with linear regression smoothing, EMA output filtering, and the fallback logic between pressure and GPS sources. Covers noise rejection strategy, display formatting, and all tunable parameters.*
 *   [Multi-Source Traffic Monitoring and Live Beaconing](features/traffic.md)

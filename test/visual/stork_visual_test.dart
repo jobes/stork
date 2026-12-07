@@ -1,10 +1,22 @@
 @Tags(['visual'])
 library;
 
+import 'package:stork/features/dronecan_devices/presentation/providers/dronecan_graph_provider.dart';
+
+import '../features/dronecan_devices/helpers/fake_dronecan_graph_repository.dart';
+
+import 'package:stork/core/models/dronecan_transfer.dart';
+import 'package:stork/features/dronecan_devices/presentation/providers/dronecan_messages_provider.dart';
+import 'package:stork/features/dronecan_devices/data/repositories/dronecan_generator_repository_impl.dart';
+
+import '../features/dronecan_devices/helpers/fake_dronecan_messages_repository.dart';
+
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 
+import 'package:clock/clock.dart' as clock;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -92,6 +104,15 @@ import 'package:stork/features/telemetry/presentation/widgets/vhf_radio_telemetr
 import 'package:stork/l10n/localizations.dart';
 
 import '../helpers/source_logo_http.dart';
+import '../features/dronecan_devices/helpers/fake_dronecan_generator_repository.dart';
+import '../features/dronecan_devices/helpers/fake_dronecan_overview_repository.dart';
+
+import 'package:stork/features/dronecan_devices/presentation/providers/dronecan_overview_provider.dart';
+
+import 'package:stork/features/dronecan_devices/presentation/pages/dronecan_page.dart';
+import 'package:stork/features/dronecan_devices/presentation/components/dronecan_generator_scope.dart';
+import 'package:stork/features/dronecan_devices/presentation/providers/dronecan_generator_provider.dart';
+import 'package:stork/features/dronecan_devices/domain/models/dronecan_generator.dart';
 
 const _frame = ValueKey('visual-frame');
 
@@ -317,6 +338,7 @@ Future<void> _pump(
   MapAlert? mapAlert,
   bool disableAnimations = false,
   bool flightWeather = false,
+  bool generatorSession = false,
   SpeedUnit windUnit = SpeedUnit.kmh,
   List<Override> overrides = const [],
 }) async {
@@ -340,7 +362,9 @@ Future<void> _pump(
           (ref) => Stream.value([_device]),
         ),
         cannelloniServiceProvider.overrideWith(
-          () => _Gateway(telemetry?.indicatedAirSpeed != null),
+          () => _Gateway(
+            generatorSession || telemetry?.indicatedAirSpeed != null,
+          ),
         ),
         mapAlertsProvider.overrideWith(() => _MapAlerts(mapAlert)),
         notamsProvider.overrideWith(_Notams.new),
@@ -411,7 +435,9 @@ Future<void> _pump(
               textScaler: TextScaler.noScaling,
               disableAnimations: disableAnimations,
             ),
-            child: child!,
+            child: generatorSession
+                ? DroneCanGeneratorScope(onOpen: () {}, child: child!)
+                : child!,
           ),
           home: page,
         ),
@@ -421,6 +447,47 @@ Future<void> _pump(
   await tester.pumpAndSettle();
   expect(tester.takeException(), isNull);
 }
+
+// Keep both the download date and its reference time deterministic. A fixed
+// download date alone starts triggering the age warning as wall time advances.
+final _drawerReferenceTime = DateTime(2026, 11, 16, 12);
+
+Future<void> _captureDrawerFixture(
+  WidgetTester tester,
+  Brightness brightness,
+  Size size,
+  String screenshot,
+) => clock.withClock(clock.Clock.fixed(_drawerReferenceTime), () async {
+  await _pump(
+    tester,
+    const Scaffold(drawer: MapDrawer(), drawerScrimColor: Colors.black45),
+    brightness,
+    size,
+  );
+  final context = tester.element(find.byType(Scaffold));
+  final icon = AssetImage(
+    brightness == Brightness.dark
+        ? 'assets/images/app_icon_dark.png'
+        : 'assets/images/app_icon.png',
+  );
+  await tester.runAsync(() async {
+    await precacheImage(ResizeImage(icon, width: 84), context);
+  });
+  tester.state<ScaffoldState>(find.byType(Scaffold)).openDrawer();
+  await tester.pumpAndSettle();
+  expect(
+    tester.widget<Image>(find.byType(Image)).image,
+    ResizeImage(icon, width: 84),
+  );
+  expect(tester.widget<RawImage>(find.byType(RawImage)).image, isNotNull);
+  final subtitle = find.text('Downloaded Nov 6, 2026');
+  expect(subtitle, findsOneWidget);
+  expect(
+    tester.widget<Text>(subtitle).style?.color,
+    Theme.of(tester.element(subtitle)).colorScheme.onSurfaceVariant,
+  );
+  await _shot(tester, screenshot);
+});
 
 final _weatherTime = DateTime.utc(2026, 11, 16, 14);
 const _weatherLocation = (latitude: 48.6, longitude: 17.8);
@@ -1235,30 +1302,206 @@ void main() {
           );
         });
       }
-      testWidgets('drawer_$suffix', (tester) async {
+      testWidgets('dronecan_messages_$suffix', (tester) async {
+        final engine = encodeDroneCanTestMessage(
+          DroneCanMessageTemplate.engineStatus,
+          DroneCanMessageTemplate.engineStatus.defaults,
+        ).payload;
+        final repository = FakeDroneCanMessagesRepository([
+          messageTestTransfer(),
+          messageTestTransfer(
+            id: 1120,
+            payload: engine,
+            at: messageTestTime.add(const Duration(milliseconds: 1)),
+          ),
+          messageTestTransfer(
+            id: 60000,
+            source: 8,
+            at: messageTestTime.add(const Duration(milliseconds: 2)),
+          ),
+          messageTestTransfer(
+            id: 1,
+            destination: 42,
+            kind: DroneCanTransferKind.request,
+            payload: Uint8List(0),
+            at: messageTestTime.add(const Duration(milliseconds: 3)),
+          ),
+          messageTestTransfer(
+            id: 11,
+            source: 42,
+            destination: 7,
+            kind: DroneCanTransferKind.response,
+            at: messageTestTime.add(const Duration(milliseconds: 4)),
+          ),
+          messageTestTransfer(
+            source: 12,
+            at: messageTestTime.add(const Duration(milliseconds: 5)),
+          ),
+        ]);
+        addTearDown(repository.changes.close);
         await _pump(
           tester,
-          const Scaffold(drawer: MapDrawer(), drawerScrimColor: Colors.black45),
+          const DroneCanPage(initialSection: DroneCanSection.messages),
           brightness,
           device.value,
+          overrides: [
+            droneCanMessagesRepositoryProvider.overrideWith(
+              (ref) => repository,
+            ),
+            droneCanOverviewRepositoryProvider.overrideWith(
+              (ref) => FakeDroneCanOverviewRepository(),
+            ),
+          ],
         );
-        final context = tester.element(find.byType(Scaffold));
-        final icon = AssetImage(
-          brightness == Brightness.dark
-              ? 'assets/images/app_icon_dark.png'
-              : 'assets/images/app_icon.png',
-        );
-        await tester.runAsync(() async {
-          await precacheImage(ResizeImage(icon, width: 84), context);
-        });
-        tester.state<ScaffoldState>(find.byType(Scaffold)).openDrawer();
+        await tester.pump(const Duration(milliseconds: 250));
         await tester.pumpAndSettle();
-        expect(
-          tester.widget<Image>(find.byType(Image)).image,
-          ResizeImage(icon, width: 84),
+        await _shot(tester, 'dronecan_messages_$suffix');
+        tester
+            .widget<ListView>(find.byType(ListView).last)
+            .controller!
+            .jumpTo(0);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('14:30:12.124'));
+        await tester.pumpAndSettle();
+        await _shot(tester, 'dronecan_messages_detail_$suffix');
+        await tester.drag(
+          find.byKey(const ValueKey('message-details-scroll')),
+          const Offset(0, -1000),
         );
-        expect(tester.widget<RawImage>(find.byType(RawImage)).image, isNotNull);
-        await _shot(tester, 'drawer_$suffix');
+        await tester.pumpAndSettle();
+        expect(find.text('150.1 °C'), findsNWidgets(2));
+        await _shot(tester, 'dronecan_messages_fields_$suffix');
+      });
+
+      testWidgets('dronecan_graphs_$suffix', (tester) async {
+        await clock.withClock(clock.Clock.fixed(graphTestTime), () async {
+          final repository = FakeDroneCanGraphRepository();
+          addTearDown(repository.changes.close);
+          await _pump(
+            tester,
+            const DroneCanPage(initialSection: DroneCanSection.graphs),
+            brightness,
+            device.value,
+            overrides: [
+              droneCanGraphRepositoryProvider.overrideWith((ref) => repository),
+              droneCanOverviewRepositoryProvider.overrideWith(
+                (ref) => FakeDroneCanOverviewRepository(),
+              ),
+            ],
+          );
+          final context = tester.element(find.byType(DroneCanPage));
+          final controller = ProviderScope.containerOf(context)
+              .read(droneCanGraphProvider.notifier);
+          final frame = graphTestFrame();
+          controller.add(frame, frame.values.first);
+          controller.add(frame, frame.values.last);
+          for (var i = 0; i <= 120; i++) {
+            repository.changes.add(
+              graphTestFrame(
+                at: graphTestTime.subtract(
+                  Duration(milliseconds: (120 - i) * 250),
+                ),
+                rpm: 2400 + 300 * math.sin(i / 14),
+                cht: 150 + 6 * math.sin(i / 22),
+              ),
+            );
+          }
+          await tester.pump(const Duration(milliseconds: 250));
+          controller.pause();
+          await tester.pumpAndSettle();
+          await _shot(tester, 'dronecan_graphs_$suffix');
+          await tester.dragFrom(
+            Offset(device.value.width - 6, device.value.height - 80),
+            const Offset(0, -500),
+          );
+          await tester.pumpAndSettle();
+          await _shot(tester, 'dronecan_graphs_series_$suffix');
+        });
+      });
+
+      testWidgets('dronecan_overview_$suffix', (tester) async {
+        final repository = FakeDroneCanOverviewRepository();
+        await _pump(
+          tester,
+          const DroneCanPage(),
+          brightness,
+          device.value,
+          overrides: [
+            droneCanOverviewRepositoryProvider.overrideWith(
+              (ref) => repository,
+            ),
+          ],
+        );
+        await _shot(tester, 'dronecan_overview_$suffix');
+      });
+
+      testWidgets('dronecan_generator_$suffix', (tester) async {
+        final repository = FakeDroneCanGeneratorRepository();
+        addTearDown(repository.changes.close);
+        await _pump(
+          tester,
+          const DroneCanPage(initialSection: DroneCanSection.generator),
+          brightness,
+          device.value,
+          generatorSession: true,
+          overrides: [
+            droneCanGeneratorRepositoryProvider.overrideWith(
+              (ref) => repository,
+            ),
+          ],
+        );
+        await _shot(tester, 'dronecan_generator_$suffix');
+        final container = ProviderScope.containerOf(
+          tester.element(find.byType(DroneCanPage)),
+        );
+        clock.withClock(clock.Clock.fixed(DateTime(2026, 12, 6, 12)), () {
+          container.read(droneCanGeneratorProvider.notifier).start();
+        });
+        await tester.pump(const Duration(milliseconds: 100));
+        await _shot(tester, 'dronecan_generator_active_$suffix');
+        final generator = container.read(droneCanGeneratorProvider.notifier);
+        clock.withClock(clock.Clock.fixed(DateTime(2026, 12, 6, 12)), () {
+          generator.addMessage();
+          generator.selectTemplate(DroneCanMessageTemplate.airspeed);
+          generator.editInterval('1000');
+          generator.start();
+          generator.addMessage();
+          generator.selectTemplate(DroneCanMessageTemplate.fuel);
+          generator.sendOnce();
+        });
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 300));
+        await _shot(tester, 'dronecan_generator_multiple_$suffix');
+        generator.stopAll();
+        generator.selectTemplate(DroneCanMessageTemplate.engineStatus);
+        generator.editValue('cylinder_count', '4');
+        for (var cylinder = 1; cylinder <= 4; cylinder++) {
+          generator.editValue('cht_$cylinder', '${130 + 10 * cylinder}');
+          generator.editValue('egt_$cylinder', '${650 + 10 * cylinder}');
+          generator.editValue('ignition_timing_deg_$cylinder', '-12.5');
+          generator.editValue('injection_time_ms_$cylinder', '3.5');
+          generator.editValue('lambda_coefficient_$cylinder', '1');
+        }
+        await tester.pumpAndSettle();
+        await _shot(tester, 'dronecan_generator_cht_$suffix');
+        await tester.ensureVisible(
+          find.byKey(const ValueKey('generator-cylinder-1')),
+        );
+        await tester.pumpAndSettle();
+        await _shot(tester, 'dronecan_generator_cylinders_$suffix');
+      });
+
+      testWidgets('drawer_$suffix', (tester) async {
+        // A far-future ambient clock catches accidental reads outside the
+        // fixture's fixed clock, including the 30-day offline map warning.
+        await clock.withClock(clock.Clock.fixed(DateTime(2036)), () async {
+          await _captureDrawerFixture(
+            tester,
+            brightness,
+            device.value,
+            'drawer_$suffix',
+          );
+        });
       });
       for (final entry in <String, MapAlert?>{
         'quiet': null,
@@ -1380,6 +1623,18 @@ void main() {
             expect(firstSlider.height, greaterThanOrEqualTo(48));
           }
           await _shot(tester, '${entry.key}_$suffix');
+          if (entry.key == 'gateway') {
+            await tester.scrollUntilVisible(
+              find.text('Open DroneCAN tools'),
+              200,
+              scrollable: find.byType(Scrollable).first,
+            );
+            final tools = tester.widget<ListTile>(
+              find.widgetWithText(ListTile, 'Open DroneCAN tools'),
+            );
+            expect(tools.enabled, isFalse);
+            expect(tools.onTap, isNull);
+          }
           if (entry.key == 'flight' ||
               entry.key == 'traffic' ||
               entry.key == 'map') {
