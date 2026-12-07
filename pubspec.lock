@@ -753,10 +753,10 @@ packages:
     dependency: "direct dev"
     description:
       name: maplibre_platform_interface
-      sha256: fe306727e7f917d5ab2b3c6a7c87d17164ee0541aac87a39bce5c6fa25933bd7
+      sha256: faedea645ca9f16ea675cf702f7e65c8a80e68e605415b7c13387e632a9b7c04
       url: "https://pub.dev"
     source: hosted
-    version: "0.4.0"
+    version: "0.4.1"
   maplibre_web:
     dependency: transitive
     description:
