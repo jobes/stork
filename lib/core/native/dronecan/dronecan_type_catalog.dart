@@ -1,5 +1,6 @@
 import '../../models/dronecan_transfer.dart';
 import '../dronecan_types.dart';
+import 'file_management.dart';
 
 /// Shared DSDL identity for native acceptance and diagnostic projections.
 class DroneCanTypeInfo {
@@ -113,11 +114,26 @@ const _services = <int, DroneCanTypeInfo>{
     'uavcan.protocol.file.BeginFirmwareUpdate',
     BeginFirmwareUpdateRequest.messageSignature,
   ),
+  fileGetInfoId: DroneCanTypeInfo(
+    'uavcan.protocol.file.GetInfo',
+    fileGetInfoSignature,
+  ),
+  fileDirectoryId: DroneCanTypeInfo(
+    'uavcan.protocol.file.GetDirectoryEntryInfo',
+    fileDirectorySignature,
+  ),
+  fileDeleteId: DroneCanTypeInfo(
+    'uavcan.protocol.file.Delete',
+    fileDeleteSignature,
+  ),
   FileReadRequest.messageId: DroneCanTypeInfo(
     'uavcan.protocol.file.Read',
     FileReadRequest.messageSignature,
     acceptRequest: true,
-    acceptResponse: false,
+  ),
+  fileWriteId: DroneCanTypeInfo(
+    'uavcan.protocol.file.Write',
+    fileWriteSignature,
   ),
   VhfRadioControlResponse.messageId: DroneCanTypeInfo(
     'stork.equipment.vhf_radio.Control',

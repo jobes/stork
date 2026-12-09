@@ -19,6 +19,8 @@ import 'package:stork/features/telemetry/presentation/providers/telemetry_provid
 import 'package:stork/core/native/dronecan/dronecan_transfer_ids.dart';
 import 'package:stork/core/services/mdns_service.dart';
 
+import '../native/dronecan/file_management.dart';
+import 'dronecan_file_transport.dart';
 import '../models/cannelloni_traffic_statistics.dart';
 import '../models/dronecan_broadcast.dart';
 import '../models/dronecan_transfer.dart';
@@ -140,7 +142,7 @@ bool publishDroneCanFix(Fix2 fix2, TelemetryNotifier telemetry) {
 
 @Riverpod(keepAlive: true)
 class CannelloniService extends _$CannelloniService
-    implements DroneCanNodeTransport {
+    implements DroneCanNodeTransport, DroneCanFileTransport {
   static const _disconnectGracePeriod = Duration(milliseconds: 3000);
   static const _receiveWatchdogPeriod = Duration(seconds: 5);
 
@@ -731,6 +733,7 @@ class CannelloniService extends _$CannelloniService
     required Uint8List payload,
     Duration timeout = const Duration(seconds: 1),
     required Type transferIdKey,
+    DroneCanPriority priority = DroneCanPriority.highest,
   }) async {
     if (_canard == null || _socket == null || !state) {
       throw StateError('DroneCAN service is not connected.');
@@ -768,7 +771,7 @@ class CannelloniService extends _$CannelloniService
           dataTypeId,
           tidPtr,
           destinationNodeId,
-          DroneCanPriority.highest.value,
+          priority.value,
           pointer,
           len,
         );
@@ -1075,6 +1078,21 @@ class CannelloniService extends _$CannelloniService
     );
     return BeginFirmwareUpdateResponse.fromPayload(payload);
   }
+
+  @override
+  Future<Uint8List> requestFile(
+    int nodeId,
+    FileService service,
+    Uint8List payload,
+  ) => sendRequest(
+    destinationNodeId: nodeId,
+    dataTypeId: service.id,
+    dataTypeSignature: service.signature,
+    payload: payload,
+    transferIdKey: service.transferIdKey,
+    timeout: const Duration(seconds: 10),
+    priority: DroneCanPriority.low,
+  );
 
   DroneCanFileReadHandler? _fileReadHandler;
 

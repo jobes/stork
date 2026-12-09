@@ -4071,4 +4071,285 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dronecanMessagesTransferDetails => 'Transfer details';
+
+  @override
+  String get filesTitle => 'Files';
+
+  @override
+  String get filesPath => 'Device path';
+
+  @override
+  String get filesOpen => 'Open path';
+
+  @override
+  String get filesRefresh => 'Refresh';
+
+  @override
+  String get filesNew => 'New file';
+
+  @override
+  String get filesImport => 'Import local file';
+
+  @override
+  String get filesExport => 'Export local copy';
+
+  @override
+  String get filesUpload => 'Upload to device';
+
+  @override
+  String get filesSaved => 'Saved to device';
+
+  @override
+  String get filesModified => 'Local changes';
+
+  @override
+  String get filesReady => 'No local changes';
+
+  @override
+  String get filesPartial =>
+      'Upload incomplete. Local changes are preserved; retry will upload the complete file.';
+
+  @override
+  String get filesCancelled => 'Transfer cancelled';
+
+  @override
+  String get filesDiscard => 'Discard local changes?';
+
+  @override
+  String get filesDiscardBody =>
+      'This file has changes that have not been saved to the device.';
+
+  @override
+  String get filesDiscardAction => 'Discard';
+
+  @override
+  String get filesDeleteBody =>
+      'Delete this entry from the device? Deleting a directory also deletes all its contents.';
+
+  @override
+  String get filesEmpty =>
+      'No entries. You can also open a known file path directly.';
+
+  @override
+  String get filesSelect => 'Select a file to edit';
+
+  @override
+  String get filesText => 'Text';
+
+  @override
+  String get filesHex => 'Hex';
+
+  @override
+  String get filesNpy => 'NPY table';
+
+  @override
+  String get filesRedo => 'Redo';
+
+  @override
+  String get filesInvalidText => 'Not valid UTF-8. Use the hex editor.';
+
+  @override
+  String get filesWrap => 'Wrap lines';
+
+  @override
+  String get filesFind => 'Find';
+
+  @override
+  String get filesReplace => 'Replace with';
+
+  @override
+  String get filesReplaceAll => 'Replace all';
+
+  @override
+  String get filesNext => 'Next match';
+
+  @override
+  String get filesOffset => 'Byte offset';
+
+  @override
+  String get filesValue => 'Value';
+
+  @override
+  String get filesInsert => 'Insert hex bytes';
+
+  @override
+  String get filesHexValue => 'Hex bytes (e.g. 01 FF 2A)';
+
+  @override
+  String get filesInvalidHex => 'Enter complete hexadecimal bytes.';
+
+  @override
+  String get filesInvalidOffset => 'Offset is outside the file.';
+
+  @override
+  String get filesGo => 'Go to offset';
+
+  @override
+  String get filesRows => 'Row offset';
+
+  @override
+  String get filesColumns => 'Column offset';
+
+  @override
+  String get filesAxis => 'Axis';
+
+  @override
+  String get filesRowAxis => 'Rows axis';
+
+  @override
+  String get filesColumnAxis => 'Columns axis';
+
+  @override
+  String get filesPaste => 'Paste table';
+
+  @override
+  String get filesPasteHint => 'Tab-separated columns, one row per line';
+
+  @override
+  String get filesCopy => 'Copy table';
+
+  @override
+  String get filesCopied => 'Copied';
+
+  @override
+  String get filesOutOfBounds => 'Table exceeds array dimensions.';
+
+  @override
+  String get filesLimit => 'Editor limit is 16 MiB.';
+
+  @override
+  String get filesReadOnly => 'Read-only';
+
+  @override
+  String get filesOverwrite => 'A file exists at this path. Replace it?';
+
+  @override
+  String get filesMayOverwrite =>
+      'The device could not confirm whether this path exists. Replace any existing file at this path?';
+
+  @override
+  String get filesBinarySize => 'bytes';
+
+  @override
+  String get filesNewNpy => 'New NPY file';
+
+  @override
+  String get filesNpyType => 'Data type';
+
+  @override
+  String get filesNpyCreateHint =>
+      'Creates an empty table with no data rows. Blank names become column_1, column_2, etc. Fill the empty inputs in the editor and choose Add row.';
+
+  @override
+  String get filesNpyExtension => 'NPY file names must end with .npy.';
+
+  @override
+  String get filesAddRow => 'Add row';
+
+  @override
+  String get filesInvalidCells =>
+      'Correct the highlighted cells before uploading.';
+
+  @override
+  String get filesCell => 'Cell';
+
+  @override
+  String get filesDeleteRow => 'Delete row';
+
+  @override
+  String get filesTxtExtension => 'TXT file names must end with .txt.';
+
+  @override
+  String get filesNpyColumns => 'Number of columns';
+
+  @override
+  String get filesNpyColumnsHint =>
+      'Choose 1–256 columns, then set a name and type for each.';
+
+  @override
+  String get filesNpyInvalidColumns =>
+      'Enter a whole number of columns from 1 to 256.';
+
+  @override
+  String get filesNpyColumnName => 'Column name';
+
+  @override
+  String get filesNpyColumnNamesInvalid =>
+      'Column names must be unique and cannot contain NUL.';
+
+  @override
+  String get filesNpyDraftHint =>
+      'Fill every column in the blank input row, then choose Add row.';
+
+  @override
+  String get filesValueRequired => 'Enter a value.';
+
+  @override
+  String get filesRowCount => 'rows';
+
+  @override
+  String get filesColumnCount => 'columns';
+
+  @override
+  String get filesInvalidPath =>
+      'Invalid device path (maximum 200 UTF-8 bytes).';
+
+  @override
+  String get filesErrorNotFound => 'File or directory not found.';
+
+  @override
+  String get filesErrorIo => 'Device could not read or write the file.';
+
+  @override
+  String get filesErrorAccess => 'Access denied by the device.';
+
+  @override
+  String get filesErrorDirectory => 'The selected path is a directory.';
+
+  @override
+  String get filesErrorTooLarge => 'The file exceeds the device limit.';
+
+  @override
+  String get filesErrorStorageFull => 'Device storage is full.';
+
+  @override
+  String get filesErrorUnsupported =>
+      'The device does not support this operation.';
+
+  @override
+  String filesErrorDevice(int code) {
+    return 'Device file error ($code).';
+  }
+
+  @override
+  String get filesErrorTimeout =>
+      'The device did not respond within 10 seconds.';
+
+  @override
+  String get filesErrorDirectoryLimit =>
+      'The directory contains too many entries.';
+
+  @override
+  String get filesErrorLocal => 'Could not read or save the local file.';
+
+  @override
+  String get filesErrorFailed =>
+      'The file operation failed. Check the connection and try again.';
+
+  @override
+  String get filesInvalidFormat => 'Invalid or unsupported file format.';
+
+  @override
+  String get filesInvalidBoolean => 'Expected true, false, 0 or 1.';
+
+  @override
+  String get filesFloat32Overflow => 'Value exceeds float32 range.';
+
+  @override
+  String filesIntegerRange(String min, String max) {
+    return 'Value must be between $min and $max.';
+  }
+
+  @override
+  String get filesChooseColumn => 'Choose a column to edit a record value.';
 }

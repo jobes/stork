@@ -1,3 +1,4 @@
+import 'package:stork/core/native/dronecan/file_management.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stork/core/native/canard_bindings.dart';
 import 'package:stork/core/native/dronecan/dynamic_node_id_allocation.dart';
@@ -104,7 +105,7 @@ void main() {
       });
     });
 
-    test('accepts only the firmware image request', () {
+    test('accepts firmware reads and remote file client responses', () {
       expect(
         droneCanSignatureForTransfer(
           FileReadRequest.messageId,
@@ -112,13 +113,21 @@ void main() {
         ),
         equals(FileReadRequest.messageSignature),
       );
-      expect(
-        droneCanSignatureForTransfer(
-          FileReadRequest.messageId,
-          CanardTransferType.response,
-        ),
-        isNull,
-      );
+      for (final service in FileService.values) {
+        expect(
+          droneCanSignatureForTransfer(service.id, CanardTransferType.response),
+          service.signature,
+        );
+        if (service != FileService.read) {
+          expect(
+            droneCanSignatureForTransfer(
+              service.id,
+              CanardTransferType.request,
+            ),
+            isNull,
+          );
+        }
+      }
     });
 
     test('does not accept requests for services it does not serve', () {

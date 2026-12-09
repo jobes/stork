@@ -1,6 +1,8 @@
 @Tags(['visual'])
 library;
 
+import 'dronecan_file_visuals.dart';
+
 import 'package:stork/features/dronecan_devices/presentation/providers/dronecan_graph_provider.dart';
 
 import '../features/dronecan_devices/helpers/fake_dronecan_graph_repository.dart';
@@ -339,6 +341,7 @@ Future<void> _pump(
   bool disableAnimations = false,
   bool flightWeather = false,
   bool generatorSession = false,
+  CannelloniService Function()? gatewayFactory,
   SpeedUnit windUnit = SpeedUnit.kmh,
   List<Override> overrides = const [],
 }) async {
@@ -362,9 +365,10 @@ Future<void> _pump(
           (ref) => Stream.value([_device]),
         ),
         cannelloniServiceProvider.overrideWith(
-          () => _Gateway(
-            generatorSession || telemetry?.indicatedAirSpeed != null,
-          ),
+          gatewayFactory ??
+              () => _Gateway(
+                generatorSession || telemetry?.indicatedAirSpeed != null,
+              ),
         ),
         mapAlertsProvider.overrideWith(() => _MapAlerts(mapAlert)),
         notamsProvider.overrideWith(_Notams.new),
@@ -956,6 +960,12 @@ void main() {
       File('test/visual/stork_visual_test.dart').absolute.uri,
     );
   });
+
+  registerDroneCanFileVisuals(
+    pump: (tester, page, brightness, size, transport) =>
+        _pump(tester, page, brightness, size, gatewayFactory: () => transport),
+    capture: _shot,
+  );
 
   testWidgets('map_search_phone_portrait_en_light', (tester) async {
     await _openMapSearch(

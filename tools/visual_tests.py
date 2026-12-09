@@ -13,6 +13,17 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 SCREENS = {
+    'dronecan_file_path_dialog': ('DroneCAN file path', 'Shared input dialog'),
+    'dronecan_file_confirm_dialog': ('DroneCAN file confirmation', 'Shared confirmation dialog'),
+    'dronecan_file_new_npy_dialog': ('DroneCAN new NPY file', 'Shared schema dialog'),
+    'dronecan_file_text_large': ('DroneCAN text editor', '200% system text size'),
+    'dronecan_file_text': ('File editors', 'Text editor and shared header'),
+    'dronecan_file_hex': ('File editors', 'Hex editor and shared header'),
+    'dronecan_file_hex_scrolled': ('File editors', 'Hex file after horizontal and vertical scrolling'),
+    'dronecan_file_npy': ('File editors', 'Typed NPY table and square full-height cells'),
+    'dronecan_file_npy_invalid': ('File editors', 'NPY error color without validation text'),
+    'dronecan_file_npy_empty': ('File editors', 'Empty typed table with blank row inputs'),
+    'dronecan_file_npy_draft_invalid': ('File editors', 'Invalid draft row keeps its cell height'),
     'dronecan_messages': ('DroneCAN', 'Chronological receive log and filters'),
     'dronecan_messages_detail': ('DroneCAN', 'Message metadata and decoded fields'),
     'dronecan_messages_fields': ('DroneCAN', 'Decoded cylinder groups and raw payload'),

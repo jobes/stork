@@ -4085,4 +4085,286 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get dronecanMessagesTransferDetails => 'Podrobnosti prenosu';
+
+  @override
+  String get filesTitle => 'Súbory';
+
+  @override
+  String get filesPath => 'Cesta v zariadení';
+
+  @override
+  String get filesOpen => 'Otvoriť cestu';
+
+  @override
+  String get filesRefresh => 'Obnoviť';
+
+  @override
+  String get filesNew => 'Nový súbor';
+
+  @override
+  String get filesImport => 'Importovať lokálny súbor';
+
+  @override
+  String get filesExport => 'Exportovať lokálnu kópiu';
+
+  @override
+  String get filesUpload => 'Nahrať do zariadenia';
+
+  @override
+  String get filesSaved => 'Uložené v zariadení';
+
+  @override
+  String get filesModified => 'Lokálne zmeny';
+
+  @override
+  String get filesReady => 'Bez lokálnych zmien';
+
+  @override
+  String get filesPartial =>
+      'Nahrávanie nebolo dokončené. Lokálne zmeny zostali zachované; ďalší pokus nahrá celý súbor.';
+
+  @override
+  String get filesCancelled => 'Prenos zrušený';
+
+  @override
+  String get filesDiscard => 'Zahodiť lokálne zmeny?';
+
+  @override
+  String get filesDiscardBody =>
+      'Tento súbor obsahuje zmeny, ktoré neboli uložené do zariadenia.';
+
+  @override
+  String get filesDiscardAction => 'Zahodiť';
+
+  @override
+  String get filesDeleteBody =>
+      'Odstrániť túto položku zo zariadenia? Odstránenie adresára odstráni aj celý jeho obsah.';
+
+  @override
+  String get filesEmpty =>
+      'Žiadne položky. Môžete tiež priamo otvoriť známu cestu k súboru.';
+
+  @override
+  String get filesSelect => 'Vyberte súbor na úpravu';
+
+  @override
+  String get filesText => 'Text';
+
+  @override
+  String get filesHex => 'Hex';
+
+  @override
+  String get filesNpy => 'NPY tabuľka';
+
+  @override
+  String get filesRedo => 'Znova';
+
+  @override
+  String get filesInvalidText => 'Neplatné UTF-8. Použite hex editor.';
+
+  @override
+  String get filesWrap => 'Zalamovať riadky';
+
+  @override
+  String get filesFind => 'Hľadať';
+
+  @override
+  String get filesReplace => 'Nahradiť za';
+
+  @override
+  String get filesReplaceAll => 'Nahradiť všetko';
+
+  @override
+  String get filesNext => 'Ďalší výskyt';
+
+  @override
+  String get filesOffset => 'Bajtový offset';
+
+  @override
+  String get filesValue => 'Hodnota';
+
+  @override
+  String get filesInsert => 'Vložiť hex bajty';
+
+  @override
+  String get filesHexValue => 'Hex bajty (napr. 01 FF 2A)';
+
+  @override
+  String get filesInvalidHex => 'Zadajte celé hexadecimálne bajty.';
+
+  @override
+  String get filesInvalidOffset => 'Offset je mimo súboru.';
+
+  @override
+  String get filesGo => 'Prejsť na offset';
+
+  @override
+  String get filesRows => 'Začiatočný riadok';
+
+  @override
+  String get filesColumns => 'Začiatočný stĺpec';
+
+  @override
+  String get filesAxis => 'Os';
+
+  @override
+  String get filesRowAxis => 'Os riadkov';
+
+  @override
+  String get filesColumnAxis => 'Os stĺpcov';
+
+  @override
+  String get filesPaste => 'Vložiť tabuľku';
+
+  @override
+  String get filesPasteHint =>
+      'Stĺpce oddelené tabulátorom, každý riadok na novom riadku';
+
+  @override
+  String get filesCopy => 'Kopírovať tabuľku';
+
+  @override
+  String get filesCopied => 'Skopírované';
+
+  @override
+  String get filesOutOfBounds => 'Tabuľka presahuje rozmery poľa.';
+
+  @override
+  String get filesLimit => 'Limit editora je 16 MiB.';
+
+  @override
+  String get filesReadOnly => 'Len na čítanie';
+
+  @override
+  String get filesOverwrite => 'Na tejto ceste už existuje súbor. Nahradiť ho?';
+
+  @override
+  String get filesMayOverwrite =>
+      'Zariadenie nedokázalo potvrdiť, či táto cesta existuje. Nahradiť prípadný existujúci súbor na tejto ceste?';
+
+  @override
+  String get filesBinarySize => 'bajtov';
+
+  @override
+  String get filesNewNpy => 'Nový NPY súbor';
+
+  @override
+  String get filesNpyType => 'Dátový typ';
+
+  @override
+  String get filesNpyCreateHint =>
+      'Vytvorí prázdnu tabuľku bez dátových riadkov. Prázdne názvy sa doplnia ako column_1, column_2 atď. V editore vyplňte prázdne vstupy a zvoľte Pridať riadok.';
+
+  @override
+  String get filesNpyExtension => 'Názov NPY súboru musí končiť príponou .npy.';
+
+  @override
+  String get filesAddRow => 'Pridať riadok';
+
+  @override
+  String get filesInvalidCells => 'Pred nahratím opravte zvýraznené bunky.';
+
+  @override
+  String get filesCell => 'Bunka';
+
+  @override
+  String get filesDeleteRow => 'Vymazať riadok';
+
+  @override
+  String get filesTxtExtension => 'Názov TXT súboru musí končiť príponou .txt.';
+
+  @override
+  String get filesNpyColumns => 'Počet stĺpcov';
+
+  @override
+  String get filesNpyColumnsHint =>
+      'Zvoľte 1–256 stĺpcov a každému nastavte názov a typ.';
+
+  @override
+  String get filesNpyInvalidColumns =>
+      'Zadajte celý počet stĺpcov od 1 do 256.';
+
+  @override
+  String get filesNpyColumnName => 'Názov stĺpca';
+
+  @override
+  String get filesNpyColumnNamesInvalid =>
+      'Názvy stĺpcov musia byť jedinečné a nesmú obsahovať NUL.';
+
+  @override
+  String get filesNpyDraftHint =>
+      'Vyplňte všetky stĺpce prázdneho vstupného riadku a zvoľte Pridať riadok.';
+
+  @override
+  String get filesValueRequired => 'Zadajte hodnotu.';
+
+  @override
+  String get filesRowCount => 'riadkov';
+
+  @override
+  String get filesColumnCount => 'stĺpcov';
+
+  @override
+  String get filesInvalidPath =>
+      'Neplatná cesta v zariadení (najviac 200 bajtov UTF-8).';
+
+  @override
+  String get filesErrorNotFound => 'Súbor alebo priečinok sa nenašiel.';
+
+  @override
+  String get filesErrorIo =>
+      'Zariadenie nedokázalo prečítať alebo zapísať súbor.';
+
+  @override
+  String get filesErrorAccess => 'Zariadenie zamietlo prístup.';
+
+  @override
+  String get filesErrorDirectory => 'Vybraná cesta je priečinok.';
+
+  @override
+  String get filesErrorTooLarge => 'Súbor prekračuje limit zariadenia.';
+
+  @override
+  String get filesErrorStorageFull => 'Úložisko zariadenia je plné.';
+
+  @override
+  String get filesErrorUnsupported => 'Zariadenie túto operáciu nepodporuje.';
+
+  @override
+  String filesErrorDevice(int code) {
+    return 'Chyba súboru v zariadení ($code).';
+  }
+
+  @override
+  String get filesErrorTimeout => 'Zariadenie neodpovedalo do 10 sekúnd.';
+
+  @override
+  String get filesErrorDirectoryLimit =>
+      'Priečinok obsahuje príliš veľa položiek.';
+
+  @override
+  String get filesErrorLocal =>
+      'Lokálny súbor sa nepodarilo prečítať alebo uložiť.';
+
+  @override
+  String get filesErrorFailed =>
+      'Operácia so súborom zlyhala. Skontrolujte spojenie a skúste to znova.';
+
+  @override
+  String get filesInvalidFormat =>
+      'Neplatný alebo nepodporovaný formát súboru.';
+
+  @override
+  String get filesInvalidBoolean => 'Zadajte true, false, 0 alebo 1.';
+
+  @override
+  String get filesFloat32Overflow => 'Hodnota prekračuje rozsah float32.';
+
+  @override
+  String filesIntegerRange(String min, String max) {
+    return 'Hodnota musí byť od $min do $max.';
+  }
+
+  @override
+  String get filesChooseColumn => 'Na úpravu hodnoty záznamu vyberte stĺpec.';
 }

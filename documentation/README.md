@@ -63,6 +63,8 @@ Documents in this section detail user-facing features, overlay widgets, custom c
     *   *Received numeric parameters, per-series colors and Y ranges, time navigation and bounded session history.*
 *   [DroneCAN Instruments (Node Status)](features/dronecan-instruments.md)
     *   *Documents the live DroneCAN node table (NodeStatus heartbeats, GetNodeInfo discovery), the node details, parameter configuration, transport statistics and in-memory firmware update dialogs, and the wire-format details of the implemented DSDL messages.*
+*   [DroneCAN Files and Editors](features/dronecan-files.md)
+    *   *Remote file browsing, text/hex/NPY editing, sparse writes and failed-transfer recovery on Android and Linux.*
 *   [DroneCAN Connection Overview](features/dronecan-overview.md)
     *   *Documents connection identity, socket-level packet counters, error categories, refresh and counter lifetime.*
 *   [DroneCAN Test Message Generator](features/dronecan-generator.md)

@@ -7460,6 +7460,528 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Transfer details'**
   String get dronecanMessagesTransferDetails;
+
+  /// No description provided for @filesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Files'**
+  String get filesTitle;
+
+  /// No description provided for @filesPath.
+  ///
+  /// In en, this message translates to:
+  /// **'Device path'**
+  String get filesPath;
+
+  /// No description provided for @filesOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open path'**
+  String get filesOpen;
+
+  /// No description provided for @filesRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get filesRefresh;
+
+  /// No description provided for @filesNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New file'**
+  String get filesNew;
+
+  /// No description provided for @filesImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Import local file'**
+  String get filesImport;
+
+  /// No description provided for @filesExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Export local copy'**
+  String get filesExport;
+
+  /// No description provided for @filesUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload to device'**
+  String get filesUpload;
+
+  /// No description provided for @filesSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to device'**
+  String get filesSaved;
+
+  /// No description provided for @filesModified.
+  ///
+  /// In en, this message translates to:
+  /// **'Local changes'**
+  String get filesModified;
+
+  /// No description provided for @filesReady.
+  ///
+  /// In en, this message translates to:
+  /// **'No local changes'**
+  String get filesReady;
+
+  /// No description provided for @filesPartial.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload incomplete. Local changes are preserved; retry will upload the complete file.'**
+  String get filesPartial;
+
+  /// No description provided for @filesCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfer cancelled'**
+  String get filesCancelled;
+
+  /// No description provided for @filesDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard local changes?'**
+  String get filesDiscard;
+
+  /// No description provided for @filesDiscardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This file has changes that have not been saved to the device.'**
+  String get filesDiscardBody;
+
+  /// No description provided for @filesDiscardAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get filesDiscardAction;
+
+  /// No description provided for @filesDeleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this entry from the device? Deleting a directory also deletes all its contents.'**
+  String get filesDeleteBody;
+
+  /// No description provided for @filesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No entries. You can also open a known file path directly.'**
+  String get filesEmpty;
+
+  /// No description provided for @filesSelect.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a file to edit'**
+  String get filesSelect;
+
+  /// No description provided for @filesText.
+  ///
+  /// In en, this message translates to:
+  /// **'Text'**
+  String get filesText;
+
+  /// No description provided for @filesHex.
+  ///
+  /// In en, this message translates to:
+  /// **'Hex'**
+  String get filesHex;
+
+  /// No description provided for @filesNpy.
+  ///
+  /// In en, this message translates to:
+  /// **'NPY table'**
+  String get filesNpy;
+
+  /// No description provided for @filesRedo.
+  ///
+  /// In en, this message translates to:
+  /// **'Redo'**
+  String get filesRedo;
+
+  /// No description provided for @filesInvalidText.
+  ///
+  /// In en, this message translates to:
+  /// **'Not valid UTF-8. Use the hex editor.'**
+  String get filesInvalidText;
+
+  /// No description provided for @filesWrap.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrap lines'**
+  String get filesWrap;
+
+  /// No description provided for @filesFind.
+  ///
+  /// In en, this message translates to:
+  /// **'Find'**
+  String get filesFind;
+
+  /// No description provided for @filesReplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace with'**
+  String get filesReplace;
+
+  /// No description provided for @filesReplaceAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace all'**
+  String get filesReplaceAll;
+
+  /// No description provided for @filesNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next match'**
+  String get filesNext;
+
+  /// No description provided for @filesOffset.
+  ///
+  /// In en, this message translates to:
+  /// **'Byte offset'**
+  String get filesOffset;
+
+  /// No description provided for @filesValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Value'**
+  String get filesValue;
+
+  /// No description provided for @filesInsert.
+  ///
+  /// In en, this message translates to:
+  /// **'Insert hex bytes'**
+  String get filesInsert;
+
+  /// No description provided for @filesHexValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Hex bytes (e.g. 01 FF 2A)'**
+  String get filesHexValue;
+
+  /// No description provided for @filesInvalidHex.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter complete hexadecimal bytes.'**
+  String get filesInvalidHex;
+
+  /// No description provided for @filesInvalidOffset.
+  ///
+  /// In en, this message translates to:
+  /// **'Offset is outside the file.'**
+  String get filesInvalidOffset;
+
+  /// No description provided for @filesGo.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to offset'**
+  String get filesGo;
+
+  /// No description provided for @filesRows.
+  ///
+  /// In en, this message translates to:
+  /// **'Row offset'**
+  String get filesRows;
+
+  /// No description provided for @filesColumns.
+  ///
+  /// In en, this message translates to:
+  /// **'Column offset'**
+  String get filesColumns;
+
+  /// No description provided for @filesAxis.
+  ///
+  /// In en, this message translates to:
+  /// **'Axis'**
+  String get filesAxis;
+
+  /// No description provided for @filesRowAxis.
+  ///
+  /// In en, this message translates to:
+  /// **'Rows axis'**
+  String get filesRowAxis;
+
+  /// No description provided for @filesColumnAxis.
+  ///
+  /// In en, this message translates to:
+  /// **'Columns axis'**
+  String get filesColumnAxis;
+
+  /// No description provided for @filesPaste.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste table'**
+  String get filesPaste;
+
+  /// No description provided for @filesPasteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tab-separated columns, one row per line'**
+  String get filesPasteHint;
+
+  /// No description provided for @filesCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy table'**
+  String get filesCopy;
+
+  /// No description provided for @filesCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get filesCopied;
+
+  /// No description provided for @filesOutOfBounds.
+  ///
+  /// In en, this message translates to:
+  /// **'Table exceeds array dimensions.'**
+  String get filesOutOfBounds;
+
+  /// No description provided for @filesLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Editor limit is 16 MiB.'**
+  String get filesLimit;
+
+  /// No description provided for @filesReadOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Read-only'**
+  String get filesReadOnly;
+
+  /// No description provided for @filesOverwrite.
+  ///
+  /// In en, this message translates to:
+  /// **'A file exists at this path. Replace it?'**
+  String get filesOverwrite;
+
+  /// No description provided for @filesMayOverwrite.
+  ///
+  /// In en, this message translates to:
+  /// **'The device could not confirm whether this path exists. Replace any existing file at this path?'**
+  String get filesMayOverwrite;
+
+  /// No description provided for @filesBinarySize.
+  ///
+  /// In en, this message translates to:
+  /// **'bytes'**
+  String get filesBinarySize;
+
+  /// No description provided for @filesNewNpy.
+  ///
+  /// In en, this message translates to:
+  /// **'New NPY file'**
+  String get filesNewNpy;
+
+  /// No description provided for @filesNpyType.
+  ///
+  /// In en, this message translates to:
+  /// **'Data type'**
+  String get filesNpyType;
+
+  /// No description provided for @filesNpyCreateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Creates an empty table with no data rows. Blank names become column_1, column_2, etc. Fill the empty inputs in the editor and choose Add row.'**
+  String get filesNpyCreateHint;
+
+  /// No description provided for @filesNpyExtension.
+  ///
+  /// In en, this message translates to:
+  /// **'NPY file names must end with .npy.'**
+  String get filesNpyExtension;
+
+  /// No description provided for @filesAddRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Add row'**
+  String get filesAddRow;
+
+  /// No description provided for @filesInvalidCells.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct the highlighted cells before uploading.'**
+  String get filesInvalidCells;
+
+  /// No description provided for @filesCell.
+  ///
+  /// In en, this message translates to:
+  /// **'Cell'**
+  String get filesCell;
+
+  /// No description provided for @filesDeleteRow.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete row'**
+  String get filesDeleteRow;
+
+  /// No description provided for @filesTxtExtension.
+  ///
+  /// In en, this message translates to:
+  /// **'TXT file names must end with .txt.'**
+  String get filesTxtExtension;
+
+  /// No description provided for @filesNpyColumns.
+  ///
+  /// In en, this message translates to:
+  /// **'Number of columns'**
+  String get filesNpyColumns;
+
+  /// No description provided for @filesNpyColumnsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose 1–256 columns, then set a name and type for each.'**
+  String get filesNpyColumnsHint;
+
+  /// No description provided for @filesNpyInvalidColumns.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a whole number of columns from 1 to 256.'**
+  String get filesNpyInvalidColumns;
+
+  /// No description provided for @filesNpyColumnName.
+  ///
+  /// In en, this message translates to:
+  /// **'Column name'**
+  String get filesNpyColumnName;
+
+  /// No description provided for @filesNpyColumnNamesInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Column names must be unique and cannot contain NUL.'**
+  String get filesNpyColumnNamesInvalid;
+
+  /// No description provided for @filesNpyDraftHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill every column in the blank input row, then choose Add row.'**
+  String get filesNpyDraftHint;
+
+  /// No description provided for @filesValueRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a value.'**
+  String get filesValueRequired;
+
+  /// No description provided for @filesRowCount.
+  ///
+  /// In en, this message translates to:
+  /// **'rows'**
+  String get filesRowCount;
+
+  /// No description provided for @filesColumnCount.
+  ///
+  /// In en, this message translates to:
+  /// **'columns'**
+  String get filesColumnCount;
+
+  /// No description provided for @filesInvalidPath.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid device path (maximum 200 UTF-8 bytes).'**
+  String get filesInvalidPath;
+
+  /// No description provided for @filesErrorNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'File or directory not found.'**
+  String get filesErrorNotFound;
+
+  /// No description provided for @filesErrorIo.
+  ///
+  /// In en, this message translates to:
+  /// **'Device could not read or write the file.'**
+  String get filesErrorIo;
+
+  /// No description provided for @filesErrorAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Access denied by the device.'**
+  String get filesErrorAccess;
+
+  /// No description provided for @filesErrorDirectory.
+  ///
+  /// In en, this message translates to:
+  /// **'The selected path is a directory.'**
+  String get filesErrorDirectory;
+
+  /// No description provided for @filesErrorTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'The file exceeds the device limit.'**
+  String get filesErrorTooLarge;
+
+  /// No description provided for @filesErrorStorageFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Device storage is full.'**
+  String get filesErrorStorageFull;
+
+  /// No description provided for @filesErrorUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'The device does not support this operation.'**
+  String get filesErrorUnsupported;
+
+  /// No description provided for @filesErrorDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Device file error ({code}).'**
+  String filesErrorDevice(int code);
+
+  /// No description provided for @filesErrorTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'The device did not respond within 10 seconds.'**
+  String get filesErrorTimeout;
+
+  /// No description provided for @filesErrorDirectoryLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'The directory contains too many entries.'**
+  String get filesErrorDirectoryLimit;
+
+  /// No description provided for @filesErrorLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read or save the local file.'**
+  String get filesErrorLocal;
+
+  /// No description provided for @filesErrorFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The file operation failed. Check the connection and try again.'**
+  String get filesErrorFailed;
+
+  /// No description provided for @filesInvalidFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid or unsupported file format.'**
+  String get filesInvalidFormat;
+
+  /// No description provided for @filesInvalidBoolean.
+  ///
+  /// In en, this message translates to:
+  /// **'Expected true, false, 0 or 1.'**
+  String get filesInvalidBoolean;
+
+  /// No description provided for @filesFloat32Overflow.
+  ///
+  /// In en, this message translates to:
+  /// **'Value exceeds float32 range.'**
+  String get filesFloat32Overflow;
+
+  /// No description provided for @filesIntegerRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Value must be between {min} and {max}.'**
+  String filesIntegerRange(String min, String max);
+
+  /// No description provided for @filesChooseColumn.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a column to edit a record value.'**
+  String get filesChooseColumn;
 }
 
 class _AppLocalizationsDelegate

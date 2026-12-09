@@ -65,6 +65,28 @@ The connection and message data are fixtures; no real messages are sent.
 Separate interaction tests cover Slovak labels and enlarged text on a compact
 phone, as well as stopping above an open node dialog without closing it.
 
+
+File editors add **56 reference images from 32 tests**, using the real AppTheme
+in both themes and all four sizes. They cover text, hex, scrolled hex, a populated
+mixed-type NPY table, invalid NPY cell color without error text, an empty table
+and invalid blank-row inputs. The portrait phone/tablet cases and wide landscape
+layout cover the shared header, editor tabs, action bars, square full-height
+cells and add-row action. The scrolled hex uses a 1 KiB in-memory file so both
+small and large viewports have content to scroll. A deterministic cursor prevents
+blink-phase differences in focused input captures.
+
+These scenarios use the same in-memory file transport as the editor interaction
+tests, with generated typed records and fixed text/byte fixtures. No gateway,
+native CAN, external files or user settings are accessed. They are registered in
+`test/visual/stork_visual_test.dart` through `dronecan_file_visuals.dart`, so the
+standard check command and offline gallery include them automatically.
+For a focused comparison without updating references:
+
+```sh
+flutter test --no-pub test/visual/stork_visual_test.dart --plain-name dronecan_file_
+```
+
+
 The fixtures replace profile, settings, discovery, gateway, authentication
 and collision inputs. They never read real preferences or use GPS, network,
 credentials or avionics. System text scaling is fixed at 1.0. These are rendered Flutter widgets,
