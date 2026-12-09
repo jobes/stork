@@ -24,6 +24,7 @@ class _DroneCanGraphsPageState extends ConsumerState<DroneCanGraphsPage> {
   Offset _gestureFocal = Offset.zero;
   Offset _gesturePan = Offset.zero;
   DroneCanGraphRange? _gestureY;
+  DroneCanGraphSeries? _gestureAxis;
 
   @override
   Widget build(BuildContext context) {
@@ -160,7 +161,7 @@ class _DroneCanGraphsPageState extends ConsumerState<DroneCanGraphsPage> {
                     )
                   else
                     FilledButton.tonalIcon(
-                      onPressed: controller.live,
+                      onPressed: () => _live(controller),
                       icon: const Icon(Icons.play_arrow),
                       label: Text(l10n.dronecanGraphLive),
                     ),
@@ -175,7 +176,7 @@ class _DroneCanGraphsPageState extends ConsumerState<DroneCanGraphsPage> {
                     icon: const Icon(Icons.zoom_out),
                   ),
                   TextButton.icon(
-                    onPressed: controller.live,
+                    onPressed: () => _live(controller),
                     icon: const Icon(Icons.restart_alt),
                     label: Text(l10n.dronecanGraphReset),
                   ),
@@ -247,12 +248,16 @@ class _DroneCanGraphsPageState extends ConsumerState<DroneCanGraphsPage> {
                                 _gestureFocal = d.localFocalPoint;
                                 _gesturePan = Offset.zero;
                                 _gestureY = axis?.manualRange;
+                                _gestureAxis = axis;
                                 controller.pause();
                               },
                               onScaleUpdate: (d) {
+                                final gestureEnd = _gestureEnd;
+                                if (gestureEnd == null) return;
                                 _gesturePan += d.focalPointDelta;
                                 DroneCanGraphRange? range;
-                                if (_gestureY case final y?) {
+                                if (_gestureY case final y?
+                                    when identical(axis, _gestureAxis)) {
                                   final span = (y.max - y.min) / d.scale;
                                   final fraction =
                                       ((_gestureFocal.dy -
@@ -272,7 +277,7 @@ class _DroneCanGraphsPageState extends ConsumerState<DroneCanGraphsPage> {
                                   }
                                 }
                                 controller.navigate(
-                                  anchorEnd: _gestureEnd!,
+                                  anchorEnd: gestureEnd,
                                   anchorSeconds: _gestureSeconds,
                                   scale: d.scale,
                                   panFraction: _gesturePan.dx / plotWidth,
@@ -402,6 +407,13 @@ class _DroneCanGraphsPageState extends ConsumerState<DroneCanGraphsPage> {
   ) {
     final range = line.range(viewport.start, viewport.end);
     return 'Y: ${formatGraphNumber(range.min, span: range.max - range.min)} … ${formatGraphNumber(range.max, span: range.max - range.min)} ${line.parameter.unit} · ${line.manualRange == null ? l10n.dronecanGraphAuto : l10n.dronecanGraphManual}';
+  }
+
+  void _live(DroneCanGraph controller) {
+    _gestureEnd = null;
+    _gestureY = null;
+    _gestureAxis = null;
+    controller.live();
   }
 
   void _zoom(DroneCanGraph controller, double factor) {

@@ -4,6 +4,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:stork/features/dronecan_devices/presentation/components/dronecan_chart_gestures.dart';
 import 'package:stork/features/dronecan_devices/presentation/pages/dronecan_graphs_page.dart';
 import 'package:stork/features/dronecan_devices/presentation/providers/dronecan_graph_provider.dart';
 import 'package:stork/l10n/localizations.dart';
@@ -175,6 +176,103 @@ void main() {
       });
     },
   );
+
+  for (final action in ['Live', 'Reset']) {
+    testWidgets('$action invalidates an active drag until a new gesture', (
+      tester,
+    ) async {
+      await withClock(Clock.fixed(graphTestTime), () async {
+        await mount(tester);
+        final controller = container.read(droneCanGraphProvider.notifier);
+        final frame = graphTestFrame();
+        controller.add(frame, frame.values.first);
+        final line = controller.history.series.single;
+        controller.setRange(line, const DroneCanGraphRange(0, 5000));
+        await tester.pump();
+        DroneCanChartGestures gestures() => tester
+            .widget<DroneCanChartGestures>(find.byType(DroneCanChartGestures));
+        final start = ScaleStartDetails(
+          localFocalPoint: const Offset(200, 150),
+        );
+        final update = ScaleUpdateDetails(
+          focalPointDelta: const Offset(40, 20),
+          scale: 2,
+        );
+        gestures().onScaleStart(start);
+        gestures().onScaleUpdate(update);
+        await tester.pump();
+        final staleUpdate = gestures().onScaleUpdate;
+        final button = action == 'Live'
+            ? find.text(action)
+            : find.widgetWithIcon(TextButton, Icons.restart_alt);
+        await tester.ensureVisible(button);
+        await tester.tap(button);
+        await tester.pump();
+        final end = controller.viewport.end;
+        final seconds = controller.viewport.seconds;
+        final range = line.manualRange;
+        expect(controller.viewport.live, isTrue);
+        for (var i = 0; i < 2; i++) {
+          staleUpdate(update);
+          gestures().onScaleUpdate(update);
+          expect(controller.viewport.end, end);
+          expect(controller.viewport.seconds, seconds);
+          expect(line.manualRange, same(range));
+          expect(controller.viewport.live, isTrue);
+          await tester.pump();
+        }
+        gestures().onScaleStart(start);
+        gestures().onScaleUpdate(update);
+        expect(controller.viewport.live, isFalse);
+        expect(controller.viewport.seconds, seconds / 2);
+        expect(line.manualRange, isNot(same(range)));
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+      });
+    });
+  }
+
+  for (final manual in [false, true]) {
+    testWidgets(
+      'changing series mid-gesture preserves ${manual ? 'manual' : 'auto'} Y range and time panning',
+      (tester) async {
+        await mount(tester);
+        final controller = container.read(droneCanGraphProvider.notifier);
+        final frame = graphTestFrame();
+        controller.add(frame, frame.values.first);
+        controller.add(frame, frame.values.last);
+        final first = controller.history.series.first;
+        final second = controller.history.series.last;
+        controller.setRange(first, const DroneCanGraphRange(0, 5000));
+        final range = manual ? const DroneCanGraphRange(100, 200) : null;
+        controller.setRange(second, range);
+        await tester.pump();
+        tester
+            .widget<DroneCanChartGestures>(find.byType(DroneCanChartGestures))
+            .onScaleStart(
+              ScaleStartDetails(localFocalPoint: const Offset(200, 150)),
+            );
+        final before = controller.viewport.end;
+        tester.widgetList<ListTile>(find.byType(ListTile)).last.onTap!();
+        await tester.pump();
+        tester
+            .widget<DroneCanChartGestures>(find.byType(DroneCanChartGestures))
+            .onScaleUpdate(
+              ScaleUpdateDetails(
+                focalPointDelta: const Offset(40, 20),
+                scale: 2,
+              ),
+            );
+        expect(second.manualRange, same(range));
+        expect(first.manualRange!.min, 0);
+        expect(first.manualRange!.max, 5000);
+        expect(controller.viewport.end.isBefore(before), isTrue);
+        expect(controller.viewport.seconds, 15);
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
 
   for (final locale in ['en', 'sk']) {
     testWidgets('compact $locale supports large text and long cylinder names', (

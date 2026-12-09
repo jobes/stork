@@ -6937,6 +6937,12 @@ abstract class AppLocalizations {
   /// **'Data received'**
   String get dronecanOverviewReceivedBytes;
 
+  /// Traffic byte total and rate. Numeric values are already formatted for the locale; unit is B, kB or MB, with 1024 bytes per kilobyte.
+  ///
+  /// In en, this message translates to:
+  /// **'{total} {unit} · {rate} KB/s'**
+  String dronecanOverviewDataRate(String total, String unit, String rate);
+
   /// No description provided for @dronecanOverviewLastReceived.
   ///
   /// In en, this message translates to:
@@ -7308,6 +7314,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Destination node ID'**
   String get dronecanMessagesDestination;
+
+  /// Destination filter hint. All is a literal case-insensitive filter token and must remain in English; its meaning may be explained in the translation.
+  ///
+  /// In en, this message translates to:
+  /// **'0–127 / All'**
+  String get dronecanMessagesDestinationHint;
+
+  /// No description provided for @dronecanMessagesBroadcastDestination.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get dronecanMessagesBroadcastDestination;
 
   /// No description provided for @dronecanMessagesInvalidNode.
   ///

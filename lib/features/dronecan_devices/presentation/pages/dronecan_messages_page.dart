@@ -81,6 +81,17 @@ class _DroneCanMessagesPageState extends ConsumerState<DroneCanMessagesPage> {
       return;
     }
     final previous = _visibleSequences;
+    final rowHeight = _rowHeight;
+    int? anchor;
+    var withinRow = 0.0;
+    if (previous.isNotEmpty && _scroll.hasClients) {
+      final index = (_scroll.offset / rowHeight).floor().clamp(
+        0,
+        previous.length - 1,
+      );
+      anchor = previous[index];
+      withinRow = _scroll.offset - index * rowHeight;
+    }
     _visibleSequences = ids;
     _scheduled = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -88,16 +99,10 @@ class _DroneCanMessagesPageState extends ConsumerState<DroneCanMessagesPage> {
       if (!mounted || !_scroll.hasClients) return;
       if (_following) {
         _scroll.jumpTo(_scroll.position.maxScrollExtent);
-      } else if (previous.isNotEmpty && ids.isNotEmpty) {
-        final inserted = ids.indexOf(previous.first);
-        final removed = previous.indexOf(ids.first);
-        final shift = inserted >= 0
-            ? inserted
-            : removed >= 0
-            ? -removed
-            : -previous.length;
+      } else if (anchor != null && ids.isNotEmpty) {
+        final index = ids.indexOf(anchor);
         _scroll.jumpTo(
-          (_scroll.offset + shift * _rowHeight).clamp(
+          (index < 0 ? 0.0 : index * rowHeight + withinRow).clamp(
             0.0,
             _scroll.position.maxScrollExtent,
           ),
@@ -242,7 +247,8 @@ class _DroneCanMessagesPageState extends ConsumerState<DroneCanMessagesPage> {
                                   decoration: InputDecoration(
                                     labelText:
                                         '${l10n.dronecanMessagesDestinationColumn} ID',
-                                    hintText: '0–127 / All',
+                                    hintText:
+                                        l10n.dronecanMessagesDestinationHint,
                                     border: const OutlineInputBorder(),
                                     errorText: log.filter.validDestination
                                         ? null
@@ -399,7 +405,7 @@ class _DroneCanMessagesPageState extends ConsumerState<DroneCanMessagesPage> {
                                                 Text(
                                                   t.destinationNodeId
                                                           ?.toString() ??
-                                                      'All',
+                                                      l10n.dronecanMessagesBroadcastDestination,
                                                 ),
                                                 Text('${t.dataTypeId}'),
                                                 Text(

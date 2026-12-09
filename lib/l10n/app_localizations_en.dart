@@ -3799,6 +3799,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dronecanOverviewReceivedBytes => 'Data received';
 
   @override
+  String dronecanOverviewDataRate(String total, String unit, String rate) {
+    return '$total $unit · $rate KB/s';
+  }
+
+  @override
   String get dronecanOverviewLastReceived => 'Last packet received';
 
   @override
@@ -4002,6 +4007,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dronecanMessagesDestination => 'Destination node ID';
+
+  @override
+  String get dronecanMessagesDestinationHint => '0–127 / All';
+
+  @override
+  String get dronecanMessagesBroadcastDestination => 'All';
 
   @override
   String get dronecanMessagesInvalidNode => 'Enter 0–127';

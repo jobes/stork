@@ -3815,6 +3815,11 @@ class AppLocalizationsSk extends AppLocalizations {
   String get dronecanOverviewReceivedBytes => 'Prijaté dáta';
 
   @override
+  String dronecanOverviewDataRate(String total, String unit, String rate) {
+    return '$total $unit · $rate KB/s';
+  }
+
+  @override
   String get dronecanOverviewLastReceived => 'Posledný prijatý paket';
 
   @override
@@ -4016,6 +4021,12 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get dronecanMessagesDestination => 'Cieľový node ID';
+
+  @override
+  String get dronecanMessagesDestinationHint => '0–127 / All (všetky)';
+
+  @override
+  String get dronecanMessagesBroadcastDestination => 'Všetky';
 
   @override
   String get dronecanMessagesInvalidNode => 'Zadajte 0–127';

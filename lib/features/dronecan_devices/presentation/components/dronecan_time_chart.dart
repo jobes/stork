@@ -11,12 +11,15 @@ String formatGraphNumber(double value, {double? span}) {
   if (value.abs() >= 1e6 || value.abs() < .001) {
     final precision = step == null || step == 0
         ? 2
-        : (math.log(value.abs() / step) / math.ln10).ceil().clamp(2, 8);
+        : ((math.log(value.abs()) - math.log(step)) / math.ln10).ceil().clamp(
+            2,
+            8,
+          );
     return value.toStringAsExponential(precision);
   }
   final decimals = step == null || step == 0
       ? 2
-      : (-math.log(step) / math.ln10).ceil().clamp(0, 8);
+      : (-math.log(step) / math.ln10).ceil().clamp(0, 20);
   return value.toStringAsFixed(decimals);
 }
 
@@ -97,7 +100,7 @@ class _TimeChartPainter extends CustomPainter {
       _text(
         canvas,
         formatGraphNumber(
-          range.max - (range.max - range.min) * i / 4,
+          range.max - (range.max - range.min) * (i / 4),
           span: range.max - range.min,
         ),
         Offset(rect.left - 8, y),

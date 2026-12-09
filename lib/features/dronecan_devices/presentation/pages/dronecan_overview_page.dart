@@ -5,7 +5,6 @@ import 'package:intl/intl.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/models/dronecan_overview.dart';
 import '../providers/dronecan_overview_provider.dart';
-import '../utils/dronecan_formatters.dart';
 
 class DroneCanOverviewPage extends ConsumerWidget {
   const DroneCanOverviewPage({super.key});
@@ -36,8 +35,26 @@ class _Overview extends StatelessWidget {
     final format = NumberFormat.decimalPattern(l10n.localeName);
     final date = DateFormat.yMd(l10n.localeName).add_Hms();
     final rateFormat = NumberFormat('0.0', l10n.localeName);
-    String dataRate(int bytes, double bytesPerSecond) =>
-        '${formatDroneCanByteSize(bytes)} · ${rateFormat.format(bytesPerSecond / 1024)} KB/s';
+    String dataRate(int bytes, double bytesPerSecond) {
+      var total = format.format(bytes);
+      var unit = 'B';
+      if (bytes >= 1024 * 1024) {
+        total = NumberFormat(
+          '0.00',
+          l10n.localeName,
+        ).format(bytes / (1024 * 1024));
+        unit = 'MB';
+      } else if (bytes >= 1024) {
+        total = rateFormat.format(bytes / 1024);
+        unit = 'kB';
+      }
+      return l10n.dronecanOverviewDataRate(
+        total,
+        unit,
+        rateFormat.format(bytesPerSecond / 1024),
+      );
+    }
+
     final dash = l10n.placeholderDash;
 
     return SingleChildScrollView(

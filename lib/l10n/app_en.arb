@@ -1890,6 +1890,15 @@
   "dronecanOverviewSocketErrors": "Socket errors",
   "dronecanOverviewSentBytes": "Data sent",
   "dronecanOverviewReceivedBytes": "Data received",
+  "dronecanOverviewDataRate": "{total} {unit} · {rate} KB/s",
+  "@dronecanOverviewDataRate": {
+    "description": "Traffic byte total and rate. Numeric values are already formatted for the locale; unit is B, kB or MB, with 1024 bytes per kilobyte.",
+    "placeholders": {
+      "total": { "type": "String" },
+      "unit": { "type": "String" },
+      "rate": { "type": "String" }
+    }
+  },
   "dronecanOverviewLastReceived": "Last packet received",
   "dronecanOverviewSince": "Counting since",
   "dronecanOverviewTrafficHint": "Local Cannelloni UDP traffic since gateway selection, including telemetry and test messages. Invalid packets are included in received packets. Counters survive reconnects and reset when the selected gateway changes.",
@@ -1966,6 +1975,11 @@
   "dronecanMessagesClearFilter": "Clear message filter",
   "dronecanMessagesSource": "Source node ID",
   "dronecanMessagesDestination": "Destination node ID",
+  "dronecanMessagesDestinationHint": "0–127 / All",
+  "@dronecanMessagesDestinationHint": {
+    "description": "Destination filter hint. All is a literal case-insensitive filter token and must remain in English; its meaning may be explained in the translation."
+  },
+  "dronecanMessagesBroadcastDestination": "All",
   "dronecanMessagesInvalidNode": "Enter 0–127",
   "dronecanMessagesInvalidDestination": "Enter 0–127 or All",
   "dronecanMessagesUnavailable": "Message capture is unavailable. Check the connection in Overview.",

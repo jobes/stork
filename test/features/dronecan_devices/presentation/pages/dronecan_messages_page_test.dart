@@ -255,6 +255,67 @@ void main() {
     expect(scroll.position.extentAfter, lessThan(1));
   });
 
+  for (final count in [80, DroneCanMessageLog.maxEntries]) {
+    testWidgets(
+      'anchors the visible row across late insertion with $count rows',
+      (tester) async {
+        await mount(tester);
+        for (var i = 0; i < count - 3; i++) {
+          repo.changes.add(
+            messageTestTransfer(
+              at: messageTestTime.add(Duration(seconds: i + 1)),
+            ),
+          );
+        }
+        await tester.pump(const Duration(milliseconds: 250));
+        await tester.pumpAndSettle();
+        final list = tester.widget<ListView>(find.byType(ListView));
+        final scroll = list.controller!;
+        final height = list.itemExtent!;
+        scroll.jumpTo(20 * height + 13);
+        await tester.pumpAndSettle();
+        final log = container.read(droneCanMessagesProvider.notifier).log;
+        final anchor = find.byKey(
+          ValueKey('message-${log.visible[20].sequence}'),
+        );
+        double anchorTop() =>
+            tester.getTopLeft(anchor).dy -
+            tester.getTopLeft(find.byType(ListView)).dy;
+        final top = anchorTop();
+        repo.changes.add(
+          messageTestTransfer(
+            at: messageTestTime.add(const Duration(milliseconds: 10500)),
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 250));
+        await tester.pumpAndSettle();
+        expect(anchorTop(), closeTo(top, .01));
+        expect(scroll.offset % height, closeTo(13, .01));
+        if (count == DroneCanMessageLog.maxEntries) {
+          repo.changes.add(
+            messageTestTransfer(
+              at: messageTestTime.add(const Duration(seconds: 3000)),
+            ),
+          );
+          await tester.pump(const Duration(milliseconds: 250));
+          await tester.pumpAndSettle();
+          expect(anchorTop(), closeTo(top, .01));
+        } else {
+          final offset = scroll.offset;
+          repo.changes.add(
+            messageTestTransfer(
+              at: messageTestTime.add(const Duration(seconds: 3000)),
+            ),
+          );
+          await tester.pump(const Duration(milliseconds: 250));
+          await tester.pumpAndSettle();
+          expect(scroll.offset, offset);
+        }
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+
   for (final size in [const Size(360, 800), const Size(800, 360)]) {
     for (final locale in ['en', 'sk']) {
       testWidgets(
