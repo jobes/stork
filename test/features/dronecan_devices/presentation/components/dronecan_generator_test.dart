@@ -85,6 +85,33 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  for (final locale in ['en', 'sk']) {
+    testWidgets('generator formats render in $locale', (tester) async {
+      await mount(tester, locale: locale);
+      final name = locale == 'sk' ? 'Otáčky motora' : 'Engine RPM';
+      final active = locale == 'sk'
+          ? 'Testovacie správy aktívne'
+          : 'Test messages active';
+      expect(find.text('$name #1'), findsOneWidget);
+      expect(
+        find.text('stork.equipment.ice.EngineRPM · ID 20120'),
+        findsOneWidget,
+      );
+      expect(find.widgetWithText(ChoiceChip, '500 ms'), findsOneWidget);
+      final controller = container.read(droneCanGeneratorProvider.notifier);
+      controller.editInterval('500');
+      controller.start();
+      await tester.pump();
+      expect(find.text('$name #1 · 500 ms'), findsOneWidget);
+      expect(find.text('$active · $name #1 · 500 ms'), findsOneWidget);
+      controller.addMessage();
+      controller.start();
+      await tester.pump();
+      expect(find.text('$active: 2'), findsOneWidget);
+      controller.stopAll();
+    });
+  }
+
   testWidgets(
     'workspace has Overview, Generator, Graphs and Messages without instruments',
     (tester) async {

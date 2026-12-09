@@ -368,16 +368,14 @@ class _DroneCanMessagesPageState extends ConsumerState<DroneCanMessagesPage> {
                                                     .colorScheme
                                                     .surfaceContainerLow,
                                           child: InkWell(
-                                            onTap: () => showDialog<void>(
-                                              context: context,
-                                              builder: (_) =>
-                                                  DroneCanMessageDetailsDialog(
-                                                    entry: entry,
-                                                    details: controller.decode(
-                                                      entry,
-                                                    ),
+                                            onTap: () =>
+                                                showDroneCanMessageDetailsDialog(
+                                                  context,
+                                                  entry: entry,
+                                                  details: controller.decode(
+                                                    entry,
                                                   ),
-                                            ),
+                                                ),
                                             child: Container(
                                               decoration: BoxDecoration(
                                                 border: Border(

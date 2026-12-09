@@ -1798,6 +1798,83 @@
   "dronecanGeneratorFuelTemperature": "Fuel temperature (K)",
   "dronecanGeneratorTankId": "Fuel tank ID",
   "dronecanGeneratorRpmValue": "Engine speed (rpm)",
+  "dronecanGeneratorMessageLabel": "{name} #{id}",
+  "@dronecanGeneratorMessageLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "dronecanGeneratorRunningMessageLabel": "{name} #{id} · {interval} ms",
+  "@dronecanGeneratorRunningMessageLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "id": {
+        "type": "int"
+      },
+      "interval": {
+        "type": "String"
+      }
+    }
+  },
+  "dronecanGeneratorIntervalPreset": "{interval} ms",
+  "@dronecanGeneratorIntervalPreset": {
+    "placeholders": {
+      "interval": {
+        "type": "String"
+      }
+    }
+  },
+  "dronecanGeneratorTypeIdentity": "{typeName} · ID {typeId}",
+  "@dronecanGeneratorTypeIdentity": {
+    "placeholders": {
+      "typeName": {
+        "type": "String"
+      },
+      "typeId": {
+        "type": "int"
+      }
+    }
+  },
+  "dronecanGeneratorSingleBanner": "Test messages active · {name} #{id} · {interval} ms",
+  "@dronecanGeneratorSingleBanner": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "id": {
+        "type": "int"
+      },
+      "interval": {
+        "type": "String"
+      }
+    }
+  },
+  "dronecanGeneratorMultipleBanner": "Test messages active: {count}",
+  "@dronecanGeneratorMultipleBanner": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dronecanGeneratorBannerWithNotice": "{activity} · {notice}",
+  "@dronecanGeneratorBannerWithNotice": {
+    "placeholders": {
+      "activity": {
+        "type": "String"
+      },
+      "notice": {
+        "type": "String"
+      }
+    }
+  },
   "dronecanGeneratorAddMessage": "Add message",
   "dronecanGeneratorRemoveMessage": "Remove message",
   "dronecanGeneratorStopAll": "Stop all",
@@ -1857,6 +1934,7 @@
   "dronecanGeneratorIgnitionTiming": "Ignition timing (°)",
   "dronecanGeneratorInjectionTime": "Injection time (ms)",
   "dronecanGeneratorLambda": "Lambda coefficient",
+  "dronecanGraphEngineStatus": "Engine status",
   "dronecanGraphParameter": "Parameter",
   "dronecanGraphAdd": "Add to graph",
   "dronecanGraphWaiting": "Waiting for supported DroneCAN messages. Connect a gateway in Settings.",

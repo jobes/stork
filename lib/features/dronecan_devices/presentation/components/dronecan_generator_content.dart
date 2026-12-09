@@ -74,7 +74,10 @@ class DroneCanGeneratorContent extends ConsumerWidget {
                     if (template.id != null) ...[
                       const SizedBox(height: 8),
                       SelectableText(
-                        '${template.typeName} · ID ${template.id}',
+                        l10n.dronecanGeneratorTypeIdentity(
+                          template.typeName,
+                          template.id!,
+                        ),
                       ),
                     ],
                     if (template == DroneCanMessageTemplate.engineStatus) ...[
@@ -133,7 +136,9 @@ class DroneCanGeneratorContent extends ConsumerWidget {
                       children: [
                         for (final value in [100, 500, 1000])
                           ChoiceChip(
-                            label: Text('$value ms'),
+                            label: Text(
+                              l10n.dronecanGeneratorIntervalPreset('$value'),
+                            ),
                             selected: state.interval == '$value',
                             onSelected: state.running
                                 ? null
@@ -411,8 +416,16 @@ class _MessageSelector extends ConsumerWidget {
               size: 18,
             ),
             label: Text(
-              '${droneCanTemplateLabel(l10n, message.template)} #${message.id}'
-              '${message.running ? ' · ${message.interval} ms' : ''}',
+              message.running
+                  ? l10n.dronecanGeneratorRunningMessageLabel(
+                      droneCanTemplateLabel(l10n, message.template),
+                      message.id,
+                      message.interval,
+                    )
+                  : l10n.dronecanGeneratorMessageLabel(
+                      droneCanTemplateLabel(l10n, message.template),
+                      message.id,
+                    ),
             ),
             selected: message.id == session.selectedId,
             onSelected: (_) => controller.selectMessage(message.id),

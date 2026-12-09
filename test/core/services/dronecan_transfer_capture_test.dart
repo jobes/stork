@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stork/core/models/dronecan_transfer.dart';
 import 'package:stork/core/services/dronecan_transfer_capture.dart';
+import 'package:stork/core/services/cannelloni_service_io.dart';
 
 int canId({
   int id = 341,
@@ -44,6 +45,34 @@ List<Uint8List> fragments(List<int> payload, {int tid = 5, int crc = 0xf6d0}) {
 
 void main() {
   final at = DateTime(2026);
+  test(
+    'listener gaps discard partials without interrupting active listeners',
+    () async {
+      final service = CannelloniService();
+      final capture = service.transferCaptureForTesting;
+      final frames = fragments(List.filled(12, 1));
+      Iterable<DroneCanTransfer> receive(Uint8List frame) =>
+          capture.receive(packet(canId(id: 60000), frame), at).toList();
+
+      final first = service.transferEvents.listen((_) {});
+      receive(frames.first);
+      final second = service.transferEvents.listen((_) {});
+      await first.cancel();
+      // Adding or removing a listener while another remains keeps the assembly.
+      expect(receive(frames.last).single.payload, List.filled(12, 1));
+
+      receive(frames.first);
+      await second.cancel();
+      // No datagram arrives during this gap to trigger the socket-side reset.
+      final third = service.transferEvents.listen((_) {});
+      addTearDown(third.cancel);
+      expect(receive(frames.last), isEmpty);
+
+      receive(frames.first);
+      expect(receive(frames.last).single.payload, List.filled(12, 1));
+    },
+  );
+
   test(
     'captures broadcasts, services addressed to other nodes and anonymous IDs',
     () {

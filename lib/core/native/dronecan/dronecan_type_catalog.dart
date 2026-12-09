@@ -47,7 +47,7 @@ const _broadcasts = <int, DroneCanTypeInfo>{
   IceStatus.messageId: DroneCanTypeInfo(
     'uavcan.equipment.ice.reciprocating.Status',
     IceStatus.messageSignature,
-    graphName: 'Engine status',
+    graphName: 'Status',
     instanceField: 'ecu_index',
     instanceLabel: 'ECU',
   ),

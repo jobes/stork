@@ -4,6 +4,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/native/dronecan/ice_status.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/models/dronecan_graph.dart';
 import '../components/dronecan_time_chart.dart';
@@ -90,7 +91,7 @@ class _DroneCanGraphsPageState extends ConsumerState<DroneCanGraphsPage> {
                               DropdownMenuItem(
                                 value: s.key,
                                 child: Text(
-                                  s.label,
+                                  _sourceLabel(context, s),
                                   overflow: TextOverflow.ellipsis,
                                 ),
                               ),
@@ -194,7 +195,7 @@ class _DroneCanGraphsPageState extends ConsumerState<DroneCanGraphsPage> {
                         Padding(
                           padding: const EdgeInsets.only(left: 12, bottom: 8),
                           child: Text(
-                            '${axis.source.label} · ${axis.parameter.label}',
+                            '${_sourceLabel(context, axis.source)} · ${axis.parameter.label}',
                             style: TextStyle(
                               color: Color(axis.color),
                               fontWeight: FontWeight.w600,
@@ -351,7 +352,7 @@ class _DroneCanGraphsPageState extends ConsumerState<DroneCanGraphsPage> {
                     ),
                     title: Text(line.parameter.label),
                     subtitle: Text(
-                      '${line.source.label}\n${_rangeLabel(line, viewport, l10n)}',
+                      '${_sourceLabel(context, line.source)}\n${_rangeLabel(line, viewport, l10n)}',
                     ),
                     isThreeLine: true,
                     trailing: Row(
@@ -381,6 +382,17 @@ class _DroneCanGraphsPageState extends ConsumerState<DroneCanGraphsPage> {
         ),
       ),
     );
+  }
+
+  String _sourceLabel(BuildContext context, DroneCanGraphFrame source) {
+    final name = switch (source.typeId) {
+      IceStatus.messageId => AppLocalizations.of(
+        context,
+      )!.dronecanGraphEngineStatus,
+      _ => source.name,
+    };
+    return '$name (${source.typeId}) · Node ${source.nodeId}'
+        '${source.instance.isEmpty ? '' : ' · ${source.instance}'}';
   }
 
   String _rangeLabel(

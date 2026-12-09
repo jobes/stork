@@ -1427,6 +1427,83 @@
   "dronecanGeneratorFuelTemperature": "Teplota paliva (K)",
   "dronecanGeneratorTankId": "ID palivovej nádrže",
   "dronecanGeneratorRpmValue": "Otáčky motora (rpm)",
+  "dronecanGeneratorMessageLabel": "{name} #{id}",
+  "@dronecanGeneratorMessageLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "dronecanGeneratorRunningMessageLabel": "{name} #{id} · {interval} ms",
+  "@dronecanGeneratorRunningMessageLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "id": {
+        "type": "int"
+      },
+      "interval": {
+        "type": "String"
+      }
+    }
+  },
+  "dronecanGeneratorIntervalPreset": "{interval} ms",
+  "@dronecanGeneratorIntervalPreset": {
+    "placeholders": {
+      "interval": {
+        "type": "String"
+      }
+    }
+  },
+  "dronecanGeneratorTypeIdentity": "{typeName} · ID {typeId}",
+  "@dronecanGeneratorTypeIdentity": {
+    "placeholders": {
+      "typeName": {
+        "type": "String"
+      },
+      "typeId": {
+        "type": "int"
+      }
+    }
+  },
+  "dronecanGeneratorSingleBanner": "Testovacie správy aktívne · {name} #{id} · {interval} ms",
+  "@dronecanGeneratorSingleBanner": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "id": {
+        "type": "int"
+      },
+      "interval": {
+        "type": "String"
+      }
+    }
+  },
+  "dronecanGeneratorMultipleBanner": "Testovacie správy aktívne: {count}",
+  "@dronecanGeneratorMultipleBanner": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dronecanGeneratorBannerWithNotice": "{activity} · {notice}",
+  "@dronecanGeneratorBannerWithNotice": {
+    "placeholders": {
+      "activity": {
+        "type": "String"
+      },
+      "notice": {
+        "type": "String"
+      }
+    }
+  },
   "dronecanGeneratorAddMessage": "Pridať správu",
   "dronecanGeneratorRemoveMessage": "Odstrániť správu",
   "dronecanGeneratorStopAll": "Zastaviť všetky",
@@ -1486,6 +1563,7 @@
   "dronecanGeneratorIgnitionTiming": "Predstih zapaľovania (°)",
   "dronecanGeneratorInjectionTime": "Čas vstrekovania (ms)",
   "dronecanGeneratorLambda": "Lambda koeficient",
+  "dronecanGraphEngineStatus": "Stav motora",
   "dronecanGraphParameter": "Parameter",
   "dronecanGraphAdd": "Pridať do grafu",
   "dronecanGraphWaiting": "Čakám na podporované DroneCAN správy. Pripojte bránu v nastaveniach.",

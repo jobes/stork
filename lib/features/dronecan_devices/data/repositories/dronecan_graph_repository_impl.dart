@@ -52,15 +52,26 @@ DroneCanGraphFrame? decodeDroneCanGraphFrame(DroneCanBroadcast event) {
     }
     if (event.dataTypeId == Fix2.messageId) {
       double number(String name) => (raw[name] as num).toDouble();
-      add('latitude', number('latitude_deg_1e8') / 1e8, '°');
-      add('longitude', number('longitude_deg_1e8') / 1e8, '°');
-      add('altitude', number('height_msl_mm') / 1000, 'm');
+      final hasValidFix = raw['status'] == 2 || raw['status'] == 3;
+      add(
+        'latitude',
+        hasValidFix ? number('latitude_deg_1e8') / 1e8 : null,
+        '°',
+      );
+      add(
+        'longitude',
+        hasValidFix ? number('longitude_deg_1e8') / 1e8 : null,
+        '°',
+      );
+      add('altitude', hasValidFix ? number('height_msl_mm') / 1000 : null, 'm');
       final north = number('ned_velocity[0]'), east = number('ned_velocity[1]');
       final speed = math.sqrt(north * north + east * east);
       add('ground_speed', speed, 'm/s');
       add(
         'heading',
-        speed > .2 ? (math.atan2(east, north) * 180 / math.pi) % 360 : null,
+        north.isFinite && east.isFinite && speed > .2
+            ? (math.atan2(east, north) * 180 / math.pi) % 360
+            : null,
         '°',
       );
       add('satellites', number('sats_used'));

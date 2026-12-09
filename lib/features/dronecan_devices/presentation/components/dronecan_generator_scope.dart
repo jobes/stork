@@ -48,10 +48,12 @@ class DroneCanGeneratorScope extends ConsumerWidget {
     final colors = Theme.of(context).colorScheme;
     final single = banner.single;
     final activeText = single != null
-        ? '${l10n.dronecanGeneratorActive} · '
-              '${droneCanTemplateLabel(l10n, single.template)} #${single.id}'
-              ' · ${single.interval} ms'
-        : '${l10n.dronecanGeneratorActive}: ${banner.count}';
+        ? l10n.dronecanGeneratorSingleBanner(
+            droneCanTemplateLabel(l10n, single.template),
+            single.id,
+            single.interval,
+          )
+        : l10n.dronecanGeneratorMultipleBanner(banner.count);
     final noticeText = switch (reason) {
       DroneCanGeneratorStopReason.background =>
         l10n.dronecanGeneratorBackground,
@@ -59,10 +61,11 @@ class DroneCanGeneratorScope extends ConsumerWidget {
         l10n.dronecanGeneratorDisconnected,
       _ => l10n.dronecanGeneratorFailed,
     };
-    final message = [
-      if (running) activeText,
-      if (notice) noticeText,
-    ].join(' · ');
+    final message = running && notice
+        ? l10n.dronecanGeneratorBannerWithNotice(activeText, noticeText)
+        : running
+        ? activeText
+        : noticeText;
 
     return Column(
       children: [

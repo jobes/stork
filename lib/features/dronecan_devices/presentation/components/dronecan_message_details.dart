@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/models/dronecan_transfer.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../domain/models/dronecan_message_log.dart';
+import '../../../map/presentation/components/dialogs/base_details_dialog.dart';
 
 String droneCanKindLabel(DroneCanTransferKind kind, AppLocalizations l10n) =>
     switch (kind) {
@@ -11,6 +12,15 @@ String droneCanKindLabel(DroneCanTransferKind kind, AppLocalizations l10n) =>
       DroneCanTransferKind.request => l10n.dronecanMessagesRequest,
       DroneCanTransferKind.response => l10n.dronecanMessagesResponse,
     };
+
+Future<void> showDroneCanMessageDetailsDialog(
+  BuildContext context, {
+  required DroneCanLogEntry entry,
+  required DroneCanMessageDetails details,
+}) => showDialog<void>(
+  context: context,
+  builder: (_) => DroneCanMessageDetailsDialog(entry: entry, details: details),
+);
 
 class DroneCanMessageDetailsDialog extends StatelessWidget {
   const DroneCanMessageDetailsDialog({
@@ -36,163 +46,126 @@ class DroneCanMessageDetailsDialog extends StatelessWidget {
       DroneCanTransferIntegrity.unverified => l10n.dronecanMessagesCrcUnknown,
       DroneCanTransferIntegrity.invalid => l10n.dronecanMessagesCrcInvalid,
     };
-    return Dialog(
-      insetPadding: const EdgeInsets.all(16),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxWidth: 840,
-          maxHeight: MediaQuery.sizeOf(context).height - 32,
+    return BaseDetailsDialog(
+      titleText: l10n.dronecanMessagesDetails,
+      maxWidth: 840,
+      maxHeight: MediaQuery.sizeOf(context).height - 48,
+      actions: [
+        IconButton(
+          tooltip: l10n.close,
+          onPressed: () => Navigator.pop(context),
+          icon: const Icon(Icons.close),
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 8, 12),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      l10n.dronecanMessagesDetails,
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: l10n.close,
-                    onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.close),
-                  ),
-                ],
+      ],
+      child: Column(
+        key: const ValueKey('message-details-scroll'),
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SelectableText(
+            entry.name ?? l10n.dronecanMessagesUnknown,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 4,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(
+                '${l10n.dronecanMessagesId}: ${t.dataTypeId} · ${t.sourceNodeId}',
               ),
-            ),
-            Flexible(
-              child: SingleChildScrollView(
-                key: const ValueKey('message-details-scroll'),
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    SelectableText(
-                      entry.name ?? l10n.dronecanMessagesUnknown,
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                    const SizedBox(height: 12),
-                    Wrap(
-                      spacing: 4,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        Text(
-                          '${l10n.dronecanMessagesId}: ${t.dataTypeId} · ${t.sourceNodeId}',
-                        ),
-                        const Icon(Icons.arrow_forward, size: 16),
-                        Text(
-                          '${t.destinationNodeId ?? 'All'} · ${droneCanKindLabel(t.kind, l10n)}',
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 4),
-                    SelectableText(
-                      DateFormat(
-                        'yyyy-MM-dd HH:mm:ss.SSS',
-                        l10n.localeName,
-                      ).format(t.receivedAt),
-                    ),
-                    ExpansionTile(
-                      tilePadding: EdgeInsets.zero,
-                      title: Text(l10n.dronecanMessagesTransferDetails),
-                      children: [
-                        _Field(
-                          DroneCanMessageField(
-                            l10n.dronecanMessagesId,
-                            t.dataTypeId,
-                          ),
-                        ),
-                        _Field(
-                          DroneCanMessageField(
-                            l10n.dronecanMessagesKind,
-                            droneCanKindLabel(t.kind, l10n),
-                          ),
-                        ),
-                        _Field(
-                          DroneCanMessageField(
-                            l10n.dronecanMessagesTime,
-                            DateFormat(
-                              'yyyy-MM-dd HH:mm:ss.SSS',
-                              l10n.localeName,
-                            ).format(t.receivedAt),
-                          ),
-                        ),
-                        _Field(
-                          DroneCanMessageField(
-                            l10n.dronecanMessagesSource,
-                            t.sourceNodeId,
-                          ),
-                        ),
-                        _Field(
-                          DroneCanMessageField(
-                            l10n.dronecanMessagesDestination,
-                            t.destinationNodeId ?? 'All',
-                          ),
-                        ),
-                        _Field(
-                          DroneCanMessageField('Transfer ID', t.transferId),
-                        ),
-                        _Field(
-                          DroneCanMessageField(
-                            l10n.dronecanMessagesPriority,
-                            t.priority,
-                          ),
-                        ),
-                        _Field(
-                          DroneCanMessageField(
-                            l10n.dronecanMessagesSize,
-                            t.payload.length,
-                            unit: 'B',
-                          ),
-                        ),
-                        _Field(
-                          DroneCanMessageField(
-                            l10n.dronecanMessagesIntegrity,
-                            integrity,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const Divider(height: 24),
-                    Text(
-                      l10n.dronecanMessagesFields,
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                    const SizedBox(height: 8),
-                    if (status != null)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 8),
-                        child: Text(status),
-                      ),
-                    for (final field in details.fields) _Field(field),
-                    const SizedBox(height: 12),
-                    ExpansionTile(
-                      tilePadding: EdgeInsets.zero,
-                      title: Text(l10n.dronecanMessagesRaw),
-                      initiallyExpanded:
-                          details.status != DroneCanDecodeStatus.decoded,
-                      children: [
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: SelectableText(
-                            _hexDump(t.payload),
-                            style: Theme.of(context).textTheme.bodySmall!
-                                .copyWith(fontFamily: 'monospace'),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
+              const Icon(Icons.arrow_forward, size: 16),
+              Text(
+                '${t.destinationNodeId ?? 'All'} · ${droneCanKindLabel(t.kind, l10n)}',
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          SelectableText(
+            DateFormat(
+              'yyyy-MM-dd HH:mm:ss.SSS',
+              l10n.localeName,
+            ).format(t.receivedAt),
+          ),
+          ExpansionTile(
+            tilePadding: EdgeInsets.zero,
+            title: Text(l10n.dronecanMessagesTransferDetails),
+            children: [
+              _Field(
+                DroneCanMessageField(l10n.dronecanMessagesId, t.dataTypeId),
+              ),
+              _Field(
+                DroneCanMessageField(
+                  l10n.dronecanMessagesKind,
+                  droneCanKindLabel(t.kind, l10n),
                 ),
               ),
+              _Field(
+                DroneCanMessageField(
+                  l10n.dronecanMessagesTime,
+                  DateFormat(
+                    'yyyy-MM-dd HH:mm:ss.SSS',
+                    l10n.localeName,
+                  ).format(t.receivedAt),
+                ),
+              ),
+              _Field(
+                DroneCanMessageField(
+                  l10n.dronecanMessagesSource,
+                  t.sourceNodeId,
+                ),
+              ),
+              _Field(
+                DroneCanMessageField(
+                  l10n.dronecanMessagesDestination,
+                  t.destinationNodeId ?? 'All',
+                ),
+              ),
+              _Field(DroneCanMessageField('Transfer ID', t.transferId)),
+              _Field(
+                DroneCanMessageField(l10n.dronecanMessagesPriority, t.priority),
+              ),
+              _Field(
+                DroneCanMessageField(
+                  l10n.dronecanMessagesSize,
+                  t.payload.length,
+                  unit: 'B',
+                ),
+              ),
+              _Field(
+                DroneCanMessageField(l10n.dronecanMessagesIntegrity, integrity),
+              ),
+            ],
+          ),
+          const Divider(height: 24),
+          Text(
+            l10n.dronecanMessagesFields,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          const SizedBox(height: 8),
+          if (status != null)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              child: Text(status),
             ),
-          ],
-        ),
+          for (final field in details.fields) _Field(field),
+          const SizedBox(height: 12),
+          ExpansionTile(
+            tilePadding: EdgeInsets.zero,
+            title: Text(l10n.dronecanMessagesRaw),
+            initiallyExpanded: details.status != DroneCanDecodeStatus.decoded,
+            children: [
+              Align(
+                alignment: Alignment.centerLeft,
+                child: SelectableText(
+                  _hexDump(t.payload),
+                  style: Theme.of(context).textTheme.bodySmall!
+                      .copyWith(fontFamily: 'monospace'),
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

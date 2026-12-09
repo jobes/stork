@@ -3731,6 +3731,45 @@ class AppLocalizationsSk extends AppLocalizations {
   String get dronecanGeneratorRpmValue => 'Otáčky motora (rpm)';
 
   @override
+  String dronecanGeneratorMessageLabel(String name, int id) {
+    return '$name #$id';
+  }
+
+  @override
+  String dronecanGeneratorRunningMessageLabel(
+    String name,
+    int id,
+    String interval,
+  ) {
+    return '$name #$id · $interval ms';
+  }
+
+  @override
+  String dronecanGeneratorIntervalPreset(String interval) {
+    return '$interval ms';
+  }
+
+  @override
+  String dronecanGeneratorTypeIdentity(String typeName, int typeId) {
+    return '$typeName · ID $typeId';
+  }
+
+  @override
+  String dronecanGeneratorSingleBanner(String name, int id, String interval) {
+    return 'Testovacie správy aktívne · $name #$id · $interval ms';
+  }
+
+  @override
+  String dronecanGeneratorMultipleBanner(int count) {
+    return 'Testovacie správy aktívne: $count';
+  }
+
+  @override
+  String dronecanGeneratorBannerWithNotice(String activity, String notice) {
+    return '$activity · $notice';
+  }
+
+  @override
   String get dronecanGeneratorAddMessage => 'Pridať správu';
 
   @override
@@ -3873,6 +3912,9 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get dronecanGeneratorLambda => 'Lambda koeficient';
+
+  @override
+  String get dronecanGraphEngineStatus => 'Stav motora';
 
   @override
   String get dronecanGraphParameter => 'Parameter';

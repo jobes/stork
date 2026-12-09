@@ -16,6 +16,107 @@ import 'package:stork/features/dronecan_devices/domain/models/dronecan_message_l
 import '../../helpers/fake_dronecan_messages_repository.dart';
 
 void main() {
+  for (final isDefault in [false, true]) {
+    for (final length in [0, 127, 128, 129, 255]) {
+      test(
+        'GetSet response ${isDefault ? 'default' : 'current'} string length $length respects the byte limit',
+        () {
+          final w = wire.BitWriter(Uint8List(270));
+          final text = 'a' * length;
+          for (final defaultField in [false, true]) {
+            w.skip(5);
+            if (defaultField == isDefault) {
+              w.writeUint(ParamValueType.string.tag, 3);
+              w.writeUint(length, 8);
+              for (final byte in text.codeUnits) {
+                w.writeUint(byte, 8);
+              }
+            } else {
+              w.writeUint(ParamValueType.empty.tag, 3);
+            }
+          }
+          w.skip(16); // Empty maximum and minimum numeric values.
+          for (final byte in 'STR'.codeUnits) {
+            w.writeUint(byte, 8);
+          }
+          final payload = w.toPayload();
+          final detail = decodeDroneCanMessage(
+            messageTestTransfer(
+              id: GetSetResponse.messageId,
+              kind: DroneCanTransferKind.response,
+              destination: 42,
+              payload: payload,
+            ),
+          );
+          if (length > paramMaxStringLength) {
+            expect(
+              () => GetSetResponse.fromPayload(payload),
+              throwsFormatException,
+            );
+            expect(detail.status, DroneCanDecodeStatus.invalid);
+          } else {
+            final parsed = GetSetResponse.fromPayload(payload);
+            expect(parsed.name, 'STR');
+            expect(
+              (isDefault ? parsed.defaultValue : parsed.value)!.stringValue,
+              text,
+            );
+            expect(detail.status, DroneCanDecodeStatus.decoded);
+            final field = detail.fields.singleWhere(
+              (field) => field.name == (isDefault ? 'default_value' : 'value'),
+            );
+            expect(field.children.last.value, text);
+          }
+        },
+      );
+    }
+  }
+
+  for (var count = 0; count <= 15; count++) {
+    test(
+      'FullStatus microphone gain count $count respects the eight-entry limit',
+      () {
+        final w = wire.BitWriter(Uint8List(40));
+        w.skip(74); // Fixed fields before the microphone gain array.
+        w.writeUint(count, 4);
+        final gains = List.generate(count, (i) => 50 + i);
+        for (final gain in gains) {
+          w.writeUint(gain, 7);
+        }
+        w.writeUint(3, 5);
+        for (final code in 'ACTSTB'.codeUnits) {
+          w.writeUint(code, 8);
+        }
+        final payload = w.toPayload();
+        final detail = decodeDroneCanMessage(
+          messageTestTransfer(
+            id: VhfRadioFullStatus.messageId,
+            payload: payload,
+          ),
+        );
+        if (count > 8) {
+          expect(
+            () => VhfRadioFullStatus.fromPayload(payload),
+            throwsFormatException,
+          );
+          expect(detail.status, DroneCanDecodeStatus.invalid);
+        } else {
+          final parsed = VhfRadioFullStatus.fromPayload(payload);
+          expect(parsed.micGain, gains);
+          expect(parsed.activeStationName, 'ACT');
+          expect(parsed.standbyStationName, 'STB');
+          expect(detail.status, DroneCanDecodeStatus.decoded);
+          expect(
+            detail.fields
+                .where((field) => field.name.startsWith('mic_gain['))
+                .map((field) => field.value),
+            gains,
+          );
+        }
+      },
+    );
+  }
+
   test(
     '1120 decodes every cylinder in a separate group with Celsius units',
     () {

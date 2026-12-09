@@ -4,6 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:stork/core/models/dronecan_transfer.dart';
+import 'package:stork/features/dronecan_devices/domain/models/dronecan_message_log.dart';
+import 'package:stork/features/dronecan_devices/presentation/components/dronecan_message_details.dart';
+import 'package:stork/features/map/presentation/components/dialogs/base_details_dialog.dart';
 import 'package:stork/features/dronecan_devices/presentation/pages/dronecan_messages_page.dart';
 import 'package:stork/features/dronecan_devices/presentation/providers/dronecan_messages_provider.dart';
 import 'package:stork/l10n/localizations.dart';
@@ -11,6 +14,78 @@ import 'package:stork/l10n/localizations.dart';
 import '../../helpers/fake_dronecan_messages_repository.dart';
 
 void main() {
+  testWidgets(
+    'standalone details move and retain scrollable selectable payload',
+    (tester) async {
+      tester.view.physicalSize = const Size(1200, 700);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final payload = Uint8List.fromList(List.generate(512, (i) => i % 256));
+      final entry = DroneCanLogEntry(
+        0,
+        messageTestTransfer(id: 60000, payload: payload),
+        null,
+      );
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('en'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: appLocalizationsDelegates,
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => TextButton(
+                onPressed: () => showDroneCanMessageDetailsDialog(
+                  context,
+                  entry: entry,
+                  details: const DroneCanMessageDetails(
+                    DroneCanDecodeStatus.unknown,
+                  ),
+                ),
+                child: const Text('Open details'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Open details'));
+      await tester.pumpAndSettle();
+      expect(find.byType(BaseDetailsDialog), findsOneWidget);
+      final title = find.text('Message details');
+      final before = tester.getTopLeft(title);
+      await tester.drag(title, const Offset(60, 0));
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(title).dx, greaterThan(before.dx));
+      final scroll = find.ancestor(
+        of: find.byKey(const ValueKey('message-details-scroll')),
+        matching: find.byType(SingleChildScrollView),
+      );
+      await tester.drag(scroll, const Offset(0, -400));
+      await tester.pumpAndSettle();
+      final position = tester
+          .state<ScrollableState>(
+            find
+                .descendant(of: scroll, matching: find.byType(Scrollable))
+                .first,
+          )
+          .position;
+      expect(position.pixels, greaterThan(0));
+      expect(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is SelectableText &&
+              widget.data!.startsWith('0000  00 01') &&
+              widget.data!.contains('01f0  f0 f1'),
+        ),
+        findsOneWidget,
+      );
+      await tester.tap(find.byTooltip('Close'));
+      await tester.pumpAndSettle();
+      expect(find.byType(BaseDetailsDialog), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   late FakeDroneCanMessagesRepository repo;
   late ProviderContainer container;
   Future<void> mount(
@@ -197,7 +272,10 @@ void main() {
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
           await tester.drag(
-            find.byKey(const ValueKey('message-details-scroll')),
+            find.ancestor(
+              of: find.byKey(const ValueKey('message-details-scroll')),
+              matching: find.byType(SingleChildScrollView),
+            ),
             const Offset(0, -500),
           );
           await tester.pumpAndSettle();

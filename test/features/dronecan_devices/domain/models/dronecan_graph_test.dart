@@ -5,6 +5,60 @@ import '../../helpers/fake_dronecan_graph_repository.dart';
 
 void main() {
   test(
+    'adding after removal reuses a free color and preserves remaining colors',
+    () {
+      final h = DroneCanGraphHistory();
+      for (var node = 1; node <= 3; node++) {
+        final frame = graphTestFrame(node: node);
+        h.add(frame, frame.values.first);
+      }
+      final removed = h.series.removeAt(0);
+      final remainingColors = h.series.map((line) => line.color).toList();
+      final next = graphTestFrame(node: 4);
+      expect(h.add(next, next.values.first), isTrue);
+      expect(h.series.last.color, removed.color);
+      expect(h.series.take(2).map((line) => line.color), remainingColors);
+      expect(h.series.map((line) => line.color).toSet(), hasLength(3));
+    },
+  );
+
+  test('color selection accounts for user-customized colors', () {
+    final h = DroneCanGraphHistory();
+    final first = graphTestFrame();
+    h.add(first, first.values.first);
+    h.series.single.color = DroneCanGraphHistory.colors[1];
+    final next = graphTestFrame(node: 8);
+    h.add(next, next.values.first);
+    expect(h.series.last.color, DroneCanGraphHistory.colors.first);
+    expect(h.series.first.color, DroneCanGraphHistory.colors[1]);
+  });
+
+  test(
+    'colors repeat only when the palette is full and freed colors are reused',
+    () {
+      final h = DroneCanGraphHistory();
+      final palette = DroneCanGraphHistory.colors;
+      for (var node = 1; node <= palette.length; node++) {
+        final frame = graphTestFrame(node: node);
+        h.add(frame, frame.values.first);
+      }
+      expect(h.series.map((line) => line.color).toSet(), palette.toSet());
+      final extra = graphTestFrame(node: 20);
+      expect(h.add(extra, extra.values.first), isTrue);
+      expect(palette, contains(h.series.last.color));
+      expect(
+        h.series.map((line) => line.color).toSet(),
+        hasLength(palette.length),
+      );
+      final removed = h.series.removeAt(3);
+      final next = graphTestFrame(node: 21);
+      expect(h.add(next, next.values.first), isTrue);
+      expect(h.series.last.color, removed.color);
+      expect(h.series.map((line) => line.color).toSet(), palette.toSet());
+    },
+  );
+
+  test(
     'sources and ECU instances stay separate; duplicate series are rejected',
     () {
       final h = DroneCanGraphHistory();

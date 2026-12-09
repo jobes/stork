@@ -3715,6 +3715,45 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dronecanGeneratorRpmValue => 'Engine speed (rpm)';
 
   @override
+  String dronecanGeneratorMessageLabel(String name, int id) {
+    return '$name #$id';
+  }
+
+  @override
+  String dronecanGeneratorRunningMessageLabel(
+    String name,
+    int id,
+    String interval,
+  ) {
+    return '$name #$id · $interval ms';
+  }
+
+  @override
+  String dronecanGeneratorIntervalPreset(String interval) {
+    return '$interval ms';
+  }
+
+  @override
+  String dronecanGeneratorTypeIdentity(String typeName, int typeId) {
+    return '$typeName · ID $typeId';
+  }
+
+  @override
+  String dronecanGeneratorSingleBanner(String name, int id, String interval) {
+    return 'Test messages active · $name #$id · $interval ms';
+  }
+
+  @override
+  String dronecanGeneratorMultipleBanner(int count) {
+    return 'Test messages active: $count';
+  }
+
+  @override
+  String dronecanGeneratorBannerWithNotice(String activity, String notice) {
+    return '$activity · $notice';
+  }
+
+  @override
   String get dronecanGeneratorAddMessage => 'Add message';
 
   @override
@@ -3859,6 +3898,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dronecanGeneratorLambda => 'Lambda coefficient';
+
+  @override
+  String get dronecanGraphEngineStatus => 'Engine status';
 
   @override
   String get dronecanGraphParameter => 'Parameter';

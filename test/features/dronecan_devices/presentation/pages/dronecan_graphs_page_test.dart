@@ -185,10 +185,20 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
       await mount(tester, locale: locale, scale: 1.4);
+      final displayName = locale == 'sk' ? 'Stav motora' : 'Engine status';
+      final label = '$displayName (1120) · Node 7 · ECU 0';
+      await tester.tap(find.byType(DropdownButtonFormField<String>).first);
+      await tester.pumpAndSettle();
+      expect(find.text(label), findsWidgets);
+      expect(find.text('Status (1120) · Node 7 · ECU 0'), findsNothing);
+      await tester.tap(find.text(label).last);
+      await tester.pumpAndSettle();
       final controller = container.read(droneCanGraphProvider.notifier);
       final frame = graphTestFrame();
       controller.add(frame, frame.values.last);
       await tester.pump();
+      expect(find.text('$label · ${frame.values.last.label}'), findsOneWidget);
+      expect(find.textContaining('$label\n'), findsOneWidget);
       await tester.drag(
         find.byType(SingleChildScrollView).first,
         const Offset(0, -600),

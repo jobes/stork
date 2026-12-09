@@ -37,6 +37,7 @@ void main() {
         ),
       )!;
       final fields = {for (final v in frame.values) v.name: v};
+      expect(frame.name, 'Status');
       expect(frame.instance, 'ECU 0');
       expect(fields.length, 28); // 18 engine fields, 5 per cylinder.
       expect(
@@ -71,6 +72,72 @@ void main() {
       isNull,
     );
   });
+  for (final (north, east, heading) in <(double, double, double?)>[
+    (double.infinity, 1, null),
+    (double.negativeInfinity, 1, null),
+    (1, double.infinity, null),
+    (1, double.negativeInfinity, null),
+    (double.infinity, double.infinity, null),
+    (double.nan, 1, null),
+    (1, double.nan, null),
+    (0, 0, null),
+    (0.125, 0, null),
+    (0.125, 0.125, null),
+    (0.25, 0, 0),
+    (0, 1, 90),
+    (-1, -1, 225),
+  ]) {
+    test('Fix2 heading for north $north and east $east is $heading', () {
+      final frame = decodeDroneCanGraphFrame(
+        DroneCanBroadcast(
+          receivedAt: DateTime(2026),
+          nodeId: 7,
+          dataTypeId: Fix2.messageId,
+          payload: fix2PayloadWithCovariance([], north: north, east: east),
+        ),
+      )!;
+      final value = frame.values.singleWhere(
+        (value) => value.name == 'heading',
+      );
+      expect(value.value, heading == null ? isNull : closeTo(heading, 0.00001));
+      expect(value.unit, '°');
+    });
+  }
+  for (final status in [0, 1, 2, 3]) {
+    test(
+      'Fix2 status $status gates derived coordinates and retains raw fields',
+      () {
+        final payload = fix2PayloadWithCovariance([], status: status);
+        final frame = decodeDroneCanGraphFrame(
+          DroneCanBroadcast(
+            receivedAt: DateTime(2026),
+            nodeId: 7,
+            dataTypeId: Fix2.messageId,
+            payload: payload,
+          ),
+        )!;
+        final fields = {for (final value in frame.values) value.name: value};
+        final valid = status == 2 || status == 3;
+        expect(fields['latitude']!.value, valid ? 48 : null);
+        expect(fields['longitude']!.value, valid ? 17 : null);
+        expect(fields['altitude']!.value, valid ? 100 : null);
+        expect(fields['latitude']!.unit, '°');
+        expect(fields['longitude']!.unit, '°');
+        expect(fields['altitude']!.unit, 'm');
+        expect(fields['status']!.value, status);
+        expect(fields['latitude_deg_1e8']!.value, 4800000000);
+        expect(fields['longitude_deg_1e8']!.value, 1700000000);
+        expect(fields['height_msl_mm']!.value, 100000);
+        for (final raw in decodeDroneCanBroadcastFields(
+          Fix2.messageId,
+          payload,
+        )) {
+          expect(fields[raw.name]!.value, raw.value);
+          expect(fields[raw.name]!.unit, raw.unit);
+        }
+      },
+    );
+  }
   for (final length in [0, 3, 6, 36]) {
     test(
       'Fix2 covariance length $length retains raw entries and uses correct units',

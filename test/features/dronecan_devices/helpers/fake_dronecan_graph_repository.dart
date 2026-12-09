@@ -14,7 +14,7 @@ DroneCanGraphFrame graphTestFrame({
   at: at ?? graphTestTime,
   nodeId: node,
   typeId: 1120,
-  name: 'Engine status',
+  name: 'Status',
   instance: 'ECU $ecu',
   values: [
     DroneCanGraphValue('engine_speed_rpm', 'rpm', rpm),

@@ -164,11 +164,15 @@ class DroneCanGraphHistory {
 
   bool add(DroneCanGraphFrame source, DroneCanGraphValue parameter) {
     if (series.length >= maxSeries || contains(source, parameter)) return false;
+    final usedColors = series.map((line) => line.color).toSet();
+    final color = colors
+        .where((color) => !usedColors.contains(color))
+        .firstOrNull;
     series.add(
       DroneCanGraphSeries(
         source: source,
         parameter: parameter,
-        color: colors[series.length % colors.length],
+        color: color ?? colors[series.length % colors.length],
       ),
     );
     return true;

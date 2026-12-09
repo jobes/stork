@@ -166,6 +166,7 @@ class CannelloniService extends _$CannelloniService
 
   static const int _packetBufferSize = 4096;
   final _traffic = CannelloniTrafficCounter(maxPacketLength: _packetBufferSize);
+  (String, int)? _trafficEndpoint;
 
   bool get isConnected => state;
   int? get localUdpPort => _socket?.port;
@@ -173,7 +174,14 @@ class CannelloniService extends _$CannelloniService
 
   int? _nodeId;
   final _capture = DroneCanTransferCapture();
-  var _transferController = StreamController<DroneCanTransfer>.broadcast();
+  late var _transferController = _createTransferController();
+
+  StreamController<DroneCanTransfer> _createTransferController() =>
+      StreamController<DroneCanTransfer>.broadcast(
+        // Partial transfers must not survive a period without observers.
+        onListen: _capture.reset,
+        onCancel: _capture.reset,
+      );
   Stream<DroneCanTransfer> get transferEvents => _transferController.stream;
 
   var _broadcastController = StreamController<DroneCanBroadcast?>.broadcast();
@@ -220,7 +228,7 @@ class CannelloniService extends _$CannelloniService
   @override
   bool build() {
     if (_transferController.isClosed) {
-      _transferController = StreamController<DroneCanTransfer>.broadcast();
+      _transferController = _createTransferController();
     }
     if (_broadcastController.isClosed) {
       _broadcastController = StreamController<DroneCanBroadcast?>.broadcast();
@@ -275,9 +283,6 @@ class CannelloniService extends _$CannelloniService
       final prevDevice = previous?.value?.selectedDevice;
       final nextDevice = settings.selectedDevice;
       if (prevDevice != nextDevice) {
-        _traffic.reset(clock.now());
-        _hasEverConnected = false;
-        _lastTelemetryActivityAt = null;
         _updateConnection();
       }
     }, fireImmediately: true);
@@ -315,6 +320,16 @@ class CannelloniService extends _$CannelloniService
 
     settingsAsync.whenData((settings) {
       final device = settings.selectedDevice;
+      final endpoint = device == null ? null : (device.ip, device.port);
+      if (endpoint != _trafficEndpoint) {
+        // Stop the previous gateway before its packets can enter the new session,
+        // even while discovery of the selected endpoint is still pending.
+        _disconnect();
+        _trafficEndpoint = endpoint;
+        _traffic.reset(clock.now());
+        _hasEverConnected = false;
+        _lastTelemetryActivityAt = null;
+      }
 
       if (device == null) {
         _disconnect();
@@ -1173,6 +1188,12 @@ class CannelloniService extends _$CannelloniService
   @visibleForTesting
   Future<Uint8List> loadOrGenerateUniqueIdForTesting() =>
       _loadOrGenerateUniqueId();
+
+  @visibleForTesting
+  CannelloniTrafficCounter get trafficCounterForTesting => _traffic;
+
+  @visibleForTesting
+  DroneCanTransferCapture get transferCaptureForTesting => _capture;
 
   @visibleForTesting
   RawDatagramSocket? get socketForTesting => _socket;

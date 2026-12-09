@@ -1375,7 +1375,10 @@ void main() {
         await tester.pumpAndSettle();
         await _shot(tester, 'dronecan_messages_detail_$suffix');
         await tester.drag(
-          find.byKey(const ValueKey('message-details-scroll')),
+          find.ancestor(
+            of: find.byKey(const ValueKey('message-details-scroll')),
+            matching: find.byType(SingleChildScrollView),
+          ),
           const Offset(0, -1000),
         );
         await tester.pumpAndSettle();

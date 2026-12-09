@@ -6801,6 +6801,52 @@ abstract class AppLocalizations {
   /// **'Engine speed (rpm)'**
   String get dronecanGeneratorRpmValue;
 
+  /// No description provided for @dronecanGeneratorMessageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} #{id}'**
+  String dronecanGeneratorMessageLabel(String name, int id);
+
+  /// No description provided for @dronecanGeneratorRunningMessageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} #{id} · {interval} ms'**
+  String dronecanGeneratorRunningMessageLabel(
+    String name,
+    int id,
+    String interval,
+  );
+
+  /// No description provided for @dronecanGeneratorIntervalPreset.
+  ///
+  /// In en, this message translates to:
+  /// **'{interval} ms'**
+  String dronecanGeneratorIntervalPreset(String interval);
+
+  /// No description provided for @dronecanGeneratorTypeIdentity.
+  ///
+  /// In en, this message translates to:
+  /// **'{typeName} · ID {typeId}'**
+  String dronecanGeneratorTypeIdentity(String typeName, int typeId);
+
+  /// No description provided for @dronecanGeneratorSingleBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Test messages active · {name} #{id} · {interval} ms'**
+  String dronecanGeneratorSingleBanner(String name, int id, String interval);
+
+  /// No description provided for @dronecanGeneratorMultipleBanner.
+  ///
+  /// In en, this message translates to:
+  /// **'Test messages active: {count}'**
+  String dronecanGeneratorMultipleBanner(int count);
+
+  /// No description provided for @dronecanGeneratorBannerWithNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'{activity} · {notice}'**
+  String dronecanGeneratorBannerWithNotice(String activity, String notice);
+
   /// No description provided for @dronecanGeneratorAddMessage.
   ///
   /// In en, this message translates to:
@@ -7070,6 +7116,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Lambda coefficient'**
   String get dronecanGeneratorLambda;
+
+  /// No description provided for @dronecanGraphEngineStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Engine status'**
+  String get dronecanGraphEngineStatus;
 
   /// No description provided for @dronecanGraphParameter.
   ///
