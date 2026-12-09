@@ -23,6 +23,35 @@ Uint8List parseHexBytes(String text) {
   );
 }
 
+/// Finds the next match after [selected], wrapping match offsets but never data.
+/// KMP bounds the work to O(data.length + needle.length).
+int? findHexBytes(Uint8List data, Uint8List needle, int selected) {
+  if (needle.isEmpty || needle.length > data.length) return null;
+  final prefix = List<int>.filled(needle.length, 0);
+  for (var i = 1, matched = 0; i < needle.length; i++) {
+    while (matched > 0 && needle[i] != needle[matched]) {
+      matched = prefix[matched - 1];
+    }
+    if (needle[i] == needle[matched]) matched++;
+    prefix[i] = matched;
+  }
+  final start = (selected + 1) % data.length;
+  int? wrapped;
+  for (var i = 0, matched = 0; i < data.length; i++) {
+    while (matched > 0 && data[i] != needle[matched]) {
+      matched = prefix[matched - 1];
+    }
+    if (data[i] == needle[matched]) matched++;
+    if (matched == needle.length) {
+      final at = i + 1 - needle.length;
+      if (at >= start) return at;
+      wrapped ??= at;
+      matched = prefix[matched - 1];
+    }
+  }
+  return wrapped;
+}
+
 class HexFileEditor extends StatefulWidget {
   const HexFileEditor({
     super.key,
@@ -160,23 +189,12 @@ class _HexFileEditorState extends State<HexFileEditor> {
     if (value == null || !mounted) return;
     final needle = parseHexBytes(value);
     final data = widget.document.bytes;
-    for (var n = 0; n < data.length; n++) {
-      final at = (_selected + 1 + n) % data.length;
-      if (at + needle.length > data.length) continue;
-      var match = true;
-      for (var j = 0; j < needle.length; j++) {
-        if (data[at + j] != needle[j]) {
-          match = false;
-          break;
-        }
-      }
-      if (match) {
-        setState(() {
-          _selected = at;
-          _reveal(at);
-        });
-        return;
-      }
+    final at = findHexBytes(data, needle, _selected);
+    if (at != null) {
+      setState(() {
+        _selected = at;
+        _reveal(at);
+      });
     }
   }
 

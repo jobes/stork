@@ -6,6 +6,7 @@ import 'package:stork/l10n/app_localizations.dart';
 
 import '../../data/services/npy_array.dart';
 import '../../data/services/remote_file_client.dart';
+import '../providers/dronecan_files_provider.dart' show FileUploadConflict;
 
 String fileErrorMessage(Object error, AppLocalizations l) {
   if (error is FileServiceException) {
@@ -33,6 +34,7 @@ String fileErrorMessage(Object error, AppLocalizations l) {
   }
   if (error is TimeoutException) return l.filesErrorTimeout;
   if (error is FileEditorLimitException) return l.filesLimit;
+  if (error is FileUploadConflict) return l.filesUploadConflict;
   if (error is FileDirectoryLimitException) return l.filesErrorDirectoryLimit;
   if (error is FileSystemException) return l.filesErrorLocal;
   if (error is FormatException) return l.filesInvalidFormat;

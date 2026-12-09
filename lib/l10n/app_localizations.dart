@@ -7795,6 +7795,24 @@ abstract class AppLocalizations {
   /// **'Copy table'**
   String get filesCopy;
 
+  /// No description provided for @filesUploadConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'The device file changed or its contents could not be verified. Your edits are still here. Reopen the file to reload it, or upload again to replace the entire file.'**
+  String get filesUploadConflict;
+
+  /// No description provided for @filesClipboardLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'This table is too large to copy. Save it as a CSV file instead?'**
+  String get filesClipboardLimit;
+
+  /// No description provided for @filesExportTable.
+  ///
+  /// In en, this message translates to:
+  /// **'Export table'**
+  String get filesExportTable;
+
   /// No description provided for @filesCopied.
   ///
   /// In en, this message translates to:
@@ -7810,7 +7828,7 @@ abstract class AppLocalizations {
   /// No description provided for @filesLimit.
   ///
   /// In en, this message translates to:
-  /// **'Editor limit is 16 MiB.'**
+  /// **'Editor limit is 32 KiB.'**
   String get filesLimit;
 
   /// No description provided for @filesReadOnly.

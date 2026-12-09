@@ -4277,13 +4277,24 @@ class AppLocalizationsSk extends AppLocalizations {
   String get filesCopy => 'Kopírovať tabuľku';
 
   @override
+  String get filesUploadConflict =>
+      'Súbor v zariadení sa zmenil alebo sa jeho obsah nepodarilo overiť. Vaše úpravy zostali zachované. Znovu otvorte súbor, aby ste ho načítali, alebo ho nahrajte znova a nahraďte celý súbor.';
+
+  @override
+  String get filesClipboardLimit =>
+      'Táto tabuľka je príliš veľká na skopírovanie. Chcete ju uložiť do súboru CSV?';
+
+  @override
+  String get filesExportTable => 'Exportovať tabuľku';
+
+  @override
   String get filesCopied => 'Skopírované';
 
   @override
   String get filesOutOfBounds => 'Tabuľka presahuje rozmery poľa.';
 
   @override
-  String get filesLimit => 'Limit editora je 16 MiB.';
+  String get filesLimit => 'Limit editora je 32 KiB.';
 
   @override
   String get filesReadOnly => 'Len na čítanie';

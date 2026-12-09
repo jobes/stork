@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
@@ -7,10 +8,12 @@ import 'package:stork/l10n/app_localizations.dart';
 import '../../models/file_editor_document.dart';
 import '../../../data/services/npy_array.dart';
 import '../../../data/services/file_editor_limits.dart';
+import '../../../data/services/local_file_workspace.dart';
 import 'editor_dialogs.dart';
 import 'npy_value_cell.dart';
 import 'editor_chrome.dart';
 import '../../utils/file_error_messages.dart';
+import '../../utils/worksheet_text.dart';
 
 /// One scrolling worksheet, including document actions and the sheet footer.
 /// Rows and columns outside the viewport are not materialized.
@@ -197,6 +200,48 @@ class _NpyFileEditorState extends State<NpyFileEditor> {
   void _limit() => ScaffoldMessenger.of(context).showSnackBar(
     SnackBar(content: Text(AppLocalizations.of(context)!.filesLimit)),
   );
+
+  Future<void> _copy(NpyArray a, int rows, int columns) async {
+    final l = AppLocalizations.of(context)!;
+    String valueAt(int r, int c) => a.valueAt(_at(a, r, c));
+    final text = worksheetText(rows, columns, valueAt);
+    if (text != null) {
+      await Clipboard.setData(ClipboardData(text: text));
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(l.filesCopied)));
+      }
+      return;
+    }
+    if (!await fileConfirm(
+          context,
+          l.filesCopy,
+          l.filesClipboardLimit,
+          l.filesExportTable,
+        ) ||
+        !mounted) {
+      return;
+    }
+    try {
+      final csv = worksheetText(
+        rows,
+        columns,
+        valueAt,
+        maxBytes: null,
+        columnSeparator: ',',
+      )!;
+      await const LocalFileWorkspace().export(
+        '${widget.document.path}.csv',
+        Uint8List.fromList(utf8.encode(csv)),
+      );
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(fileErrorMessage(error, l))));
+      }
+    }
+  }
+
   void _resize(NpyArray a, {bool remove = false}) {
     if (a.isStructured && !remove) {
       _commitDraft(a);
@@ -462,21 +507,7 @@ class _NpyFileEditorState extends State<NpyFileEditor> {
                   label: l.filesCopy,
                   onPressed: rows == 0 || invalid
                       ? null
-                      : () async {
-                          final text = [
-                            for (var r = 0; r < rows; r++)
-                              [
-                                for (var c = 0; c < columns; c++)
-                                  a.valueAt(_at(a, r, c)),
-                              ].join('\t'),
-                          ].join('\n');
-                          await Clipboard.setData(ClipboardData(text: text));
-                          if (context.mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text(l.filesCopied)),
-                            );
-                          }
-                        },
+                      : () => _copy(a, rows, columns),
                 ),
               ],
             ),

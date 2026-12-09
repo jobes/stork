@@ -60,8 +60,8 @@ void main() {
     expect(doc.bytes, [7, 9, 3, 6]);
   });
 
-  test('small changes in a 16 MiB file retain many undo steps', () {
-    final doc = FileDocument('large', Uint8List(16 * 1024 * 1024));
+  test('small changes in a maximum-size file retain many undo steps', () {
+    final doc = FileDocument('large', Uint8List(maxFileEditorBytes));
     addTearDown(doc.dispose);
     for (var i = 0; i < 10; i++) {
       doc.edit(i, 1, [i + 1]);
@@ -82,7 +82,7 @@ void main() {
   test(
     'replacement trims unchanged content and retains independent history',
     () {
-      final doc = FileDocument('a', Uint8List(16 * 1024 * 1024));
+      final doc = FileDocument('a', Uint8List(maxFileEditorBytes));
       addTearDown(doc.dispose);
       for (var i = 1; i <= 4; i++) {
         final next = Uint8List.fromList(doc.bytes)..[20] = i;

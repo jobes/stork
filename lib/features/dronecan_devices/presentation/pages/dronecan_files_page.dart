@@ -224,6 +224,8 @@ class _DroneCanFilesPageState extends ConsumerState<DroneCanFilesPage> {
     await _prompt(() => _localFiles.export(doc.path, doc.bytes));
   });
 
+  Future<void> _save() => _files.save(mayReplace: _mayReplace);
+
   Widget _browser(bool connected) => Column(
     children: [
       Padding(
@@ -403,9 +405,7 @@ class _DroneCanFilesPageState extends ConsumerState<DroneCanFilesPage> {
                     child: Align(
                       alignment: Alignment.centerRight,
                       child: FilledButton.icon(
-                        onPressed: connected && _files.canSave
-                            ? _files.save
-                            : null,
+                        onPressed: connected && _files.canSave ? _save : null,
                         icon: const Icon(Icons.save_outlined),
                         label: Text(
                           l.filesUpload,
@@ -433,7 +433,7 @@ class _DroneCanFilesPageState extends ConsumerState<DroneCanFilesPage> {
       bindings: {
         const SingleActivator(LogicalKeyboardKey.keyS, control: true): () {
           if (connected && _files.canSave) {
-            unawaited(_files.save());
+            unawaited(_save());
           }
         },
       },

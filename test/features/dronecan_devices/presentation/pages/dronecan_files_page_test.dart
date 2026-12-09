@@ -79,7 +79,239 @@ Finder invalidCells() =>
 Finder tappableCell(Finder input) =>
     find.ancestor(of: input, matching: find.byType(NpyValueCell));
 
+Future<void> uploadFile(
+  WidgetTester tester, {
+  String label = 'Upload to device',
+}) async {
+  await tester.tap(find.widgetWithText(FilledButton, label));
+  await tester.pumpAndSettle();
+  if (find.byType(FileEditorDialog).evaluate().isNotEmpty) {
+    await tester.tap(
+      find.descendant(
+        of: find.byType(FileEditorDialog),
+        matching: find.widgetWithText(FilledButton, label),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+}
+
 void main() {
+  testWidgets(
+    'remote changes block sparse upload; retry explicitly replaces the whole file',
+    (tester) async {
+      final transport = await setup(tester);
+      await tester.tap(find.text('config.txt'));
+      await tester.pumpAndSettle();
+      await tester.enterText(textArea('hello\n'), 'hallo\n');
+      await tester.pumpAndSettle();
+      transport.files['config.txt'] = Uint8List.fromList(
+        utf8.encode('hellX\n'),
+      );
+      transport.calls.clear();
+      await uploadFile(tester);
+      expect(transport.calls.map((c) => c.$1), [
+        FileService.getInfo,
+        FileService.read,
+      ]);
+      expect(transport.files['config.txt'], utf8.encode('hellX\n'));
+      expect(textArea('hallo\n'), findsOneWidget);
+      final l = AppLocalizations.of(tester.element(textArea('hallo\n')))!;
+      expect(find.text(l.filesUploadConflict), findsOneWidget);
+      expect(find.text('Saved to device'), findsNothing);
+      // Retry still requires replacement permission, and Cancel preserves edits.
+      await tester.tap(find.widgetWithText(FilledButton, 'Upload to device'));
+      await tester.pumpAndSettle();
+      expect(find.byType(FileEditorDialog), findsOneWidget);
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(transport.calls.where((c) => c.$1 == FileService.write), isEmpty);
+      transport.calls.clear();
+      await uploadFile(tester);
+      expect(transport.calls.map((c) => c.$1), [
+        FileService.getInfo,
+        FileService.write,
+        FileService.write,
+        FileService.read,
+      ]);
+      final write = transport.calls
+          .firstWhere((c) => c.$1 == FileService.write)
+          .$2;
+      expect(BitReader(write).readUint(40), 0);
+      expect(write.sublist(6 + write[5]), utf8.encode('hallo\n'));
+      expect(transport.files['config.txt'], utf8.encode('hallo\n'));
+      expect(find.text('Saved to device'), findsOneWidget);
+    },
+  );
+
+  for (final shortcut in [false, true]) {
+    for (final status in ['exists', 'unknown', 'missing']) {
+      testWidgets(
+        'upload rechecks new draft with status=$status shortcut=$shortcut',
+        (tester) async {
+          final transport = await setup(tester);
+          await tester.tap(find.byTooltip('New file'));
+          await tester.pumpAndSettle();
+          await tester.tap(find.text('TXT'));
+          await tester.pumpAndSettle();
+          await tester.tap(find.text('Save'));
+          await tester.pumpAndSettle();
+          final field = find.byKey(const ValueKey('text-content'));
+          await tester.enterText(field, 'draft');
+          await tester.pumpAndSettle();
+          if (status != 'missing') {
+            transport.files['new.txt'] = Uint8List.fromList(
+              utf8.encode('remote'),
+            );
+          }
+          if (status == 'unknown') {
+            transport.infoError = const FileServiceException(38);
+          }
+          transport.calls.clear();
+
+          Future<void> startUpload() async {
+            if (shortcut) {
+              await tester.tap(field);
+              await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+              await tester.sendKeyEvent(LogicalKeyboardKey.keyS);
+              await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+            } else {
+              await tester.tap(
+                find.widgetWithText(FilledButton, 'Upload to device'),
+              );
+            }
+            await tester.pumpAndSettle();
+          }
+
+          await startUpload();
+          expect(transport.calls.first.$1, FileService.getInfo);
+          if (status != 'missing') {
+            expect(transport.calls.map((c) => c.$1), [FileService.getInfo]);
+            final dialog = find.byType(FileEditorDialog);
+            final l = AppLocalizations.of(tester.element(dialog))!;
+            expect(
+              find.text(
+                'new.txt\n\n${status == 'unknown' ? l.filesMayOverwrite : l.filesOverwrite}',
+              ),
+              findsOneWidget,
+            );
+            await tester.tap(find.text('Cancel'));
+            await tester.pumpAndSettle();
+            expect(transport.files['new.txt'], utf8.encode('remote'));
+            expect(textArea('draft'), findsOneWidget);
+            expect(find.textContaining('Upload incomplete.'), findsNothing);
+            await startUpload();
+            expect(transport.calls.map((c) => c.$1), [
+              FileService.getInfo,
+              FileService.getInfo,
+            ]);
+            await tester.tap(
+              find.descendant(
+                of: dialog,
+                matching: find.widgetWithText(FilledButton, 'Upload to device'),
+              ),
+            );
+            await tester.pumpAndSettle();
+          } else {
+            expect(find.byType(FileEditorDialog), findsNothing);
+          }
+          expect(transport.files['new.txt'], utf8.encode('draft'));
+          final writes = transport.calls
+              .where((c) => c.$1 == FileService.write)
+              .toList();
+          expect(writes.length, 2);
+          expect(BitReader(writes.last.$2).readUint(40), 5);
+          expect(find.text('Saved to device'), findsOneWidget);
+          expect(tester.takeException(), isNull);
+        },
+      );
+    }
+  }
+
+  testWidgets('oversized replace all preserves text, selection and document', (
+    tester,
+  ) async {
+    final transport = await setup(tester);
+    await tester.tap(find.text('config.txt'));
+    await tester.pumpAndSettle();
+    final editor = find.byKey(const ValueKey('text-content'));
+    final controller = tester.widget<TextField>(editor).controller!;
+    controller.selection = const TextSelection.collapsed(offset: 2);
+    await tester.tap(find.byTooltip('Find'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byWidgetPredicate(
+        (w) => w is TextField && w.decoration?.hintText == 'Find',
+      ),
+      'l',
+    );
+    await tester.enterText(
+      find.byWidgetPredicate(
+        (w) => w is TextField && w.decoration?.hintText == 'Replace with',
+      ),
+      'x' * maxFileEditorBytes,
+    );
+    await tester.tap(find.byTooltip('Replace all'));
+    await tester.pumpAndSettle();
+    expect(controller.text, 'hello\n');
+    expect(controller.selection, const TextSelection.collapsed(offset: 2));
+    expect(find.text('Editor limit is 32 KiB.'), findsOneWidget);
+    expect(
+      tester
+          .widget<FilledButton>(
+            find.widgetWithText(FilledButton, 'Upload to device'),
+          )
+          .onPressed,
+      isNull,
+    );
+    expect(transport.files['config.txt'], utf8.encode('hello\n'));
+    expect(tester.takeException(), isNull);
+  });
+
+  for (final large in [false, true]) {
+    testWidgets('NPY copy respects clipboard budget with large=$large', (
+      tester,
+    ) async {
+      final transport = await setup(tester);
+      transport.files['values.npy'] = NpyArray.create(
+        type: 'bool',
+        shape: [large ? 12000 : 2],
+      ).bytes;
+      final copied = <String>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'Clipboard.setData') {
+            copied.add((call.arguments as Map)['text'] as String);
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+      await tester.tap(find.text('values.npy'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Copy table'));
+      await tester.pumpAndSettle();
+      if (large) {
+        expect(copied, isEmpty);
+        expect(find.text('Export table'), findsOneWidget);
+        await tester.tap(find.text('Cancel'));
+        await tester.pumpAndSettle();
+        expect(find.text('Export table'), findsNothing);
+        expect(copied, isEmpty);
+      } else {
+        expect(copied, ['false\nfalse']);
+        expect(find.text('Copied'), findsOneWidget);
+        expect(find.text('Export table'), findsNothing);
+      }
+    });
+  }
+
   for (final switchEditor in [false, true]) {
     testWidgets(
       'CRLF survives removal of all newlines with editor switch=$switchEditor',
@@ -106,8 +338,7 @@ void main() {
         expect(tester.widget<FilledButton>(upload).onPressed, isNull);
         await tester.enterText(field, 'changed\ntwo');
         await tester.pumpAndSettle();
-        await tester.tap(upload);
-        await tester.pumpAndSettle();
+        await uploadFile(tester);
         expect(transport.files['config.txt'], utf8.encode('changed\r\ntwo'));
         expect(tester.takeException(), isNull);
       },
@@ -165,6 +396,15 @@ void main() {
           );
           await tester.tap(find.text('Upload to device'));
           await tester.pumpAndSettle();
+          expect(find.byType(FileEditorDialog), findsOneWidget);
+          expect(transport.files[path], original);
+          await tester.tap(
+            find.descendant(
+              of: find.byType(FileEditorDialog),
+              matching: find.widgetWithText(FilledButton, 'Upload to device'),
+            ),
+          );
+          await tester.pumpAndSettle();
           expect(transport.files[path], isEmpty);
           expect(tester.takeException(), isNull);
         },
@@ -200,8 +440,7 @@ void main() {
     );
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Upload to device'));
-    await tester.pumpAndSettle();
+    await uploadFile(tester);
     final result = NpyArray.parse(transport.files['values.npy']!);
     expect(result.valueAt([1, 0]), '99.0');
     expect(result.valueAt([0, 0]), '1.0');
@@ -307,8 +546,7 @@ void main() {
       'hello\nworld\nextra\r\nline',
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Upload to device'));
-    await tester.pumpAndSettle();
+    await uploadFile(tester);
     expect(
       transport.files['config.txt'],
       utf8.encode('\uFEFFhello\r\nworld\r\nextra\r\nline'),
@@ -344,40 +582,44 @@ void main() {
       '3.14',
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Upload to device'));
-    await tester.pumpAndSettle();
+    await uploadFile(tester);
     final result = NpyArray.parse(transport.files['values.npy']!);
     expect(result.shape, isEmpty);
     expect(double.parse(result.valueAt([])), closeTo(3.14, 0.00001));
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets(
-    'desktop opens, edits and sparsely saves text without further reads',
-    (tester) async {
-      final transport = await setup(tester);
-      await tester.tap(find.text('config.txt'));
-      await tester.pumpAndSettle();
-      expect(
-        find.text('No local changes'),
-        findsNothing,
-      ); // status includes byte count
-      await tester.enterText(textArea('hello\n'), 'hallo\n');
-      await tester.pump();
-      final before = transport.calls.length;
-      await tester.tap(find.text('Upload to device'));
-      await tester.pumpAndSettle();
-      final saveCalls = transport.calls.skip(before).toList();
-      expect(saveCalls.map((c) => c.$1), [
-        FileService.write,
-        FileService.write,
-      ]);
-      expect(saveCalls.first.$2.sublist(6 + 'config.txt'.length), [97]);
-      expect(utf8.decode(transport.files['config.txt']!), 'hallo\n');
-      expect(find.text('Saved to device'), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    },
-  );
+  testWidgets('desktop verifies contents around a sparse text save', (
+    tester,
+  ) async {
+    final transport = await setup(tester);
+    await tester.tap(find.text('config.txt'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('No local changes'),
+      findsNothing,
+    ); // status includes byte count
+    await tester.enterText(textArea('hello\n'), 'hallo\n');
+    await tester.pump();
+    final before = transport.calls.length;
+    await uploadFile(tester);
+    expect(transport.calls.skip(before).map((c) => c.$1), [
+      FileService.getInfo,
+      FileService.read,
+      FileService.write,
+      FileService.write,
+      FileService.read,
+    ]);
+    final saveCalls = transport.calls
+        .skip(before + 1)
+        .where((c) => c.$1 == FileService.write)
+        .toList();
+    expect(saveCalls.map((c) => c.$1), [FileService.write, FileService.write]);
+    expect(saveCalls.first.$2.sublist(6 + 'config.txt'.length), [97]);
+    expect(utf8.decode(transport.files['config.txt']!), 'hallo\n');
+    expect(find.text('Saved to device'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
   testWidgets(
     'phone opens NPY, edits a cell and sends at most its four bytes',
     (tester) async {
@@ -390,9 +632,12 @@ void main() {
       await tester.enterText(textArea('2.0'), '8.5');
       await tester.pumpAndSettle();
       final before = transport.calls.length;
-      await tester.tap(find.text('Upload to device'));
-      await tester.pumpAndSettle();
-      final calls = transport.calls.skip(before).toList();
+      await uploadFile(tester);
+      expect(transport.calls[before].$1, FileService.getInfo);
+      final calls = transport.calls
+          .skip(before + 1)
+          .where((c) => c.$1 == FileService.write)
+          .toList();
       expect(calls.map((c) => c.$1), everyElement(FileService.write));
       final dataBytes = calls.fold<int>(
         0,
@@ -412,17 +657,19 @@ void main() {
     await tester.enterText(textArea('hello\n'), 'hallo\n');
     await tester.pump();
     transport.failWrite = true;
-    await tester.tap(find.text('Upload to device'));
-    await tester.pumpAndSettle();
+    await uploadFile(tester);
     expect(textArea('hallo\n'), findsOneWidget);
     expect(find.textContaining('Upload incomplete.'), findsOneWidget);
     await tester.tap(find.byTooltip('Undo'));
     await tester.pump();
     expect(textArea('hello\n'), findsOneWidget);
     final before = transport.calls.length;
-    await tester.tap(find.text('Upload to device'));
-    await tester.pumpAndSettle();
-    final calls = transport.calls.skip(before).toList();
+    await uploadFile(tester);
+    expect(transport.calls[before].$1, FileService.getInfo);
+    final calls = transport.calls
+        .skip(before + 1)
+        .where((c) => c.$1 == FileService.write)
+        .toList();
     expect(calls.map((c) => c.$1), [FileService.write, FileService.write]);
     expect(
       calls.first.$2.sublist(6 + 'config.txt'.length),
@@ -494,15 +741,17 @@ void main() {
     await tester.enterText(textArea('hello\nworld\n'), 'hallo\nworld\n');
     await tester.pump();
     final before = transport.calls.length;
-    await tester.tap(find.text('Upload to device'));
-    await tester.pumpAndSettle();
+    await uploadFile(tester);
     expect(
       transport.files['config.txt'],
       utf8.encode('\uFEFFhallo\r\nworld\r\n'),
     );
     expect(transport.calls.skip(before).map((c) => c.$1), [
+      FileService.getInfo,
+      FileService.read,
       FileService.write,
       FileService.write,
+      FileService.read,
     ]);
     expect(tester.takeException(), isNull);
   });
@@ -517,10 +766,13 @@ void main() {
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
     final before = transport.calls.length;
-    await tester.tap(find.text('Upload to device'));
-    await tester.pumpAndSettle();
+    await uploadFile(tester);
     expect(transport.files['new.txt'], isEmpty);
-    final calls = transport.calls.skip(before).toList();
+    expect(transport.calls[before].$1, FileService.getInfo);
+    final calls = transport.calls
+        .skip(before + 1)
+        .where((c) => c.$1 == FileService.write)
+        .toList();
     expect(calls.length, 1);
     expect(calls.single.$1, FileService.write);
     expect(BitReader(calls.single.$2).readUint(40), 0);
@@ -600,8 +852,7 @@ void main() {
       final second = find.byKey(const ValueKey('npy-new-cell-1'));
       expect(tester.widget<TextField>(first).controller!.text, isEmpty);
       expect(tester.widget<TextField>(second).controller!.text, isEmpty);
-      await tester.tap(find.text('Upload to device'));
-      await tester.pumpAndSettle();
+      await uploadFile(tester);
       final empty = NpyArray.parse(transport.files['lookup.npy']!);
       expect(empty.shape, [0]);
       expect(empty.fields.map((f) => f.typeName), ['int32', 'float32']);
@@ -616,15 +867,17 @@ void main() {
       expect(find.text('1 rows · 2 columns'), findsOneWidget);
       expect(tester.widget<TextField>(first).controller!.text, isEmpty);
       final before = transport.calls.length;
-      await tester.tap(find.text('Upload to device'));
-      await tester.pumpAndSettle();
+      await uploadFile(tester);
       final row = NpyArray.parse(transport.files['lookup.npy']!);
       expect(row.valueAt([0, 0]), '1200');
       expect(row.valueAt([0, 1]), '1.5');
-      expect(
-        transport.calls.skip(before).map((c) => c.$1),
-        everyElement(FileService.write),
-      );
+      expect(transport.calls.skip(before).map((c) => c.$1), [
+        FileService.getInfo,
+        FileService.read,
+        FileService.write,
+        FileService.write,
+        FileService.read,
+      ]);
       await tester.enterText(textArea('1200'), '1.5');
       await tester.pumpAndSettle();
       expect(find.text('Enter a whole number.'), findsNothing);
@@ -633,12 +886,15 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Enter a whole number.'), findsNothing);
       final beforeEdit = transport.calls.length;
-      await tester.tap(find.text('Upload to device'));
-      await tester.pumpAndSettle();
+      await uploadFile(tester);
       final updated = NpyArray.parse(transport.files['lookup.npy']!);
       expect(updated.valueAt([0, 0]), '1201');
       expect(updated.valueAt([0, 1]), '1.5');
-      final changes = transport.calls.skip(beforeEdit).toList();
+      expect(transport.calls[beforeEdit].$1, FileService.getInfo);
+      final changes = transport.calls
+          .skip(beforeEdit + 1)
+          .where((c) => c.$1 == FileService.write)
+          .toList();
       expect(changes.map((c) => c.$1), everyElement(FileService.write));
       expect(
         changes.fold<int>(0, (n, c) => n + c.$2.length - 6 - c.$2[5]),
@@ -748,8 +1004,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.textContaining('shape (2, 3)'), findsOneWidget);
       final before = transport.calls.length;
-      await tester.tap(find.text('Upload to device'));
-      await tester.pumpAndSettle();
+      await uploadFile(tester);
       // Adding and then removing the row returned to the original bytes.
       expect(transport.calls.skip(before), isEmpty);
       expect(tester.takeException(), isNull);
@@ -775,8 +1030,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.textContaining('shape (1, 2)'), findsOneWidget);
       expect(textArea('0'), findsNWidgets(2));
-      await tester.tap(find.text('Upload to device'));
-      await tester.pumpAndSettle();
+      await uploadFile(tester);
       expect(
         NpyArray.parse(transport.files['values.npy']!).valueAt([0, 1]),
         '0',
@@ -850,17 +1104,19 @@ void main() {
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
       final before = transport.calls.length;
-      await tester.tap(find.text('Upload to device'));
-      await tester.pumpAndSettle();
+      await uploadFile(tester);
       final table = NpyArray.parse(transport.files['values.npy']!);
       expect(table.valueAt([0, 0]), '3000');
       expect(table.valueAt([0, 1]), '3.75');
       expect(table.valueAt([0, 2]), 'true');
       expect(table.valueAt([1, 0]), '2000');
-      expect(
-        transport.calls.skip(before).map((c) => c.$1),
-        everyElement(FileService.write),
-      );
+      expect(transport.calls.skip(before).map((c) => c.$1), [
+        FileService.getInfo,
+        FileService.read,
+        FileService.write,
+        FileService.write,
+        FileService.read,
+      ]);
       await tester.tap(tappableCell(textArea('3000')));
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Delete row'));
@@ -1212,8 +1468,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.widget<TextField>(first).controller!.text, isEmpty);
       expect(tester.widget<TextField>(second).controller!.text, isEmpty);
-      await tester.tap(find.text('Upload to device'));
-      await tester.pumpAndSettle();
+      await uploadFile(tester);
       final array = NpyArray.parse(transport.files['values.npy']!);
       expect(array.shape, [1]);
       expect(array.valueAt([0, 0]), '1200');
@@ -1326,8 +1581,7 @@ void main() {
       await tester.enterText(textArea('hello\n'), 'changed');
       await tester.pumpAndSettle();
       transport.failWrite = true;
-      await tester.tap(find.text('Nahrať do zariadenia'));
-      await tester.pumpAndSettle();
+      await uploadFile(tester, label: 'Nahrať do zariadenia');
       expect(
         find.textContaining('Úložisko zariadenia je plné.'),
         findsOneWidget,
@@ -1417,8 +1671,7 @@ void main() {
     await tester.tap(find.byTooltip('Replace all'));
     await tester.pumpAndSettle();
     expect(textArea('world\n'), findsOneWidget);
-    await tester.tap(find.text('Upload to device'));
-    await tester.pumpAndSettle();
+    await uploadFile(tester);
     expect(utf8.decode(transport.files['config.txt']!), 'world\n');
     expect(find.byType(EditorCanvas), findsOneWidget);
     expect(tester.takeException(), isNull);

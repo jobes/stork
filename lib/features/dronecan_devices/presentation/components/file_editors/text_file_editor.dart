@@ -7,6 +7,7 @@ import 'package:stork/l10n/app_localizations.dart';
 
 import '../../models/file_editor_document.dart';
 import '../../../data/services/file_editor_limits.dart';
+import '../../utils/bounded_text_replacement.dart';
 import 'editor_chrome.dart';
 
 class TextFileEditor extends StatefulWidget {
@@ -142,6 +143,25 @@ class _TextFileEditorState extends State<TextFileEditor> {
     }
   }
 
+  void _replaceAll() {
+    if (_find.text.isEmpty) return;
+    try {
+      final next = boundedTextReplacement(
+        _text.text,
+        _find.text,
+        _replace.text,
+        bom: _bom,
+        crlf: _eol == '\r\n',
+      );
+      _text.text = next;
+      _changed(next);
+    } on FileEditorLimitException {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context)!.filesLimit)),
+      );
+    }
+  }
+
   @override
   void dispose() {
     for (final c in [_text, _find, _replace]) {
@@ -273,14 +293,7 @@ class _TextFileEditorState extends State<TextFileEditor> {
                                   label: l.filesReplaceAll,
                                   showLabel: true,
                                   onPressed: widget.enabled && _valid
-                                      ? () {
-                                          if (_find.text.isEmpty) return;
-                                          _text.text = _text.text.replaceAll(
-                                            _find.text,
-                                            _replace.text,
-                                          );
-                                          _changed(_text.text);
-                                        }
+                                      ? _replaceAll
                                       : null,
                                 ),
                               ],

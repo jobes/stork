@@ -25,6 +25,10 @@ final droneCanFilesProvider = Provider.autoDispose
 
 enum FileOperationNotice { saved, cancelled, partial }
 
+class FileUploadConflict implements Exception {
+  const FileUploadConflict();
+}
+
 /// Owns the local workspace and sequential remote operations for one node.
 /// Dialogs, navigation, localization and platform file pickers stay in the UI.
 class DroneCanFilesController extends ChangeNotifier {
@@ -192,10 +196,38 @@ class DroneCanFilesController extends ChangeNotifier {
     );
   });
 
-  Future<void> save() {
+  Future<void> save({Future<bool> Function(String path)? mayReplace}) {
     if (!canSave) return Future.value();
     return run(() async {
       final doc = document!;
+      // Recheck immediately before writing; metadata and Write are not atomic.
+      // A declined/failed preflight must not mark the document partially saved.
+      if (mayReplace != null && !await mayReplace(doc.path)) return;
+      if (cancelled || _disposed) throw const FileTransferCancelled();
+      Future<void> verify(List<int> expected) async {
+        try {
+          final remote = await _client.read(
+            doc.path,
+            cancelled: () => cancelled,
+          );
+          if (!listEquals(remote, expected)) throw const FileUploadConflict();
+        } on FileTransferCancelled {
+          rethrow;
+        } catch (_) {
+          // A failed read cannot establish a safe baseline either.
+          throw const FileUploadConflict();
+        }
+      }
+
+      if (!doc.needsFullWrite) {
+        try {
+          await verify(doc.original);
+        } on FileUploadConflict {
+          // The next upload must explicitly replace the entire file.
+          if (!_disposed) doc.saveFailed();
+          rethrow;
+        }
+      }
       try {
         await _client.save(
           doc.path,
@@ -205,6 +237,9 @@ class DroneCanFilesController extends ChangeNotifier {
           cancelled: () => cancelled,
           progress: _progress,
         );
+        if (_disposed) return;
+        // The empty Write acknowledges length, not untouched file contents.
+        await verify(doc.bytes);
         if (_disposed) return;
         doc.saved();
         final index = _entries.indexWhere((e) => e.path == doc.path);

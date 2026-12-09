@@ -4262,13 +4262,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filesCopy => 'Copy table';
 
   @override
+  String get filesUploadConflict =>
+      'The device file changed or its contents could not be verified. Your edits are still here. Reopen the file to reload it, or upload again to replace the entire file.';
+
+  @override
+  String get filesClipboardLimit =>
+      'This table is too large to copy. Save it as a CSV file instead?';
+
+  @override
+  String get filesExportTable => 'Export table';
+
+  @override
   String get filesCopied => 'Copied';
 
   @override
   String get filesOutOfBounds => 'Table exceeds array dimensions.';
 
   @override
-  String get filesLimit => 'Editor limit is 16 MiB.';
+  String get filesLimit => 'Editor limit is 32 KiB.';
 
   @override
   String get filesReadOnly => 'Read-only';

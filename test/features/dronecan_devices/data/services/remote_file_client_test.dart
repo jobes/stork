@@ -27,6 +27,35 @@ int offset(Uint8List payload) => BitReader(payload).readUint(40);
 List<int> data(Uint8List payload) => payload.sublist(6 + payload[5]);
 
 void main() {
+  test(
+    '32 KiB is accepted; larger downloads fail with or without a size hint',
+    () async {
+      expect(RemoteFileClient.maxEditorBytes, 32 * 1024);
+      final transport = FakeFiles();
+      final client = RemoteFileClient(transport, 42);
+      transport.respond = (_, payload) => FileReadResponse(
+        data: offset(payload) < 32 * 1024 ? List.filled(256, 7) : [],
+      ).toPayload();
+      expect(
+        (await client.read('a', expectedSize: 32 * 1024)).length,
+        32 * 1024,
+      );
+      transport.calls.clear();
+      await expectLater(
+        client.read('a', expectedSize: 32 * 1024 + 1),
+        throwsA(isA<FileEditorLimitException>()),
+      );
+      expect(transport.calls, isEmpty);
+      transport.respond = (_, _) =>
+          FileReadResponse(data: List.filled(256, 7)).toPayload();
+      await expectLater(
+        client.read('a'),
+        throwsA(isA<FileEditorLimitException>()),
+      );
+      expect(transport.calls.length, 129);
+    },
+  );
+
   test('oversized uploads fail before sending any request', () async {
     final transport = FakeFiles();
     await expectLater(
@@ -65,6 +94,54 @@ void main() {
     ).save('a', Uint8List(0), Uint8List(400));
     expect(transport.calls.map((c) => offset(c.$2)), [0, 192, 384, 400]);
     expect(transport.calls.map((c) => data(c.$2).length), [192, 192, 16, 0]);
+  });
+  test(
+    'nearby edits include current gap bytes within the 192-byte limit',
+    () async {
+      final transport = FakeFiles();
+      final original = Uint8List.fromList(List.filled(500, 7));
+      final edited = Uint8List.fromList(original)
+        ..[20] = 1
+        ..[211] = 2
+        ..[212] = 3;
+      final progress = <(int, int)>[];
+      await RemoteFileClient(transport, 42).save(
+        'a',
+        original,
+        edited,
+        progress: (done, total) => progress.add((done, total)),
+      );
+      expect(transport.calls.map((c) => offset(c.$2)), [20, 212, 500]);
+      expect(transport.calls.map((c) => data(c.$2)), [
+        edited.sublist(20, 212),
+        [3],
+        [],
+      ]);
+      expect(progress, [(192, 193), (193, 193), (193, 193)]);
+    },
+  );
+  test('alternating changes in 30 KiB need only 160 data writes', () async {
+    final transport = FakeFiles();
+    final original = Uint8List(30 * 1024);
+    final edited = Uint8List.fromList(original);
+    for (var i = 0; i < edited.length; i += 2) {
+      edited[i] = 1;
+    }
+    await RemoteFileClient(transport, 42).save('a', original, edited);
+    expect(transport.calls.length, 161);
+    final reconstructed = Uint8List.fromList(original);
+    for (final call in transport.calls.take(160)) {
+      final bytes = data(call.$2);
+      expect(bytes.length, inInclusiveRange(1, 192));
+      reconstructed.setRange(
+        offset(call.$2),
+        offset(call.$2) + bytes.length,
+        bytes,
+      );
+    }
+    expect(reconstructed, edited);
+    expect(offset(transport.calls.last.$2), edited.length);
+    expect(data(transport.calls.last.$2), isEmpty);
   });
   test(
     'no changes produce no requests; truncation still sends final length',

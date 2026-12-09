@@ -24,7 +24,7 @@ class FilePatch {
   final Uint8List bytes;
 }
 
-/// Byte differences at absolute offsets; also handles inserted/deleted content.
+/// Coalesced byte differences; also handles inserted/deleted content.
 /// Shrinking a file is completed by the final empty Write, not a data patch.
 Iterable<FilePatch> filePatches(List<int> original, Uint8List current) sync* {
   var offset = 0;
@@ -33,13 +33,17 @@ Iterable<FilePatch> filePatches(List<int> original, Uint8List current) sync* {
       offset++;
       continue;
     }
-    final start = offset++;
-    while (offset < current.length &&
-        offset - start < fileWriteChunkSize &&
-        (offset >= original.length || original[offset] != current[offset])) {
+    final start = offset;
+    var end = offset + 1;
+    // Include unchanged gaps when the next change fits in the same Write.
+    // Trim trailing unchanged bytes so isolated edits remain small.
+    while (offset < current.length && offset - start < fileWriteChunkSize) {
+      if (offset >= original.length || original[offset] != current[offset]) {
+        end = offset + 1;
+      }
       offset++;
     }
-    yield FilePatch(start, Uint8List.sublistView(current, start, offset));
+    yield FilePatch(start, Uint8List.sublistView(current, start, end));
   }
 }
 
