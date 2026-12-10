@@ -118,7 +118,10 @@ Use `--flutter /path/to/flutter` or FLUTTER_BIN to select an SDK.
 
 ## Reproducibility
 
-Generated on Linux using Flutter 3.47.9 / Dart 3.13.7. Use the same OS and SDK
+References refreshed on Linux using Flutter 3.50.1 / Dart 3.14.0 and
+material_ui 1.12.0, including its default 32% Material 3 modal scrim
+([upstream change](https://flutter.googlesource.com/mirrors/packages/%2B/c18e1b2bef3a1dce4c4f411242dfc403a3a4b6b8)).
+Use the same OS and SDK
 for exact pixel comparisons; a changed renderer can require reviewed reference
 updates. Roboto and Material Icons are frozen under `test/visual/fonts`, with
 their licenses, so no font downloads are needed. The app-bar title explicitly
