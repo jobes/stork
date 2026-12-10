@@ -364,6 +364,9 @@ ParamValue _readValue(BitReader reader) {
 
 String _readString(BitReader reader) {
   final length = reader.readUint(8);
+  if (length > paramMaxStringLength) {
+    throw const FormatException('Parameter string exceeds maximum length');
+  }
   final bytes = List<int>.generate(
     length,
     (_) => reader.readUint(8),

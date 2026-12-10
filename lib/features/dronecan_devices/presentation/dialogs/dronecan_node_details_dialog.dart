@@ -7,6 +7,7 @@ import 'package:stork/l10n/app_localizations.dart';
 
 import '../../domain/models/dronecan_result.dart';
 import '../components/dronecan_node_header.dart';
+import '../pages/dronecan_files_page.dart';
 import '../providers/dronecan_node_actions_provider.dart';
 import '../providers/dronecan_nodes_provider.dart';
 import 'dronecan_configuration_dialog.dart';
@@ -102,6 +103,11 @@ class _NodeDetailsBodyState extends ConsumerState<_NodeDetailsBody> {
           enabled: isConnected && !_busy,
           busy: _busy,
           onRestart: _restart,
+          onFiles: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) => DroneCanFilesPage(node: node),
+            ),
+          ),
           onTransportStats: _showTransportStats,
           onUpdateFirmware: () =>
               showDroneCanFirmwareUpdateDialog(context, node),
@@ -295,6 +301,7 @@ class _NodeActions extends StatelessWidget {
     required this.enabled,
     required this.busy,
     required this.onRestart,
+    required this.onFiles,
     required this.onTransportStats,
     required this.onUpdateFirmware,
     required this.onConfiguration,
@@ -303,6 +310,7 @@ class _NodeActions extends StatelessWidget {
   final bool enabled;
   final bool busy;
   final VoidCallback onRestart;
+  final VoidCallback onFiles;
   final VoidCallback onTransportStats;
   final VoidCallback onUpdateFirmware;
   final VoidCallback onConfiguration;
@@ -326,6 +334,11 @@ class _NodeActions extends StatelessWidget {
           runSpacing: 8,
           alignment: WrapAlignment.center,
           children: [
+            _NodeActionButton(
+              icon: Icons.folder_outlined,
+              label: l10n.filesTitle,
+              onPressed: canTap ? onFiles : null,
+            ),
             _NodeActionButton(
               icon: Icons.restart_alt,
               label: l10n.dronecanActionRestart,

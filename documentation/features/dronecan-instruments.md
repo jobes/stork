@@ -7,11 +7,16 @@ flight instruments (DroneCAN nodes) currently visible on the CAN bus.
 
 ## 1. Overview
 
-The page is available from the map drawer as **DroneCAN instruments** and lives
-at `/dronecan-instruments`. The menu item is shown only while the DroneCAN link
-is up or the selected Cannelloni gateway is currently discovered on the network;
-a persisted selection alone does not show it, since the list is purely live
-DroneCAN data. It shows one row per discovered node with:
+The table is available in **Settings → Instruments and connection**. It is
+not duplicated in the DroneCAN tools workspace. The **Open DroneCAN tools**
+action is enabled only while the gateway is connected and opens `/dronecan` with **Overview**, **Generator**, **Graphs** and
+**Messages** tabs, with [live graphs](dronecan-graphs.md) and a
+[passive message log](dronecan-messages.md). Overview contains the connection details and local UDP counters. See
+[Test message generator](dronecan-generator.md). The main map drawer has no
+separate DroneCAN entry. Node configuration and future node files remain in
+node details in settings.
+
+The instrument table shows one row per discovered node with:
 
 | Column | Source |
 | :--- | :--- |
@@ -34,7 +39,7 @@ graph TD
     Repository -->|GetNodeInfo request| Service
     Node -->|GetNodeInfo response| Bridge
     Repository -->|Stream every 1 s| Provider[droneCanNodesProvider]
-    Provider --> Page[DroneCanInstrumentsPage]
+    Provider --> Content[DroneCanInstrumentsContent in settings]
 ```
 
 ---

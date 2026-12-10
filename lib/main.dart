@@ -21,6 +21,7 @@ import 'core/providers/shared_preferences_provider.dart';
 import 'core/theme/app_theme.dart';
 import 'core/router/app_router.dart';
 import 'core/widgets/linux_window_icon.dart';
+import 'features/dronecan_devices/presentation/components/dronecan_generator_scope.dart';
 
 import 'package:stork/core/utils/time_utils.dart';
 
@@ -175,7 +176,11 @@ class _StorkAppState extends ConsumerState<StorkApp>
                     child: IgnorePointer(
                       key: const ValueKey('startup-interaction-gate'),
                       ignoring: !startup.ready,
-                      child: child!,
+                      child: DroneCanGeneratorScope(
+                        onOpen: () =>
+                            appRouter.push('/dronecan?section=generator'),
+                        child: child!,
+                      ),
                     ),
                   ),
                 ),

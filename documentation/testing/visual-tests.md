@@ -56,6 +56,37 @@ portrait phone in both themes. Logo requests use a synthetic PNG fixture or
 controlled pending/failed responses; no provider images are downloaded. The
 Settings references also include the entry to the data sources screen.
 
+DroneCAN has **8 English-language captures** of the connection Overview and
+**40 English-language captures** of the generator: idle, one repeat, two repeats
+alongside a manually sent third message, complete engine Status 1120 and its
+per-cylinder blocks, with the global Stop all strip where applicable, in both
+themes and all four viewports.
+The connection and message data are fixtures; no real messages are sent.
+Separate interaction tests cover Slovak labels and enlarged text on a compact
+phone, as well as stopping above an open node dialog without closing it.
+
+
+File editors add **56 reference images from 32 tests**, using the real AppTheme
+in both themes and all four sizes. They cover text, hex, scrolled hex, a populated
+mixed-type NPY table, invalid NPY cell color without error text, an empty table
+and invalid blank-row inputs. The portrait phone/tablet cases and wide landscape
+layout cover the shared header, editor tabs, action bars, square full-height
+cells and add-row action. The scrolled hex uses a 1 KiB in-memory file so both
+small and large viewports have content to scroll. A deterministic cursor prevents
+blink-phase differences in focused input captures.
+
+These scenarios use the same in-memory file transport as the editor interaction
+tests, with generated typed records and fixed text/byte fixtures. No gateway,
+native CAN, external files or user settings are accessed. They are registered in
+`test/visual/stork_visual_test.dart` through `dronecan_file_visuals.dart`, so the
+standard check command and offline gallery include them automatically.
+For a focused comparison without updating references:
+
+```sh
+flutter test --no-pub test/visual/stork_visual_test.dart --plain-name dronecan_file_
+```
+
+
 The fixtures replace profile, settings, discovery, gateway, authentication
 and collision inputs. They never read real preferences or use GPS, network,
 credentials or avionics. System text scaling is fixed at 1.0. These are rendered Flutter widgets,
@@ -100,3 +131,14 @@ https://api.flutter.dev/flutter/flutter_test/matchesGoldenFile.html
 They are tagged `visual`. Run just these with `flutter test test/visual`, or
 exclude them from an unrelated quick suite using `flutter test --exclude-tags visual`.
 No CI configuration has been changed.
+
+DroneCAN graphs include deterministic received RPM/CHT curves, independent Y
+ranges and series controls in phone/tablet portrait/landscape and both themes.
+
+DroneCAN Messages fixtures cover the chronological receive table and filters,
+message details and per-cylinder decoded fields in both themes and all device sizes.
+
+Drawer captures freeze the clock at 16 November 2026, with the offline map
+fixture downloaded on 6 November 2026. This fixes both the displayed date and
+the 30-day stale-map color. Each drawer scenario uses a simulated ambient date
+in 2036 and asserts the fixture's fresh-map subtitle color to catch clock leaks.

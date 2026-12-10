@@ -93,6 +93,7 @@ class _FirmwareUpdateDialog extends ConsumerWidget {
                 risks: [
                   l10n.dronecanFirmwareUpdateRiskInFlight,
                   l10n.dronecanFirmwareUpdateRiskPower,
+                  l10n.dronecanFirmwareUpdateRiskDataLoss,
                   l10n.dronecanFirmwareUpdateRiskRestart,
                 ],
               ),

@@ -779,6 +779,7 @@
   "dronecanFirmwareUpdateNotSupported": "Firmware update is not supported on this platform.",
   "dronecanFirmwareUpdateRiskInFlight": "Never update firmware in flight. The node is unavailable while it updates.",
   "dronecanFirmwareUpdateRiskPower": "Do not disconnect power or the CAN connection during the upload, the node could be left without usable firmware.",
+  "dronecanFirmwareUpdateRiskDataLoss": "Updating firmware may erase files on the device. Back them up before updating.",
   "dronecanFirmwareUpdateRiskRestart": "The node restarts into its bootloader, then comes back with the new firmware.",
   "dronecanFirmwareUpdateKeepOpen": "Keep this dialog open until the upload finishes.",
   "dronecanNodeIdBadge": "ID {id}",
@@ -1743,5 +1744,368 @@
   "startupFooter": "The map will open when preparation is complete.",
   "startupFailed": "Preparation failed",
   "startupFailedDescription": "Your settings are preserved. Please try again.",
-  "startupRetry": "Try again"
+  "startupRetry": "Try again",
+  "dronecanTitle": "DroneCAN",
+  "dronecanTabGraphs": "Graphs",
+  "dronecanTabMessages": "Messages",
+  "dronecanTabGenerator": "Generator",
+  "dronecanOpenTools": "Open DroneCAN tools",
+  "dronecanGeneratorType": "Message type",
+  "dronecanGeneratorRpm": "Engine RPM",
+  "dronecanGeneratorAirspeed": "Indicated airspeed",
+  "dronecanGeneratorFuel": "Fuel tank status",
+  "dronecanGeneratorCustom": "Custom message (hex)",
+  "dronecanGeneratorHint": "Broadcast test data to the connected CAN bus. Receiving instruments may display these values. Use only on the ground.",
+  "dronecanGeneratorWaiting": "Waiting for Stork node ID allocation",
+  "dronecanThisDeviceNodeId": "This device node ID",
+  "dronecanGeneratorGateway": "Gateway",
+  "dronecanGeneratorSendOnce": "Send once",
+  "dronecanGeneratorStart": "Start repeating",
+  "dronecanGeneratorStop": "Stop",
+  "dronecanGeneratorApply": "Apply values",
+  "dronecanGeneratorPending": "Edited values have not been applied. Repeating the previous values.",
+  "dronecanGeneratorInterval": "Interval (ms)",
+  "dronecanGeneratorIntervalHint": "100–60,000 ms",
+  "dronecanGeneratorActive": "Test messages active",
+  "dronecanGeneratorOpen": "Open generator",
+  "dronecanGeneratorSent": "Sent",
+  "dronecanGeneratorLastSent": "Last sent",
+  "dronecanGeneratorStopped": "Repeating stopped.",
+  "dronecanGeneratorDisconnected": "Repeating stopped because the connection changed or was lost. Start it again manually after reconnecting.",
+  "dronecanGeneratorBackground": "Repeating stopped because the app went into the background.",
+  "dronecanGeneratorFailed": "The message could not be sent. Check the connection and try again.",
+  "dronecanGeneratorInvalid": "Enter a valid value within the stated range.",
+  "dronecanGeneratorHexInvalid": "Enter hexadecimal bytes in pairs, up to 1,023 bytes.",
+  "dronecanGeneratorSignatureInvalid": "Enter 1–16 hexadecimal digits.",
+  "dronecanGeneratorTechnical": "Technical details",
+  "dronecanGeneratorPayload": "Payload (hex)",
+  "dronecanGeneratorSignature": "Data type signature (hex)",
+  "dronecanGeneratorMessageId": "Data type ID",
+  "dronecanGeneratorRawHint": "Encoded DroneCAN broadcast payload only, without CAN headers, transfer CRC or tail bytes. The signature must match the DSDL definition.",
+  "dronecanGeneratorLoad": "Engine load (%)",
+  "dronecanGeneratorThrottle": "Throttle position (%)",
+  "dronecanGeneratorEcu": "ECU index",
+  "dronecanGeneratorEngineState": "Engine state",
+  "dronecanGeneratorEngineStopped": "Stopped",
+  "dronecanGeneratorEngineStarting": "Starting",
+  "dronecanGeneratorEngineRunning": "Running",
+  "dronecanGeneratorEngineFault": "Fault",
+  "dronecanGeneratorSpeed": "Indicated airspeed (m/s)",
+  "dronecanGeneratorVariance": "Airspeed variance ((m/s)²)",
+  "dronecanGeneratorFuelPercent": "Fuel remaining (%)",
+  "dronecanGeneratorFuelVolume": "Fuel volume (cm³)",
+  "dronecanGeneratorFuelRate": "Fuel consumption (cm³/min)",
+  "dronecanGeneratorFuelTemperature": "Fuel temperature (K)",
+  "dronecanGeneratorTankId": "Fuel tank ID",
+  "dronecanGeneratorRpmValue": "Engine speed (rpm)",
+  "dronecanGeneratorMessageLabel": "{name} #{id}",
+  "@dronecanGeneratorMessageLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "dronecanGeneratorRunningMessageLabel": "{name} #{id} · {interval} ms",
+  "@dronecanGeneratorRunningMessageLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "id": {
+        "type": "int"
+      },
+      "interval": {
+        "type": "String"
+      }
+    }
+  },
+  "dronecanGeneratorIntervalPreset": "{interval} ms",
+  "@dronecanGeneratorIntervalPreset": {
+    "placeholders": {
+      "interval": {
+        "type": "String"
+      }
+    }
+  },
+  "dronecanGeneratorTypeIdentity": "{typeName} · ID {typeId}",
+  "@dronecanGeneratorTypeIdentity": {
+    "placeholders": {
+      "typeName": {
+        "type": "String"
+      },
+      "typeId": {
+        "type": "int"
+      }
+    }
+  },
+  "dronecanGeneratorSingleBanner": "Test messages active · {name} #{id} · {interval} ms",
+  "@dronecanGeneratorSingleBanner": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "id": {
+        "type": "int"
+      },
+      "interval": {
+        "type": "String"
+      }
+    }
+  },
+  "dronecanGeneratorMultipleBanner": "Test messages active: {count}",
+  "@dronecanGeneratorMultipleBanner": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dronecanGeneratorBannerWithNotice": "{activity} · {notice}",
+  "@dronecanGeneratorBannerWithNotice": {
+    "placeholders": {
+      "activity": {
+        "type": "String"
+      },
+      "notice": {
+        "type": "String"
+      }
+    }
+  },
+  "dronecanGeneratorAddMessage": "Add message",
+  "dronecanGeneratorRemoveMessage": "Remove message",
+  "dronecanGeneratorStopAll": "Stop all",
+  "dronecanTabOverview": "Overview",
+  "dronecanOverviewIp": "Gateway IP address",
+  "dronecanOverviewPort": "Gateway UDP port",
+  "dronecanOverviewLocalPort": "Local UDP port",
+  "dronecanOverviewTraffic": "Connection traffic",
+  "dronecanOverviewSentPackets": "Packets sent",
+  "dronecanOverviewReceivedPackets": "Packets received",
+  "dronecanOverviewInvalidPackets": "Invalid received packets",
+  "dronecanOverviewSendErrors": "Send errors",
+  "dronecanOverviewSocketErrors": "Socket errors",
+  "dronecanOverviewSentBytes": "Data sent",
+  "dronecanOverviewReceivedBytes": "Data received",
+  "dronecanOverviewDataRate": "{total} {unit} · {rate} KB/s",
+  "@dronecanOverviewDataRate": {
+    "description": "Traffic byte total and rate. Numeric values are already formatted for the locale; unit is B, kB or MB, with 1024 bytes per kilobyte.",
+    "placeholders": {
+      "total": { "type": "String" },
+      "unit": { "type": "String" },
+      "rate": { "type": "String" }
+    }
+  },
+  "dronecanOverviewLastReceived": "Last packet received",
+  "dronecanOverviewSince": "Counting since",
+  "dronecanOverviewTrafficHint": "Local Cannelloni UDP traffic since gateway selection, including telemetry and test messages. Invalid packets are included in received packets. Counters survive reconnects and reset when the selected gateway changes.",
+  "dronecanOverviewUnavailable": "Connection overview is unavailable.",
+  "dronecanGeneratorCht": "CHT temperatures",
+  "dronecanGeneratorCylinderCount": "Number of cylinders",
+  "dronecanGeneratorChtHint": "CHT is entered in °C and sent in Kelvin. This engine status message also includes RPM and engine state; other sensor readings are sent as unavailable.",
+  "dronecanGeneratorChtCylinder": "CHT cylinder {cylinder} (°C)",
+  "@dronecanGeneratorChtCylinder": {
+    "placeholders": {
+      "cylinder": {
+        "type": "int"
+      }
+    }
+  },
+  "dronecanGeneratorEngineStatus": "Engine status (1120)",
+  "dronecanGeneratorEngineStatusHint": "All engine Status fields are editable. Temperatures are entered in °C and sent in Kelvin. Leave a sensor reading empty for unavailable (NaN).",
+  "dronecanGeneratorEngine": "Engine",
+  "dronecanGeneratorEngineSensors": "Engine sensors",
+  "dronecanGeneratorCylinder": "Cylinder {cylinder}",
+  "@dronecanGeneratorCylinder": {
+    "placeholders": {
+      "cylinder": {
+        "type": "int"
+      }
+    }
+  },
+  "dronecanGeneratorUnavailableHint": "Empty = unavailable (NaN)",
+  "dronecanGeneratorFlags": "Flags (bitmask)",
+  "dronecanGeneratorSparkPlug": "Spark plug usage",
+  "dronecanGeneratorSparkDwell": "Spark dwell time (ms)",
+  "dronecanGeneratorAtmosphericPressure": "Atmospheric pressure (kPa)",
+  "dronecanGeneratorManifoldPressure": "Intake manifold pressure (kPa)",
+  "dronecanGeneratorManifoldTemperature": "Intake manifold temperature (°C)",
+  "dronecanGeneratorCoolantTemperature": "Coolant temperature (°C)",
+  "dronecanGeneratorOilPressure": "Oil pressure (kPa)",
+  "dronecanGeneratorOilTemperature": "Oil temperature (°C)",
+  "dronecanGeneratorFuelPressure": "Fuel pressure (kPa)",
+  "dronecanGeneratorConsumedFuel": "Consumed fuel volume (cm³)",
+  "dronecanGeneratorChtValue": "CHT (°C)",
+  "dronecanGeneratorEgtValue": "EGT (°C)",
+  "dronecanGeneratorIgnitionTiming": "Ignition timing (°)",
+  "dronecanGeneratorInjectionTime": "Injection time (ms)",
+  "dronecanGeneratorLambda": "Lambda coefficient",
+  "dronecanGraphEngineStatus": "Engine status",
+  "dronecanGraphParameter": "Parameter",
+  "dronecanGraphAdd": "Add to graph",
+  "dronecanGraphWaiting": "Waiting for supported DroneCAN messages. Connect a gateway in Settings.",
+  "dronecanGraphUnavailable": "Graph data is unavailable. Check the connection in Overview.",
+  "dronecanGraphPause": "Pause view",
+  "dronecanGraphLive": "Live",
+  "dronecanGraphZoomIn": "Zoom in",
+  "dronecanGraphZoomOut": "Zoom out",
+  "dronecanGraphReset": "Reset view",
+  "dronecanGraphTime": "Time",
+  "dronecanGraphEmpty": "Choose a received message and parameter, then add it to the graph.",
+  "dronecanGraphAwaitingValues": "Waiting for new values…",
+  "dronecanGraphHint": "Drag to pan, pinch or scroll to zoom. Tap a series to show its Y axis. Manual Y ranges also support vertical pan and pinch. Capture continues while paused. History: 10 min, up to 6,000 samples per series.",
+  "dronecanGraphColor": "Series color",
+  "dronecanGraphRange": "Y axis range",
+  "dronecanGraphRemove": "Remove series",
+  "dronecanGraphAuto": "Auto",
+  "dronecanGraphManual": "Manual",
+  "dronecanGraphMin": "Minimum",
+  "dronecanGraphMax": "Maximum",
+  "dronecanGraphInvalidRange": "Enter finite numbers with minimum less than maximum.",
+  "dronecanGraphLimit": "Maximum 12 series. Remove a series to add another.",
+  "dronecanMessagesStart": "Start",
+  "dronecanMessagesStop": "Stop",
+  "dronecanMessagesCount": "{visible} shown · {total} captured",
+  "dronecanMessagesLatest": "Latest messages",
+  "dronecanMessagesFilter": "Message ID or name",
+  "dronecanMessagesFilterHint": "e.g. 1120 or reciprocating",
+  "dronecanMessagesClearFilter": "Clear message filter",
+  "dronecanMessagesSource": "Source node ID",
+  "dronecanMessagesDestination": "Destination node ID",
+  "dronecanMessagesDestinationHint": "0–127 / All",
+  "@dronecanMessagesDestinationHint": {
+    "description": "Destination filter hint. All is a literal case-insensitive filter token and must remain in English; its meaning may be explained in the translation."
+  },
+  "dronecanMessagesBroadcastDestination": "All",
+  "dronecanMessagesInvalidNode": "Enter 0–127",
+  "dronecanMessagesInvalidDestination": "Enter 0–127 or All",
+  "dronecanMessagesUnavailable": "Message capture is unavailable. Check the connection in Overview.",
+  "dronecanMessagesDiscarded": "{count} oldest messages removed. History limit: 2,000 messages / 2 MiB of payloads.",
+  "dronecanMessagesPaused": "Capture stopped. Start clears the list and begins a new capture.",
+  "dronecanMessagesWaiting": "Waiting for received DroneCAN messages…",
+  "dronecanMessagesNoMatch": "No messages match these filters.",
+  "dronecanMessagesTime": "Received at",
+  "dronecanMessagesSourceColumn": "Source",
+  "dronecanMessagesDestinationColumn": "To",
+  "dronecanMessagesId": "Message ID",
+  "dronecanMessagesName": "Message",
+  "dronecanMessagesKind": "Type",
+  "dronecanMessagesUnknown": "Unknown message type",
+  "dronecanMessagesBroadcast": "Broadcast",
+  "dronecanMessagesRequest": "Request",
+  "dronecanMessagesResponse": "Response",
+  "dronecanMessagesDetails": "Message details",
+  "dronecanMessagesNoFields": "This request has no payload fields.",
+  "dronecanMessagesUnknownDetails": "No decoder is available for this type. The original payload is shown below.",
+  "dronecanMessagesInvalidPayload": "The payload could not be decoded or failed its CRC check. The original bytes remain available.",
+  "dronecanMessagesCanFd": "CAN-FD payload captured. Structured decoding currently supports classic CAN layouts.",
+  "dronecanMessagesSingleFrame": "Single frame (no transfer CRC)",
+  "dronecanMessagesCrcVerified": "Transfer CRC verified",
+  "dronecanMessagesCrcUnknown": "Transfer CRC not verified (unknown type signature)",
+  "dronecanMessagesCrcInvalid": "Transfer CRC mismatch",
+  "dronecanMessagesPriority": "Priority",
+  "dronecanMessagesSize": "Payload size",
+  "dronecanMessagesIntegrity": "Integrity",
+  "dronecanMessagesFields": "Decoded fields",
+  "dronecanMessagesRaw": "Raw payload (hex)",
+  "dronecanMessagesUnavailableValue": "Unavailable",
+  "@dronecanMessagesCount": {"placeholders": {"visible": {"type": "int"}, "total": {"type": "int"}}},
+  "@dronecanMessagesDiscarded": {"placeholders": {"count": {"type": "int"}}},
+  "dronecanMessagesFilters": "Filters",
+  "dronecanMessagesTransferDetails": "Transfer details",
+  "filesTitle": "Files",
+  "filesPath": "Device path",
+  "filesOpen": "Open path",
+  "filesRefresh": "Refresh",
+  "filesNew": "New file",
+  "filesImport": "Import local file",
+  "filesExport": "Export local copy",
+  "filesUpload": "Upload to device",
+  "filesSaved": "Saved to device",
+  "filesModified": "Local changes",
+  "filesReady": "No local changes",
+  "filesPartial": "Upload incomplete. Local changes are preserved; retry will upload the complete file.",
+  "filesCancelled": "Transfer cancelled",
+  "filesDiscard": "Discard local changes?",
+  "filesDiscardBody": "This file has changes that have not been saved to the device.",
+  "filesDiscardAction": "Discard",
+  "filesDeleteBody": "Delete this entry from the device? Deleting a directory also deletes all its contents.",
+  "filesEmpty": "No entries. You can also open a known file path directly.",
+  "filesSelect": "Select a file to edit",
+  "filesText": "Text",
+  "filesHex": "Hex",
+  "filesNpy": "NPY table",
+  "filesRedo": "Redo",
+  "filesInvalidText": "Not valid UTF-8. Use the hex editor.",
+  "filesWrap": "Wrap lines",
+  "filesFind": "Find",
+  "filesReplace": "Replace with",
+  "filesReplaceAll": "Replace all",
+  "filesNext": "Next match",
+  "filesOffset": "Byte offset",
+  "filesValue": "Value",
+  "filesInsert": "Insert hex bytes",
+  "filesHexValue": "Hex bytes (e.g. 01 FF 2A)",
+  "filesInvalidHex": "Enter complete hexadecimal bytes.",
+  "filesInvalidOffset": "Offset is outside the file.",
+  "filesGo": "Go to offset",
+  "filesRows": "Row offset",
+  "filesColumns": "Column offset",
+  "filesAxis": "Axis",
+  "filesRowAxis": "Rows axis",
+  "filesColumnAxis": "Columns axis",
+  "filesPaste": "Paste table",
+  "filesPasteHint": "Tab-separated columns, one row per line",
+  "filesCopy": "Copy table",
+  "filesUploadConflict": "The device file changed or its contents could not be verified. Your edits are still here. Reopen the file to reload it, or upload again to replace the entire file.",
+  "filesClipboardLimit": "This table is too large to copy. Save it as a CSV file instead?",
+  "filesExportTable": "Export table",
+  "filesCopied": "Copied",
+  "filesOutOfBounds": "Table exceeds array dimensions.",
+  "filesLimit": "Editor limit is 32 KiB.",
+  "filesReadOnly": "Read-only",
+  "filesOverwrite": "A file exists at this path. Replace it?",
+  "filesMayOverwrite": "The device could not confirm whether this path exists. Replace any existing file at this path?",
+  "filesBinarySize": "bytes",
+  "filesNewNpy": "New NPY file",
+  "filesNpyType": "Data type",
+  "filesNpyCreateHint": "Creates an empty table with no data rows. Blank names become column_1, column_2, etc. Fill the empty inputs in the editor and choose Add row.",
+  "filesNpyExtension": "NPY file names must end with .npy.",
+  "filesAddRow": "Add row",
+  "filesInvalidCells": "Correct the highlighted cells before uploading.",
+  "filesCell": "Cell",
+  "filesDeleteRow": "Delete row",
+  "filesTxtExtension": "TXT file names must end with .txt.",
+  "filesNpyColumns": "Number of columns",
+  "filesNpyColumnsHint": "Choose 1–256 columns, then set a name and type for each.",
+  "filesNpyInvalidColumns": "Enter a whole number of columns from 1 to 256.",
+  "filesNpyColumnName": "Column name",
+  "filesNpyColumnNamesInvalid": "Column names must be unique and cannot contain NUL.",
+  "filesNpyDraftHint": "Fill every column in the blank input row, then choose Add row.",
+  "filesValueRequired": "Enter a value.",
+  "filesRowCount": "rows",
+  "filesColumnCount": "columns",
+  "filesInvalidPath": "Invalid device path (maximum 200 UTF-8 bytes).",
+  "filesErrorNotFound": "File or directory not found.",
+  "filesErrorIo": "Device could not read or write the file.",
+  "filesErrorAccess": "Access denied by the device.",
+  "filesErrorDirectory": "The selected path is a directory.",
+  "filesErrorTooLarge": "The file exceeds the device limit.",
+  "filesErrorStorageFull": "Device storage is full.",
+  "filesErrorUnsupported": "The device does not support this operation.",
+  "filesErrorDevice": "Device file error ({code}).",
+  "filesErrorTimeout": "The device did not respond within 10 seconds.",
+  "filesErrorDirectoryLimit": "The directory contains too many entries.",
+  "filesErrorLocal": "Could not read or save the local file.",
+  "filesErrorFailed": "The file operation failed. Check the connection and try again.",
+  "filesInvalidFormat": "Invalid or unsupported file format.",
+  "filesInvalidBoolean": "Expected true, false, 0 or 1.",
+  "filesFloat32Overflow": "Value exceeds float32 range.",
+  "filesIntegerRange": "Value must be between {min} and {max}.",
+  "filesChooseColumn": "Choose a column to edit a record value.",
+  "@filesErrorDevice": {"placeholders": {"code": {"type": "int"}}},
+  "@filesIntegerRange": {"placeholders": {"min": {"type": "String"}, "max": {"type": "String"}}}
 }

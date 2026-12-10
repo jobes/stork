@@ -89,6 +89,11 @@ class VhfRadioFullStatus implements DroneCanMessage {
     // mic_gain: uint7[<=8]
     // Max size is 8. The length prefix size is ceil(log2(8 + 1)) = 4 bits.
     final micGainLen = reader.readUint(4);
+    if (micGainLen > 8) {
+      throw const FormatException(
+        'VhfRadioFullStatus microphone gain array exceeds 8 entries',
+      );
+    }
     final micGain = <int>[];
     for (int i = 0; i < micGainLen; i++) {
       micGain.add(reader.readUint(7));

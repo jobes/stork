@@ -48,11 +48,14 @@ Widget _buildPage({
       if (actions != null)
         droneCanNodesActionsProvider.overrideWith(() => actions),
     ],
-    child: const MaterialApp(
+    child: MaterialApp(
       locale: Locale('en'),
       localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      home: DroneCanInstrumentsPage(),
+      home: Scaffold(
+        appBar: AppBar(actions: const [DroneCanRefreshButton()]),
+        body: const SingleChildScrollView(child: DroneCanInstrumentsContent()),
+      ),
     ),
   );
 }
@@ -134,7 +137,6 @@ void main() {
     await tester.pumpWidget(_buildPage(nodes: [node], connected: true));
     await tester.pumpAndSettle();
 
-    expect(find.text('DroneCAN instruments'), findsOneWidget);
     expect(find.text('Node ID'), findsOneWidget);
     expect(find.text('Unique ID'), findsOneWidget);
     expect(find.text('Last seen'), findsOneWidget);

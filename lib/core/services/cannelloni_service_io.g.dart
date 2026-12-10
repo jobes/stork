@@ -41,7 +41,7 @@ final class CannelloniServiceProvider
   }
 }
 
-String _$cannelloniServiceHash() => r'b80430897eb2d95f71f31e5b6a169ae00bfb6ef6';
+String _$cannelloniServiceHash() => r'3fdfb9003760a36e46ead699aac01577e01da1d2';
 
 abstract class _$CannelloniService extends $Notifier<bool> {
   bool build();

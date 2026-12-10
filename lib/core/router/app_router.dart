@@ -12,7 +12,7 @@ import '../../features/navigation/presentation/pages/navigation_page.dart';
 import '../../features/telemetry/presentation/pages/flight_records_page.dart';
 import '../../features/settings/presentation/pages/profile_page.dart';
 import '../../features/favorites/presentation/pages/favorites_page.dart';
-import '../../features/dronecan_devices/presentation/pages/dronecan_instruments_page.dart';
+import '../../features/dronecan_devices/presentation/pages/dronecan_page.dart';
 
 final appRouter = GoRouter(
   initialLocation: '/',
@@ -52,7 +52,20 @@ final appRouter = GoRouter(
     ),
     GoRoute(
       path: '/dronecan-instruments',
-      builder: (context, state) => const DroneCanInstrumentsPage(),
+      redirect: (context, state) => '/dronecan',
+    ),
+    GoRoute(
+      path: '/dronecan',
+      builder: (context, state) => DroneCanPage(
+        initialSection:
+            DroneCanSection.values
+                .where(
+                  (section) =>
+                      section.name == state.uri.queryParameters['section'],
+                )
+                .firstOrNull ??
+            DroneCanSection.overview,
+      ),
     ),
     GoRoute(path: '/profile', builder: (context, state) => const ProfilePage()),
   ],

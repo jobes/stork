@@ -19,6 +19,14 @@ import 'package:stork/features/telemetry/presentation/providers/telemetry_provid
 import 'package:stork/core/native/dronecan/dronecan_transfer_ids.dart';
 import 'package:stork/core/services/mdns_service.dart';
 
+import '../native/dronecan/file_management.dart';
+import 'dronecan_file_transport.dart';
+import '../models/cannelloni_traffic_statistics.dart';
+import '../models/dronecan_broadcast.dart';
+import '../models/dronecan_transfer.dart';
+import 'dronecan_transfer_capture.dart';
+import 'cannelloni_traffic_counter.dart';
+
 part 'cannelloni_service_io.g.dart';
 
 class PendingRequest {
@@ -134,7 +142,7 @@ bool publishDroneCanFix(Fix2 fix2, TelemetryNotifier telemetry) {
 
 @Riverpod(keepAlive: true)
 class CannelloniService extends _$CannelloniService
-    implements DroneCanNodeTransport {
+    implements DroneCanNodeTransport, DroneCanFileTransport {
   static const _disconnectGracePeriod = Duration(milliseconds: 3000);
   static const _receiveWatchdogPeriod = Duration(seconds: 5);
 
@@ -157,8 +165,35 @@ class CannelloniService extends _$CannelloniService
   Pointer<Uint8>? _txDataBuffer;
 
   static const int _packetBufferSize = 4096;
+  final _traffic = CannelloniTrafficCounter(maxPacketLength: _packetBufferSize);
+  (String, int)? _trafficEndpoint;
+
+  bool get isConnected => state;
+  int? get localUdpPort => _socket?.port;
+  CannelloniTrafficStatistics get trafficStatistics => _traffic.snapshot;
 
   int? _nodeId;
+  final _capture = DroneCanTransferCapture();
+  late var _transferController = _createTransferController();
+
+  StreamController<DroneCanTransfer> _createTransferController() =>
+      StreamController<DroneCanTransfer>.broadcast(
+        // Partial transfers must not survive a period without observers.
+        onListen: _capture.reset,
+        onCancel: _capture.reset,
+      );
+  Stream<DroneCanTransfer> get transferEvents => _transferController.stream;
+
+  var _broadcastController = StreamController<DroneCanBroadcast?>.broadcast();
+
+  /// Null marks a connection boundary, so plots never join separate sessions.
+  Stream<DroneCanBroadcast?> get broadcastEvents => _broadcastController.stream;
+
+  var _localNodeIdController = StreamController<int?>.broadcast();
+
+  int? get localNodeId => _nodeId;
+  String? get gatewayAddress => _lastIp == null ? null : '$_lastIp:$_lastPort';
+  Stream<int?> get localNodeIdEvents => _localNodeIdController.stream;
   DnaAllocationHandler? _dnaHandler;
   Timer? _nodeStatusTimer;
   Timer? _txTimer;
@@ -192,6 +227,15 @@ class CannelloniService extends _$CannelloniService
 
   @override
   bool build() {
+    if (_transferController.isClosed) {
+      _transferController = _createTransferController();
+    }
+    if (_broadcastController.isClosed) {
+      _broadcastController = StreamController<DroneCanBroadcast?>.broadcast();
+    }
+    if (_localNodeIdController.isClosed) {
+      _localNodeIdController = StreamController<int?>.broadcast();
+    }
     // The controller is closed with the previous lifecycle, so a rebuild would
     // silently stop node discovery; existing subscribers keep the same stream.
     if (_nodeStatusController.isClosed) {
@@ -239,8 +283,6 @@ class CannelloniService extends _$CannelloniService
       final prevDevice = previous?.value?.selectedDevice;
       final nextDevice = settings.selectedDevice;
       if (prevDevice != nextDevice) {
-        _hasEverConnected = false;
-        _lastTelemetryActivityAt = null;
         _updateConnection();
       }
     }, fireImmediately: true);
@@ -264,6 +306,9 @@ class CannelloniService extends _$CannelloniService
       }
       disposeAllTransferIds();
       _nodeStatusController.close();
+      _localNodeIdController.close();
+      _broadcastController.close();
+      _transferController.close();
     });
 
     return false;
@@ -275,6 +320,16 @@ class CannelloniService extends _$CannelloniService
 
     settingsAsync.whenData((settings) {
       final device = settings.selectedDevice;
+      final endpoint = device == null ? null : (device.ip, device.port);
+      if (endpoint != _trafficEndpoint) {
+        // Stop the previous gateway before its packets can enter the new session,
+        // even while discovery of the selected endpoint is still pending.
+        _disconnect();
+        _trafficEndpoint = endpoint;
+        _traffic.reset(clock.now());
+        _hasEverConnected = false;
+        _lastTelemetryActivityAt = null;
+      }
 
       if (device == null) {
         _disconnect();
@@ -339,6 +394,9 @@ class CannelloniService extends _$CannelloniService
     _txTimer?.cancel();
     _txTimer = null;
     _nodeId = null;
+    _localNodeIdController.add(null);
+    _capture.reset();
+    if (!_broadcastController.isClosed) _broadcastController.add(null);
 
     _socket?.close();
     _socket = null;
@@ -418,6 +476,20 @@ class CannelloniService extends _$CannelloniService
         if (!identical(_socket, socket)) return;
         if (event == RawSocketEvent.read) {
           final datagram = socket.receive();
+          if (datagram != null) {
+            final receivedAt = clock.now();
+            _traffic.recordReceived(datagram.data, receivedAt);
+            if (_transferController.hasListener) {
+              for (final transfer in _capture.receive(
+                datagram.data,
+                receivedAt,
+              )) {
+                _transferController.add(transfer);
+              }
+            } else {
+              _capture.reset();
+            }
+          }
           if (datagram != null &&
               datagram.data.isNotEmpty &&
               _canard != null &&
@@ -447,10 +519,13 @@ class CannelloniService extends _$CannelloniService
         }
       },
       onError: (e) {
+        if (!identical(_socket, socket)) return;
+        _traffic.recordSocketError();
         debugPrint('CannelloniService: Socket error: $e');
       },
       onDone: () {
         if (!identical(_socket, socket)) return;
+        _traffic.recordSocketError();
         debugPrint(
           'CannelloniService: Socket stream ended unexpectedly. '
           'Last IP: $_lastIp, Last data: $_lastDataReceivedTime',
@@ -504,6 +579,7 @@ class CannelloniService extends _$CannelloniService
       if (_connectionAttempt != attempt) return;
 
       _nodeId = 0;
+      _localNodeIdController.add(0);
       _canard?.storkCanardInit(0);
 
       // Bind to any available local port
@@ -530,6 +606,7 @@ class CannelloniService extends _$CannelloniService
       _startTxProcessing();
     } catch (e) {
       if (_connectionAttempt != attempt) return;
+      if (e is SocketException) _traffic.recordSocketError();
       debugPrint('CannelloniService: Failed to connect: $e');
       _resetConnectionState();
     }
@@ -543,29 +620,46 @@ class CannelloniService extends _$CannelloniService
     );
   }
 
-  /// Sends everything libcanard has queued as one Cannelloni packet.
-  void _pumpTxQueue() {
+  /// Sends queued CAN frames. Test broadcasts drain the queue immediately and
+  /// propagate socket failures; the background pump keeps its logging policy.
+  void _pumpTxQueue({bool drain = false, bool throwOnFailure = false}) {
     if (_socket == null ||
         _canard == null ||
         _lastIp == null ||
         _lastPort == null ||
         _txDataBuffer == null) {
+      if (throwOnFailure) throw StateError('DroneCAN transport is unavailable');
       return;
     }
 
-    final pointer = _txDataBuffer!;
-    final len = _canard!.storkCanardGenerateTxPacket(
-      pointer,
-      _packetBufferSize,
-    );
-    if (len <= 0) return;
+    do {
+      final pointer = _txDataBuffer!;
+      final len = _canard!.storkCanardGenerateTxPacket(
+        pointer,
+        _packetBufferSize,
+      );
+      if (len < 0 && throwOnFailure) {
+        throw StateError('Failed to generate DroneCAN TX packet ($len)');
+      }
+      if (len <= 0) return;
 
-    final packet = Uint8List.fromList(pointer.asTypedList(len));
-    try {
-      _socket!.send(packet, InternetAddress(_lastIp!), _lastPort!);
-    } catch (e) {
-      debugPrint('CannelloniService: Failed to send TX packet: $e');
-    }
+      final packet = Uint8List.fromList(pointer.asTypedList(len));
+      try {
+        final sent = _socket!.send(
+          packet,
+          InternetAddress(_lastIp!),
+          _lastPort!,
+        );
+        if (sent != packet.length) {
+          throw StateError('DroneCAN socket did not accept the TX packet');
+        }
+        _traffic.recordSent(sent);
+      } catch (e) {
+        _traffic.recordSendError();
+        if (throwOnFailure) rethrow;
+        debugPrint('CannelloniService: Failed to send TX packet: $e');
+      }
+    } while (drain);
   }
 
   void _startDnaAllocation(Uint8List uniqueId) {
@@ -575,6 +669,7 @@ class CannelloniService extends _$CannelloniService
       onAllocated: (allocatedNodeId) {
         _nodeId = allocatedNodeId;
         _canard?.storkCanardInit(_nodeId!);
+        _localNodeIdController.add(allocatedNodeId);
         _startNodeStatusBroadcasting();
       },
     );
@@ -653,6 +748,7 @@ class CannelloniService extends _$CannelloniService
     required Uint8List payload,
     Duration timeout = const Duration(seconds: 1),
     required Type transferIdKey,
+    DroneCanPriority priority = DroneCanPriority.highest,
   }) async {
     if (_canard == null || _socket == null || !state) {
       throw StateError('DroneCAN service is not connected.');
@@ -690,7 +786,7 @@ class CannelloniService extends _$CannelloniService
           dataTypeId,
           tidPtr,
           destinationNodeId,
-          DroneCanPriority.highest.value,
+          priority.value,
           pointer,
           len,
         );
@@ -723,7 +819,7 @@ class CannelloniService extends _$CannelloniService
         final res = _canard!.storkCanardBroadcast(
           message.signature,
           message.id,
-          getTransferIdFor(message.runtimeType),
+          getBroadcastTransferIdFor(message.id),
           priority.value,
           pointer,
           len,
@@ -739,6 +835,41 @@ class CannelloniService extends _$CannelloniService
         );
       }
     });
+  }
+
+  /// Sends a test broadcast immediately after node ID allocation, reporting
+  /// native and socket failures. Success does not acknowledge remote receipt.
+  void sendTestBroadcast(DroneCanRequestResponseMessage message) {
+    if (!state ||
+        _socket == null ||
+        _canard == null ||
+        _nodeId == null ||
+        _nodeId == 0) {
+      throw StateError('DroneCAN is not ready to broadcast');
+    }
+    final payload = message.toPayload();
+    if (message.isService ||
+        message.id < 0 ||
+        message.id > 65535 ||
+        payload.length > 1023) {
+      throw ArgumentError('Invalid DroneCAN broadcast');
+    }
+    _withNativePayload(payload, (pointer, length) {
+      final result = _canard!.storkCanardBroadcast(
+        message.signature,
+        message.id,
+        getBroadcastTransferIdFor(message.id),
+        DroneCanPriority.medium.value,
+        pointer,
+        length,
+      );
+      if (result < 0) {
+        throw StateError(
+          'DroneCAN broadcast queue rejected the message ($result)',
+        );
+      }
+    });
+    _pumpTxQueue(drain: true, throwOnFailure: true);
   }
 
   void _updateTelemetryPressure(double pressure) {
@@ -963,6 +1094,21 @@ class CannelloniService extends _$CannelloniService
     return BeginFirmwareUpdateResponse.fromPayload(payload);
   }
 
+  @override
+  Future<Uint8List> requestFile(
+    int nodeId,
+    FileService service,
+    Uint8List payload,
+  ) => sendRequest(
+    destinationNodeId: nodeId,
+    dataTypeId: service.id,
+    dataTypeSignature: service.signature,
+    payload: payload,
+    transferIdKey: service.transferIdKey,
+    timeout: const Duration(seconds: 10),
+    priority: DroneCanPriority.low,
+  );
+
   DroneCanFileReadHandler? _fileReadHandler;
 
   @override
@@ -1044,6 +1190,12 @@ class CannelloniService extends _$CannelloniService
       _loadOrGenerateUniqueId();
 
   @visibleForTesting
+  CannelloniTrafficCounter get trafficCounterForTesting => _traffic;
+
+  @visibleForTesting
+  DroneCanTransferCapture get transferCaptureForTesting => _capture;
+
+  @visibleForTesting
   RawDatagramSocket? get socketForTesting => _socket;
   @visibleForTesting
   set socketForTesting(RawDatagramSocket? val) => _socket = val;
@@ -1090,6 +1242,17 @@ void _storkCanardTransferCallback(
     final payloadBytes = Uint8List.fromList(payloadView);
 
     final type = CanardTransferType.fromInt(transferType);
+    final broadcasts = _activeInstance!._broadcastController;
+    if (type == CanardTransferType.broadcast && broadcasts.hasListener) {
+      broadcasts.add(
+        DroneCanBroadcast(
+          receivedAt: DateTime.fromMicrosecondsSinceEpoch(timestampUsec),
+          nodeId: sourceNodeId,
+          dataTypeId: dataTypeId,
+          payload: payloadBytes,
+        ),
+      );
+    }
 
     if (type == CanardTransferType.response) {
       final key = "$sourceNodeId-$dataTypeId-$transferId";
