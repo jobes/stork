@@ -278,7 +278,6 @@ class PureTrackStreamService {
     try {
       final uri = Uri.parse('$_baseUrl/api/traffic').replace(
         queryParameters: {
-          'key': _apiKey,
           'lat1': _lat1.toStringAsFixed(4),
           'long1': _long1.toStringAsFixed(4),
           'lat2': _lat2.toStringAsFixed(4),
@@ -291,6 +290,7 @@ class PureTrackStreamService {
           .get(
             uri,
             headers: {
+              'X-API-Key': _apiKey,
               'Authorization': 'Bearer $_activeToken',
               'Accept': 'application/json',
             },
@@ -336,7 +336,7 @@ class PureTrackStreamService {
         }
       }
     } catch (e) {
-      debugPrint('PureTrack traffic poll error: $e');
+      debugPrint('PureTrack traffic poll error (${e.runtimeType})');
     } finally {
       if (session == _pollSession) _isPolling = false;
     }
@@ -369,7 +369,7 @@ class PureTrackStreamService {
         }
       }
     } catch (e) {
-      debugPrint('Error processing raw PureTrack payload: $e');
+      debugPrint('Error processing raw PureTrack payload (${e.runtimeType})');
     }
   }
 

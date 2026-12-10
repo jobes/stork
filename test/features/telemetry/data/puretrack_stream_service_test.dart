@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:fake_async/fake_async.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -124,6 +125,77 @@ void main() {
   });
 
   group('PureTrackStreamService tests', () {
+    test('traffic credentials use headers and never appear in the URL', () {
+      fakeAsync((async) {
+        final requests = <http.Request>[];
+        final service = PureTrackStreamService(
+          apiKey: 'application-secret',
+          client: MockClient((request) async {
+            requests.add(request);
+            return http.Response('{"success":true,"data":[]}', 200);
+          }),
+        );
+        try {
+          service.updateViewport(lat1: 49, long1: 20, lat2: 48, long2: 19);
+          service.connect('user-secret');
+          async.flushMicrotasks();
+          async.elapse(const Duration(seconds: 5));
+          async.flushMicrotasks();
+
+          expect(requests, hasLength(2));
+          for (final request in requests) {
+            expect(request.url.scheme, 'https');
+            expect(request.url.path, '/api/traffic');
+            expect(request.headers['X-API-Key'], 'application-secret');
+            expect(request.headers['Authorization'], 'Bearer user-secret');
+            expect(request.url.queryParameters, {
+              'lat1': '49.0000',
+              'long1': '20.0000',
+              'lat2': '48.0000',
+              'long2': '19.0000',
+              't': '5',
+            });
+            expect(
+              request.url.toString(),
+              isNot(contains('application-secret')),
+            );
+            expect(request.url.toString(), isNot(contains('user-secret')));
+          }
+        } finally {
+          service.dispose();
+        }
+      });
+    });
+
+    test('poll and payload failures do not log sensitive exception text', () {
+      fakeAsync((async) {
+        final messages = <String>[];
+        final originalDebugPrint = debugPrint;
+        debugPrint = (String? message, {int? wrapWidth}) {
+          if (message != null) messages.add(message);
+        };
+        final service = PureTrackStreamService(
+          apiKey: 'application-secret',
+          client: MockClient((_) async {
+            throw http.ClientException('application-secret user-secret');
+          }),
+        );
+        try {
+          service.connect('user-secret');
+          async.flushMicrotasks();
+          service.processRawPayload('invalid user-secret');
+          expect(messages, hasLength(2));
+          expect(messages.join(), contains('ClientException'));
+          expect(messages.join(), contains('FormatException'));
+          expect(messages.join(), isNot(contains('application-secret')));
+          expect(messages.join(), isNot(contains('user-secret')));
+        } finally {
+          service.dispose();
+          debugPrint = originalDebugPrint;
+        }
+      });
+    });
+
     test('only a successful traffic response refreshes the source', () {
       fakeAsync((async) {
         var response = http.Response('{"success":true,"data":[]}', 200);

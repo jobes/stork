@@ -98,13 +98,19 @@ void main() {
       expect(feetLimit.formatLimit(l10nEn), equals('5000 ft MSL'));
     });
 
-    test('AirportImage formats URL endpoints correctly', () {
-      final img = AirportImage(id: 'img1', filename: 'airport.jpg');
-      expect(
-        img.getThumbnailUrl('my_api_key'),
-        contains('width=200&height=200&apiKey=my_api_key'),
-      );
-      expect(img.getFullSizeUrl('my_api_key'), endsWith('apiKey=my_api_key'));
-    });
+    test(
+      'AirportImage URLs contain only image paths and sizing parameters',
+      () {
+        final img = AirportImage(id: 'img1', filename: 'airport.jpg');
+        expect(
+          img.getThumbnailUrl(),
+          'https://api.core.openaip.net/api/files/images/airport.jpg?width=200&height=200',
+        );
+        expect(
+          img.getFullSizeUrl(),
+          'https://api.core.openaip.net/api/files/images/airport.jpg',
+        );
+      },
+    );
   });
 }

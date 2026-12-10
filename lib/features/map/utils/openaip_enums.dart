@@ -166,11 +166,11 @@ extension AirspaceLimitFormatting on AirspaceLimit {
 }
 
 extension AirportImageFormatting on AirportImage {
-  String getThumbnailUrl(String apiKey) {
-    return '${ApiConstants.openAipImageBaseUrl}/$filename?width=200&height=200&apiKey=$apiKey';
+  String getThumbnailUrl() {
+    return '${ApiConstants.openAipImageBaseUrl}/$filename?width=200&height=200';
   }
 
-  String getFullSizeUrl(String apiKey) {
-    return '${ApiConstants.openAipImageBaseUrl}/$filename?apiKey=$apiKey';
+  String getFullSizeUrl() {
+    return '${ApiConstants.openAipImageBaseUrl}/$filename';
   }
 }
