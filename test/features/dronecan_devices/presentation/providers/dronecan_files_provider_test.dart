@@ -55,6 +55,37 @@ void main() {
     },
   );
 
+  test(
+    'read-back clears completed upload progress until verification succeeds',
+    () async {
+      final transport = VerificationFiles();
+      final controller = DroneCanFilesController(
+        RemoteFileClient(transport, 42),
+      );
+      addTearDown(controller.dispose);
+      final doc = FileEditorDocument(
+        'new.txt',
+        Uint8List.fromList([9]),
+        isNew: true,
+      );
+      controller.setDocument(doc);
+      var verified = false;
+      transport.afterRequest = (service, _) {
+        if (service != FileService.read) return;
+        expect(controller.busy, isTrue);
+        expect(controller.completed, 0);
+        expect(controller.total, 0);
+        expect(doc.dirty, isTrue);
+        expect(controller.notice, isNull);
+        verified = true;
+      };
+      await controller.save();
+      expect(verified, isTrue);
+      expect(doc.dirty, isFalse);
+      expect(controller.notice, FileOperationNotice.saved);
+    },
+  );
+
   for (final failure in ['changed', 'missing', 'unreadable', 'cancelled']) {
     test(
       'sparse save with $failure baseline never writes or becomes clean',

@@ -8,6 +8,8 @@ import 'package:stork/features/dronecan_devices/presentation/components/dronecan
 import 'package:stork/features/dronecan_devices/presentation/pages/dronecan_graphs_page.dart';
 import 'package:stork/features/dronecan_devices/presentation/providers/dronecan_graph_provider.dart';
 import 'package:stork/l10n/localizations.dart';
+import 'package:stork/features/map/presentation/components/dialogs/base_details_dialog.dart';
+import 'package:stork/features/map/presentation/components/controls/draggable_overlay.dart';
 
 import '../../helpers/fake_dronecan_graph_repository.dart';
 
@@ -87,6 +89,8 @@ void main() {
         await tester.ensureVisible(settings);
         await tester.tap(settings);
         await tester.pumpAndSettle();
+        expect(find.byType(BaseDetailsDialog), findsOneWidget);
+        expect(find.byType(DraggableOverlay), findsOneWidget);
         await tester.tap(find.byType(Switch));
         await tester.pumpAndSettle();
         await tester.enterText(find.byType(TextField).first, '10');
@@ -106,6 +110,8 @@ void main() {
         await tester.ensureVisible(color);
         await tester.tap(color);
         await tester.pumpAndSettle();
+        expect(find.byType(BaseDetailsDialog), findsOneWidget);
+        expect(find.byType(DraggableOverlay), findsOneWidget);
         await tester.tap(find.byTooltip('Series color 3'));
         await tester.pumpAndSettle();
         expect(controller.history.series.first.color, 0xff2e7d32);
@@ -356,7 +362,7 @@ void main() {
       expect(double.parse(texts.last), 48.12345680);
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
-      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.byType(BaseDetailsDialog), findsNothing);
       expect(c.history.series.single.manualRange!.min, 48.12345670);
       expect(c.history.series.single.manualRange!.max, 48.12345680);
     },

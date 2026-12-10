@@ -239,6 +239,8 @@ class DroneCanFilesController extends ChangeNotifier {
         );
         if (_disposed) return;
         // The empty Write acknowledges length, not untouched file contents.
+        // Read-back has no known size until EOF; show indeterminate progress.
+        _progress(0, 0);
         await verify(doc.bytes);
         if (_disposed) return;
         doc.saved();

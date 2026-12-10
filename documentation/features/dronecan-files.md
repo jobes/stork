@@ -20,7 +20,9 @@ Browse directories, enter a known file path, create an empty file, import a loca
 file, delete entries, and export the working copy. Linux exports through the save
 file dialog; Android uses the system share sheet. Import and creation prepare a
 local document; **Upload to device** performs the actual remote write. Replacing
-an existing path and deleting an entry require confirmation. Directory deletion
+an existing path and deleting an entry require confirmation. Existing destinations
+reported as unreadable or unwritable are rejected before writing because uploads
+require read-back verification. Directory deletion
 is recursive according to the DroneCAN service definition.
 If GetInfo is unavailable or times out, creation/import also asks for
 confirmation because the destination may already exist.
@@ -42,7 +44,7 @@ show progress and can be cancelled between requests. Native requests use low CAN
 priority and independent transfer-ID counters for each service. Each request
 allows up to 10 seconds for a device response, including write finalization.
 
-Files opened/imported into the editors are limited to 16 MiB. The same limit
+Files opened/imported into the editors are limited to 32 KiB. The same limit
 applies to local edits and uploads. Oversized text edits restore the previous
 content; hex insertion reports the limit in its input dialog. Drafts are held in
 memory for the lifetime of the screen; leaving a modified document requires
@@ -129,7 +131,7 @@ from the blank input row. Select a row by clicking its number or focusing one of
 remove it. In multidimensional arrays these operations add/remove a slice along
 the rows axis across all other dimensions, rather than only the displayed slice.
 Removing the final row creates an empty array, to which rows can be added again.
-Both operations support undo/redo and validate the 16 MiB limit. Existing values
+Both operations support undo/redo and validate the 32 KiB limit. Existing values
 are copied as raw bytes, preserving dtype, endian, layout, NPY version and NaN
 payloads; only the shape/header and the necessary data positions change.
 The table does not change dtype after creation.
@@ -162,7 +164,8 @@ outside the worksheet. Scrollbars also support Linux mouse/keyboard use.
 Hex and NPY rows use lazy fixed-height slivers, and NPY horizontal scrolling
 materializes only visible columns. Focus navigation scrolls cells into view. Partial invalid
 cell text survives scrolling out of view and returning, and still blocks upload.
-The 16 MiB file limit is unchanged.
+The 32 KiB file limit applies to every editor; a 64 KiB file cannot be opened
+or imported.
 
 ## Sparse saves
 
@@ -173,17 +176,21 @@ OK before the next request is sent. The final request is always an empty Write
 at the **full target file length**, including for a sparse edit. This also handles
 truncation and empty-file creation. Inserts/deletes rewrite any shifted bytes.
 
-There are **no pre-save reads, conflict/hash checks or read-back verification**.
-The working assumption is that the remote file has not changed during editing.
-Saved means that the device acknowledged all writes including finalization.
+Before a sparse write, the client reads the remote file and compares it with the
+local baseline. Changed, missing or unreadable baseline content blocks the write
+and reports a conflict; retrying performs a full replacement after confirmation.
+Every upload, including a full replacement, is read back and compared with the
+working document before the document is marked saved. A mismatch or failed
+read-back keeps the document dirty and requires a full-replacement retry.
 The device's implementation must preserve untouched bytes on offset writes;
 atomic multi-range updates are not guaranteed by this client.
 
 If a request fails or upload is cancelled, local edits remain. The remote file
 may already contain some changes, so the document is marked as needing a full
 write. Retrying sends the entire current document, even if some edits were
-undone after the failure. A successful final response completes the save even if
-cancellation was requested while that final response was in flight.
+undone after the failure. Cancellation during read-back, including cancellation
+requested while finalization was in flight, can leave an acknowledged upload
+unverified and the document dirty.
 
 GetInfo, GetDirectoryEntryInfo, Read, Write and Delete are standard DroneCAN
 services. Rename and mkdir are not offered because these have no corresponding

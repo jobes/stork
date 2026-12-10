@@ -18,6 +18,7 @@ class FilesTransport extends CannelloniService {
   };
   bool failWrite = false;
   Object? infoError;
+  int infoFlags = 25;
   @override
   bool build() => true;
   @override
@@ -46,7 +47,7 @@ class FilesTransport extends CannelloniService {
         for (var i = 0; i < 5; i++) (file.length >> (8 * i)) & 255,
         0,
         0,
-        25,
+        infoFlags,
       ]);
     }
     if (service == FileService.read) {

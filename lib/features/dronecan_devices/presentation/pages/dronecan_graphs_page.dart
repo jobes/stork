@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/native/dronecan/ice_status.dart';
 import '../../../../l10n/app_localizations.dart';
+import '../../../map/presentation/components/dialogs/base_details_dialog.dart';
 import '../../domain/models/dronecan_graph.dart';
 import '../components/dronecan_time_chart.dart';
 import '../components/dronecan_chart_gestures.dart';
@@ -433,9 +434,9 @@ class _DroneCanGraphsPageState extends ConsumerState<DroneCanGraphsPage> {
     final l10n = AppLocalizations.of(context)!;
     final color = await showDialog<int>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => BaseDetailsDialog(
         title: Text(l10n.dronecanGraphColor),
-        content: Wrap(
+        child: Wrap(
           spacing: 8,
           runSpacing: 8,
           children: [
@@ -508,9 +509,34 @@ class _RangeDialogState extends State<_RangeDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return AlertDialog(
+    return BaseDetailsDialog(
       title: Text(l10n.dronecanGraphRange),
-      content: SizedBox(
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          onPressed: () {
+            double? parse(String s) =>
+                double.tryParse(s.trim().replaceAll(',', '.'));
+            final min = parse(_min.text), max = parse(_max.text);
+            if (!_auto &&
+                (min == null ||
+                    max == null ||
+                    !min.isFinite ||
+                    !max.isFinite ||
+                    min >= max ||
+                    !(max - min).isFinite)) {
+              setState(() => _invalid = true);
+              return;
+            }
+            Navigator.pop(context, (auto: _auto, min: min ?? 0, max: max ?? 1));
+          },
+          child: Text(l10n.save),
+        ),
+      ],
+      child: SizedBox(
         width: 360,
         child: SingleChildScrollView(
           child: Column(
@@ -554,31 +580,6 @@ class _RangeDialogState extends State<_RangeDialog> {
           ),
         ),
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(l10n.cancel),
-        ),
-        FilledButton(
-          onPressed: () {
-            double? parse(String s) =>
-                double.tryParse(s.trim().replaceAll(',', '.'));
-            final min = parse(_min.text), max = parse(_max.text);
-            if (!_auto &&
-                (min == null ||
-                    max == null ||
-                    !min.isFinite ||
-                    !max.isFinite ||
-                    min >= max ||
-                    !(max - min).isFinite)) {
-              setState(() => _invalid = true);
-              return;
-            }
-            Navigator.pop(context, (auto: _auto, min: min ?? 0, max: max ?? 1));
-          },
-          child: Text(l10n.save),
-        ),
-      ],
     );
   }
 }

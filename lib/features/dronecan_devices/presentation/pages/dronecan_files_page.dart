@@ -154,7 +154,7 @@ class _DroneCanFilesPageState extends ConsumerState<DroneCanFilesPage> {
       if (_cancelled) throw const FileTransferCancelled();
       // Missing metadata does not establish that the path is unused.
       if (entry?.isDirectory ?? false) throw const FileServiceException(21);
-      if (entry != null && !entry.writable) {
+      if (entry != null && (!entry.writable || !entry.readable)) {
         throw const FileServiceException(13);
       }
       if (!mounted) return false;

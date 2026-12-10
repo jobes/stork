@@ -97,6 +97,29 @@ Future<void> uploadFile(
 }
 
 void main() {
+  testWidgets('write-only destination is rejected before upload and on retry', (
+    tester,
+  ) async {
+    final transport = await setup(tester);
+    await tester.tap(find.text('config.txt'));
+    await tester.pumpAndSettle();
+    await tester.enterText(textArea('hello\n'), 'hallo\n');
+    await tester.pumpAndSettle();
+    transport.infoFlags = 17; // File and writable, without read permission.
+    transport.calls.clear();
+    for (var attempt = 0; attempt < 2; attempt++) {
+      await uploadFile(tester);
+      expect(transport.files['config.txt'], utf8.encode('hello\n'));
+      expect(textArea('hallo\n'), findsOneWidget);
+      expect(find.text('Saved to device'), findsNothing);
+      expect(find.byType(FileEditorDialog), findsNothing);
+    }
+    expect(transport.calls.map((c) => c.$1), [
+      FileService.getInfo,
+      FileService.getInfo,
+    ]);
+  });
+
   testWidgets(
     'remote changes block sparse upload; retry explicitly replaces the whole file',
     (tester) async {
