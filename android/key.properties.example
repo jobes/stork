@@ -1,0 +1,6 @@
+# Copy to android/key.properties. Paths are relative to android/.
+# Keep the actual keystore and passwords outside version control.
+storeFile=keystore/stork-release.jks
+storePassword=REPLACE_WITH_KEYSTORE_PASSWORD
+keyAlias=stork
+keyPassword=REPLACE_WITH_KEY_PASSWORD

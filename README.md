@@ -104,6 +104,17 @@ when configuring an application. The SDK localization generator still emits a
 legacy delegate list; `l10n.yaml` suppresses its deprecation diagnostics only in
 generated files, while the application uses the migrated delegates.
 
+### Android release
+
+Release builds require `android/key.properties` and the referenced private
+keystore. They never fall back to debug signing. See
+[Android release and signing](documentation/android-release.md) for setup,
+backup, APK verification, and future Google Play signing compatibility.
+
+```bash
+flutter build apk --release
+```
+
 ### Linux release
 
 Install a C/C++ development toolchain (including Clang), CMake, Ninja,
