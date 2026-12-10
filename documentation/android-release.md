@@ -30,7 +30,20 @@ copy. Losing the signing key prevents normal updates to existing GitHub APK
 installations; creating a replacement key does not restore that identity.
 
 For a fresh setup, copy the example and point it at the existing, backed-up
-keystore. Only generate a new key for a new application signing identity.
+keystore. From the repository root, restrict permissions before adding passwords:
+
+```bash
+(umask 077; cp android/key.properties.example android/key.properties)
+chmod 600 android/key.properties
+mkdir -p android/keystore
+chmod 700 android/keystore
+```
+
+Restore the backed-up keystore into `android/keystore/stork-release.jks`, then run
+`chmod 600 android/keystore/stork-release.jks` so only its owner can read or write
+it. Keep the directory at mode `700` and both private files at mode `600`.
+Only then add the passwords and keystore path to `android/key.properties`.
+Only generate a new key for a new application signing identity.
 
 ## Build and verify
 

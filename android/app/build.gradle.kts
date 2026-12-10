@@ -13,6 +13,22 @@ val signingProperties = Properties().apply {
     }
 }
 
+val validateReleaseSigningCredentials = tasks.register("validateReleaseSigningCredentials") {
+    doLast {
+        listOf("storeFile", "storePassword", "keyAlias", "keyPassword").forEach { name ->
+            require(!signingProperties.getProperty(name).isNullOrBlank()) {
+                "Missing $name in android/key.properties"
+            }
+        }
+    }
+}
+
+tasks.configureEach {
+    if (name.contains("Release") && name != validateReleaseSigningCredentials.name) {
+        dependsOn(validateReleaseSigningCredentials)
+    }
+}
+
 android {
     namespace = "com.inskycore.stork"
     compileSdk = 37
@@ -43,19 +59,13 @@ android {
 
     signingConfigs {
         create("release") {
-            // Missing credentials leave this config incomplete, so Android's
-            // release signing validation fails instead of using a debug key.
-            if (signingPropertiesFile.isFile) {
-                fun requiredProperty(name: String): String =
-                    requireNotNull(signingProperties.getProperty(name)?.takeIf { it.isNotBlank() }) {
-                        "Missing $name in android/key.properties"
-                    }
-
-                storeFile = rootProject.file(requiredProperty("storeFile"))
-                storePassword = requiredProperty("storePassword")
-                keyAlias = requiredProperty("keyAlias")
-                keyPassword = requiredProperty("keyPassword")
-            }
+            // Keep configuration and debug builds usable with incomplete credentials.
+            // Release tasks validate all required values before doing any work.
+            storeFile = signingProperties.getProperty("storeFile")?.takeIf { it.isNotBlank() }
+                ?.let { rootProject.file(it) }
+            storePassword = signingProperties.getProperty("storePassword")?.takeIf { it.isNotBlank() }
+            keyAlias = signingProperties.getProperty("keyAlias")?.takeIf { it.isNotBlank() }
+            keyPassword = signingProperties.getProperty("keyPassword")?.takeIf { it.isNotBlank() }
         }
     }
 
