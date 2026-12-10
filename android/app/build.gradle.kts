@@ -24,7 +24,11 @@ val validateReleaseSigningCredentials = tasks.register("validateReleaseSigningCr
 }
 
 tasks.configureEach {
-    if (name.contains("Release") && name != validateReleaseSigningCredentials.name) {
+    if (name in setOf(
+            "assembleRelease", "bundleRelease", "packageRelease", "packageReleaseBundle",
+            "signReleaseBundle", "validateSigningRelease",
+        )
+    ) {
         dependsOn(validateReleaseSigningCredentials)
     }
 }
@@ -60,7 +64,7 @@ android {
     signingConfigs {
         create("release") {
             // Keep configuration and debug builds usable with incomplete credentials.
-            // Release tasks validate all required values before doing any work.
+            // Release packaging and signing tasks validate all required values.
             storeFile = signingProperties.getProperty("storeFile")?.takeIf { it.isNotBlank() }
                 ?.let { rootProject.file(it) }
             storePassword = signingProperties.getProperty("storePassword")?.takeIf { it.isNotBlank() }
