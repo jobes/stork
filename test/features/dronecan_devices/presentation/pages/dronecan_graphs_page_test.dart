@@ -183,6 +183,50 @@ void main() {
     },
   );
 
+  for (final locale in ['en', 'sk']) {
+    testWidgets('range actions stay reachable with large $locale text', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await mount(tester, locale: locale, scale: 2);
+      final controller = container.read(droneCanGraphProvider.notifier);
+      final frame = graphTestFrame();
+      controller.add(frame, frame.values.first);
+      final line = controller.history.series.single;
+      controller.setRange(line, const DroneCanGraphRange(0, 5000));
+      await tester.pump();
+      final l10n = AppLocalizations.of(
+        tester.element(find.byType(DroneCanGraphsPage)),
+      )!;
+      for (final save in [false, true]) {
+        final settings = find.byTooltip(l10n.dronecanGraphRange);
+        await tester.ensureVisible(settings);
+        await tester.tap(settings);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        final min = find.byType(TextField).first;
+        await tester.ensureVisible(min);
+        await tester.enterText(min, '100');
+        final action = find.widgetWithText(
+          save ? FilledButton : TextButton,
+          save ? l10n.save : l10n.cancel,
+        );
+        await tester.ensureVisible(action);
+        await tester.pumpAndSettle();
+        expect(action.hitTestable(), findsOneWidget);
+        await tester.tap(action);
+        await tester.pumpAndSettle();
+        expect(find.byType(BaseDetailsDialog), findsNothing);
+        expect(line.manualRange!.min, save ? 100 : 0);
+        expect(line.manualRange!.max, 5000);
+        expect(tester.takeException(), isNull);
+      }
+    });
+  }
+
   for (final action in ['Live', 'Reset']) {
     testWidgets('$action invalidates an active drag until a new gesture', (
       tester,

@@ -511,31 +511,7 @@ class _RangeDialogState extends State<_RangeDialog> {
     final l10n = AppLocalizations.of(context)!;
     return BaseDetailsDialog(
       title: Text(l10n.dronecanGraphRange),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(l10n.cancel),
-        ),
-        FilledButton(
-          onPressed: () {
-            double? parse(String s) =>
-                double.tryParse(s.trim().replaceAll(',', '.'));
-            final min = parse(_min.text), max = parse(_max.text);
-            if (!_auto &&
-                (min == null ||
-                    max == null ||
-                    !min.isFinite ||
-                    !max.isFinite ||
-                    min >= max ||
-                    !(max - min).isFinite)) {
-              setState(() => _invalid = true);
-              return;
-            }
-            Navigator.pop(context, (auto: _auto, min: min ?? 0, max: max ?? 1));
-          },
-          child: Text(l10n.save),
-        ),
-      ],
+      showCloseButton: false,
       child: SizedBox(
         width: 360,
         child: SingleChildScrollView(
@@ -576,6 +552,44 @@ class _RangeDialogState extends State<_RangeDialog> {
                   l10n.dronecanGraphInvalidRange,
                   style: TextStyle(color: Theme.of(context).colorScheme.error),
                 ),
+              const SizedBox(height: 16),
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: Wrap(
+                  alignment: WrapAlignment.end,
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(context),
+                      child: Text(l10n.cancel),
+                    ),
+                    FilledButton(
+                      onPressed: () {
+                        double? parse(String s) =>
+                            double.tryParse(s.trim().replaceAll(',', '.'));
+                        final min = parse(_min.text), max = parse(_max.text);
+                        if (!_auto &&
+                            (min == null ||
+                                max == null ||
+                                !min.isFinite ||
+                                !max.isFinite ||
+                                min >= max ||
+                                !(max - min).isFinite)) {
+                          setState(() => _invalid = true);
+                          return;
+                        }
+                        Navigator.pop(context, (
+                          auto: _auto,
+                          min: min ?? 0,
+                          max: max ?? 1,
+                        ));
+                      },
+                      child: Text(l10n.save),
+                    ),
+                  ],
+                ),
+              ),
             ],
           ),
         ),

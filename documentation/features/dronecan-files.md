@@ -178,7 +178,9 @@ truncation and empty-file creation. Inserts/deletes rewrite any shifted bytes.
 
 Before a sparse write, the client reads the remote file and compares it with the
 local baseline. Changed, missing or unreadable baseline content blocks the write
-and reports a conflict; retrying performs a full replacement after confirmation.
+and reports a conflict; retrying performs a full replacement. Existing destinations
+and paths with unavailable metadata require confirmation. If GetInfo reports
+NOT_FOUND (error 2), the retry recreates the file without confirmation.
 Every upload, including a full replacement, is read back and compared with the
 working document before the document is marked saved. A mismatch or failed
 read-back keeps the document dirty and requires a full-replacement retry.
