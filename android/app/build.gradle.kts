@@ -1,7 +1,36 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+}
+
+val signingPropertiesFile = rootProject.file("key.properties")
+val signingProperties = Properties().apply {
+    if (signingPropertiesFile.isFile) {
+        signingPropertiesFile.inputStream().use { load(it) }
+    }
+}
+
+val validateReleaseSigningCredentials = tasks.register("validateReleaseSigningCredentials") {
+    doLast {
+        listOf("storeFile", "storePassword", "keyAlias", "keyPassword").forEach { name ->
+            require(!signingProperties.getProperty(name).isNullOrBlank()) {
+                "Missing $name in android/key.properties"
+            }
+        }
+    }
+}
+
+tasks.configureEach {
+    if (name in setOf(
+            "assembleRelease", "bundleRelease", "packageRelease", "packageReleaseBundle",
+            "signReleaseBundle", "validateSigningRelease",
+        )
+    ) {
+        dependsOn(validateReleaseSigningCredentials)
+    }
 }
 
 android {
@@ -32,11 +61,21 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        create("release") {
+            // Keep configuration and debug builds usable with incomplete credentials.
+            // Release packaging and signing tasks validate all required values.
+            storeFile = signingProperties.getProperty("storeFile")?.takeIf { it.isNotBlank() }
+                ?.let { rootProject.file(it) }
+            storePassword = signingProperties.getProperty("storePassword")?.takeIf { it.isNotBlank() }
+            keyAlias = signingProperties.getProperty("keyAlias")?.takeIf { it.isNotBlank() }
+            keyPassword = signingProperties.getProperty("keyPassword")?.takeIf { it.isNotBlank() }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
