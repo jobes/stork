@@ -77,7 +77,7 @@ class PureTrackAuthService {
         return null;
       }
     } catch (e) {
-      debugPrint('PureTrackAuthService init error: $e');
+      debugPrint('PureTrackAuthService init error (${e.runtimeType})');
       _setState(PureTrackAuthState.unauthenticated);
       return null;
     }
@@ -95,6 +95,7 @@ class PureTrackAuthService {
           .post(
             Uri.parse('$_baseUrl/api/login'),
             headers: {
+              'X-API-Key': _apiKey,
               'Accept': 'application/json',
               'Content-Type': 'application/json',
             },
@@ -138,7 +139,7 @@ class PureTrackAuthService {
       _setState(PureTrackAuthState.error);
       return PureTrackAuthResult(isSuccess: false, errorMessage: errorMsg);
     } catch (e) {
-      debugPrint('PureTrack login error: $e');
+      debugPrint('PureTrack login error (${e.runtimeType})');
       _setState(PureTrackAuthState.error);
       return PureTrackAuthResult(
         isSuccess: false,
@@ -153,7 +154,7 @@ class PureTrackAuthService {
     try {
       await _storage.delete(key: _kPureTrackTokenKey);
     } catch (e) {
-      debugPrint('Error clearing secure token: $e');
+      debugPrint('Error clearing secure token (${e.runtimeType})');
     }
     _setState(PureTrackAuthState.tokenInvalid);
   }
@@ -166,7 +167,9 @@ class PureTrackAuthService {
       await _storage.delete(key: _kPureTrackTokenKey);
       await _storage.delete(key: _kPureTrackUsernameKey);
     } catch (e) {
-      debugPrint('Error during logout secure storage delete: $e');
+      debugPrint(
+        'Error during logout secure storage delete (${e.runtimeType})',
+      );
     }
     _setState(PureTrackAuthState.unauthenticated);
   }

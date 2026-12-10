@@ -762,7 +762,7 @@ class AirportDetailsDialog extends ConsumerWidget {
             separatorBuilder: (context, index) => const SizedBox(width: 8),
             itemBuilder: (context, index) {
               final img = metadata.images[index];
-              final smallUrl = img.getThumbnailUrl(apiKey);
+              final smallUrl = img.getThumbnailUrl();
               return GestureDetector(
                 onTap: () => _showLargeImage(
                   context,
@@ -775,6 +775,7 @@ class AirportDetailsDialog extends ConsumerWidget {
                   borderRadius: BorderRadius.circular(8),
                   child: Image.network(
                     smallUrl,
+                    headers: {'x-openaip-api-key': apiKey},
                     width: 120,
                     height: 120,
                     fit: BoxFit.cover,
@@ -824,9 +825,12 @@ class AirportDetailsDialog extends ConsumerWidget {
                   scrollPhysics: const BouncingScrollPhysics(),
                   builder: (BuildContext context, int index) {
                     final img = images[index];
-                    final largeUrl = img.getFullSizeUrl(apiKey);
+                    final largeUrl = img.getFullSizeUrl();
                     return PhotoViewGalleryPageOptions(
-                      imageProvider: NetworkImage(largeUrl),
+                      imageProvider: NetworkImage(
+                        largeUrl,
+                        headers: {'x-openaip-api-key': apiKey},
+                      ),
                       initialScale: PhotoViewComputedScale.contained,
                       minScale: PhotoViewComputedScale.contained * 0.8,
                       maxScale: PhotoViewComputedScale.covered * 2,

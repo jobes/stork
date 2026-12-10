@@ -77,15 +77,18 @@ The class [OgnInboundConnection](../../lib/features/telemetry/data/ogn_aprs_serv
 *   **Stream Processing:** Decodes UTF-8 byte streams into raw line frames using `LineSplitter()`.
 *   **Reconnection Logic:** Handles disconnects and socket errors gracefully. The provider [trafficProvider](../../lib/features/telemetry/presentation/providers/traffic_provider.dart) schedules reconnections using an exponential backoff strategy (retrying every 2s up to 30s).
 
-### 2.2. PureTrack Service Integration & Streaming
+### 2.2. PureTrack Service Integration & Polling
 Stork integrates PureTrack live tracking via [PuretrackAuthService](../../lib/features/telemetry/data/puretrack_auth_service.dart) and [PuretrackStreamService](../../lib/features/telemetry/data/puretrack_stream_service.dart).
 
 *   **Authentication & Token Management:**
     *   [PuretrackAuthService](../../lib/features/telemetry/data/puretrack_auth_service.dart) manages REST API authentication, login credential validation, token caching, invalidation, and session freshness checks.
     *   If authentication is required or credentials expire, [PureTrackAuthBanner](../../lib/features/telemetry/presentation/widgets/puretrack_auth_banner.dart) displays an interactive alert in the UI for re-authentication.
     *   `PuretrackAuthService` manages HTTP client ownership cleanly, preserving external client instances on `dispose()`.
-*   **SSE / WebSocket Stream Handling:**
-    *   [PuretrackStreamService](../../lib/features/telemetry/data/puretrack_stream_service.dart) connects using a JWT token to stream real-time JSON packets.
+    *   Requests send the application key in `X-API-Key`. Login also includes `key` in its JSON body, as required by the [PureTrack authentication contract](https://puretrack.io/help/api-auth), together with the user's email and password. Traffic requests send the user token in `Authorization: Bearer …`; neither credential is included in the URL.
+    *   User tokens are stored in secure storage. Passwords are used only for the login request and are not persisted by this service.
+    *   Service failure logs include only the exception type, avoiding raw exception messages that could contain credentials or response payloads. The application key still comes from the bundled `.env`; moving it into a header does not make it secret inside a distributed app.
+*   **Traffic Polling:**
+    *   [PuretrackStreamService](../../lib/features/telemetry/data/puretrack_stream_service.dart) requests `/api/traffic` immediately on connection and every five seconds, using viewport bounds and a user bearer token.
     *   Incoming packets are parsed into [PureTrackPacket](../../lib/features/telemetry/data/puretrack_stream_service.dart) objects with robust numeric parsing capability (handling numbers, strings, and missing values safely).
 
 ### 2.3. Dynamic Spatial Viewport Filtering

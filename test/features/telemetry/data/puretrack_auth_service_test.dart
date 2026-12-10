@@ -1,8 +1,10 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:stork/features/telemetry/data/puretrack_auth_service.dart';
 
@@ -100,6 +102,66 @@ void main() {
           value: 'valid_jwt_token',
         ),
       ).called(1);
+    });
+
+    test('login sends the documented credentials over HTTPS', () async {
+      final requests = <http.Request>[];
+      final service = PureTrackAuthService(
+        storage: mockStorage,
+        apiKey: 'application-secret',
+        client: MockClient((request) async {
+          requests.add(request);
+          return http.Response('{}', 401);
+        }),
+      );
+      addTearDown(service.dispose);
+
+      await service.login(
+        username: ' pilot@example.com ',
+        password: 'password-secret',
+      );
+
+      final request = requests.single;
+      expect(request.url.toString(), 'https://puretrack.io/api/login');
+      expect(request.headers['X-API-Key'], 'application-secret');
+      expect(jsonDecode(request.body), {
+        'key': 'application-secret',
+        'email': 'pilot@example.com',
+        'password': 'password-secret',
+      });
+      verifyNever(
+        () => mockStorage.write(
+          key: any(named: 'key'),
+          value: any(named: 'value'),
+        ),
+      );
+    });
+
+    test('login failure does not log sensitive exception text', () async {
+      final messages = <String>[];
+      final originalDebugPrint = debugPrint;
+      debugPrint = (String? message, {int? wrapWidth}) {
+        if (message != null) messages.add(message);
+      };
+      addTearDown(() => debugPrint = originalDebugPrint);
+      final service = PureTrackAuthService(
+        storage: mockStorage,
+        client: MockClient((_) async {
+          throw http.ClientException('application-secret password-secret');
+        }),
+      );
+      addTearDown(service.dispose);
+
+      final result = await service.login(
+        username: 'pilot@example.com',
+        password: 'password-secret',
+      );
+
+      expect(result.isSuccess, isFalse);
+      expect(service.currentState, PureTrackAuthState.error);
+      expect(messages.single, contains('ClientException'));
+      expect(messages.join(), isNot(contains('application-secret')));
+      expect(messages.join(), isNot(contains('password-secret')));
     });
 
     test('login handles 401 failure gracefully', () async {
