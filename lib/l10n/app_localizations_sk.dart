@@ -385,6 +385,45 @@ class AppLocalizationsSk extends AppLocalizations {
   String get gpsNotificationText => 'Sledovanie polohy na pozadí';
 
   @override
+  String get locationAccess => 'Prístup k polohe';
+
+  @override
+  String get backgroundLocation => 'Poloha na pozadí';
+
+  @override
+  String get backgroundLocationAllowAllTheTime => 'Povoliť vždy';
+
+  @override
+  String get privacyPolicyTitle => 'Zásady ochrany súkromia';
+
+  @override
+  String get privacyPolicyBody =>
+      'STORK získava a používa presnú polohu zariadenia na navigáciu a záznam letu v Black Boxe aj na pozadí, keď zamknete displej alebo prepnete do inej aplikácie. Prístup k polohe môžete obmedziť alebo odobrať v nastaveniach Androidu. Môže to prerušiť navigáciu a záznam.\n\nSTORK ukladá trasy letov, profily pilotov a lietadiel, trasy a nastavenia v zariadení. Jednotlivé lety môžete odstrániť v záznamoch letov. Všetky miestne údaje aplikácie odstránite vymazaním jej úložiska v nastaveniach Androidu. Exportované súbory GPX a zdieľané kópie zostanú mimo aplikácie. Odstráňte ich samostatne.\n\nPri pripojení získajú poskytovatelia online služieb vašu IP adresu. Ak GPS nie je dostupné, STORK môže pomocou ipapi.co odhadnúť polohu podľa IP adresy. Letová predpoveď odosiela súradnice službe Open-Meteo. Služby leteckej prevádzky môžu dostať údaje o požadovanej oblasti. Ak pripojíte PureTrack, služba spracuje vaše prihlásenie a požiadavky na údaje o prevádzke.\n\nAk zapnete zdieľanie aktuálnej polohy, STORK odosiela identifikátor lietadla a polohu do siete Open Glider Network (OGN). Iní môžu váš let sledovať a zaznamenať. Prenos cez OGN môže byť nešifrovaný. Ďalšie odosielanie zastavíte vypnutím zdieľania v nastaveniach lietadla.\n\nVymazaním miestnych údajov neodstránite kópie u príjemcov ani poskytovateľov. Platia pre ne ich vlastné pravidlá ochrany a uchovávania údajov. O vymazanie požiadajte priamo ich.\n\nS otázkami o súkromí kontaktujte správcu projektu STORK cez profil https://github.com/jobes. Osobné údaje ani trasy letov nezverejňujte vo verejných hláseniach chýb.';
+
+  @override
+  String get locationAccessDisclosure =>
+      'STORK získava a používa údaje o polohe zariadenia na navigáciu a záznam letu v Black Boxe aj na pozadí, keď zamknete displej alebo prepnete do inej aplikácie. Black Box ukladá trasy letov v tomto zariadení. Môžete ich exportovať a zdieľať ako súbory GPX. Ak máte zapnutú letovú predpoveď, STORK odosiela súradnice odvodené z polohy službe Open-Meteo, aby získal predpoveď. Ak zapnete zdieľanie aktuálnej polohy, STORK odošle vašu polohu a identifikátor lietadla do siete OGN.';
+
+  @override
+  String get locationAccessForegroundInstructions =>
+      'Polohu môžete povoliť počas používania STORK. Ak chcete neskôr zmeniť prístup k polohe na pozadí, otvorte Záznamy letov a vyberte Poloha na pozadí.';
+
+  @override
+  String locationAccessBackgroundInstructions(String option) {
+    return 'V nastaveniach Androidu otvorte Povolenia, potom Poloha a vyberte „$option“. STORK môžete používať aj s polohou povolenou len počas používania aplikácie.';
+  }
+
+  @override
+  String get locationAccessContinue => 'Pokračovať';
+
+  @override
+  String get locationAccessOpenSettings => 'Otvoriť nastavenia Androidu';
+
+  @override
+  String get locationAccessSettingsUnavailable =>
+      'Nastavenia Androidu sa nepodarilo otvoriť. Povolenia polohy nájdete v nastaveniach Androidu v informáciách o aplikácii STORK.';
+
+  @override
   String get altitude => 'Výška';
 
   @override
@@ -3192,8 +3231,13 @@ class AppLocalizationsSk extends AppLocalizations {
   String get weatherAltitudeFt => 'ft AMSL';
 
   @override
-  String get weatherMissingAltitude =>
-      'Nastav výšku pre počasie v profile lietadla alebo v tomto bode trasy.';
+  String get weatherAutomaticMode => 'Automaticky';
+
+  @override
+  String get weatherAutomaticHeight => '1 000 ft AGL';
+
+  @override
+  String get weatherAutomaticAltitude => 'Automaticky (1 000 ft AGL)';
 
   @override
   String get weatherInvalidAltitude => 'Zadaj celé číslo v stopách nad morom.';

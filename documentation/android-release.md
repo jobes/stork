@@ -75,6 +75,21 @@ offline maps, and telemetry before publication. An existing debug installation
 has a different signer and cannot be updated in place with this release APK.
 Export any needed flight data before uninstalling a debug installation.
 
+## Location permissions review
+
+On a clean Android installation, tap the GPS button on the map. The location
+disclosure appears before Android asks for location access. Check that Cancel
+returns to the map and that the GPS works when Android grants location while
+using the app. In Flight Records, tap the Background location icon in the top
+bar to see the disclosure and go to Android's app settings. Open Permissions,
+then Location, to review the available location options on Android 10 and later.
+
+Before declaring background location in Google Play, compare recovery after
+interrupting GPS during a test flight recording with the screen locked. Run
+the same check with while-in-use access and with background access. If the
+results show a need for background access, the reviewer video should show the
+disclosure, the Android permission choice, and recovery in Flight Records.
+
 ## Google Play compatibility
 
 To allow updates between GitHub APKs and Google Play installations using this

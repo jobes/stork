@@ -26,6 +26,7 @@ const forecastGustField = 'wind_gusts_10m';
 /// hourly columns. Interpolates wind, temperature, pressure and precipitation
 /// for a requested time and altitude.
 class ForecastSeries implements ForecastProfile {
+  @override
   final double modelElevationMeters;
   final DateTime downloadedAt;
   final List<DateTime> times;

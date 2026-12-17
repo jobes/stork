@@ -289,6 +289,22 @@ void main() {
 
       expect(find.text('Forecast altitude'), findsOneWidget);
       expect(find.text('Custom'), findsOneWidget);
+      expect(find.text('Automatic (1,000 ft AGL)'), findsNothing);
+      await tester.tap(find.text('Default'));
+      await tester.pumpAndSettle();
+      expect(find.text('Automatic (1,000 ft AGL)'), findsOneWidget);
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(find.text('1,000 ft AGL'), findsOneWidget);
+      expect(
+        providerContainer
+            .read(navigationProvider)
+            .value!
+            .points
+            .single
+            .weatherAltitudeFeet,
+        isNull,
+      );
     });
 
     testWidgets('long press on a waypoint starts reordering', (

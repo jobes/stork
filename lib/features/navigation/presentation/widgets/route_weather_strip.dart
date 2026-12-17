@@ -67,21 +67,10 @@ class RouteWeatherStrip extends ConsumerWidget {
       );
     }
 
-    if (weather.values.every((entry) => entry.altitudeFeet == null)) {
-      return _Notice(
-        icon: Icons.height,
-        message: l10n.weatherMissingAltitude,
-        onTap: null,
-      );
-    }
-
     final destinationIndex = points.isEmpty ? null : points.length - 1;
     final destination = destinationIndex == null
         ? null
         : weather[destinationIndex];
-    if (destination != null && destination.altitudeFeet == null) {
-      return _Notice(icon: Icons.height, message: l10n.weatherMissingAltitude);
-    }
     final wind = destination?.wind;
     if (destination == null || !destination.forecastAvailable || wind == null) {
       if (profiles.isLoading) {

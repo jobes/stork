@@ -7,6 +7,8 @@ import 'draggable_widget.dart';
 class MapWidgetWrapper extends ConsumerWidget {
   final String widgetId;
   final Widget child;
+  final Rect? slot;
+  final Alignment alignment;
   final double defaultTop;
   final double defaultLeft;
   final Iterable<Rect> Function()? dragObstacles;
@@ -15,6 +17,8 @@ class MapWidgetWrapper extends ConsumerWidget {
     super.key,
     required this.widgetId,
     required this.child,
+    this.slot,
+    this.alignment = Alignment.topLeft,
     this.defaultTop = 50.0,
     this.defaultLeft = 16.0,
     this.dragObstacles,
@@ -30,7 +34,10 @@ class MapWidgetWrapper extends ConsumerWidget {
       appSettingsProvider.select((s) => s.value?.widgetPositions[widgetId]),
     );
 
+    final bounds = slot;
     return DraggableWidget(
+      defaultSlot: position == null ? bounds : null,
+      alignment: alignment,
       initialTop: position?.top ?? defaultTop,
       initialLeft: position?.left ?? defaultLeft,
       isDraggable: isDraggable,
@@ -40,7 +47,15 @@ class MapWidgetWrapper extends ConsumerWidget {
             .read(appSettingsProvider.notifier)
             .updateWidgetPosition(widgetId, top, left);
       },
-      child: child,
+      child: bounds == null
+          ? child
+          : ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: bounds.width,
+                maxHeight: bounds.height,
+              ),
+              child: FittedBox(fit: BoxFit.scaleDown, child: child),
+            ),
     );
   }
 }

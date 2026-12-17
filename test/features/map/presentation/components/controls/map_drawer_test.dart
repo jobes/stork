@@ -519,7 +519,7 @@ void main() {
     },
   );
 
-  testWidgets('dragging stops at instruments, compass and map buttons', (
+  testWidgets('dragging skips instruments but respects map controls', (
     tester,
   ) async {
     final container = await _pumpDrawer(
@@ -550,10 +550,13 @@ void main() {
     }
 
     final altitude = tester.getRect(instrument('altitude_widget'));
-    await drag(const Offset(500, 0));
+    await drag(const Offset(130, 0));
     expect(tester.getRect(speed).right, closeTo(altitude.left, 0.01));
 
-    await drag(const Offset(-70, 0));
+    await drag(const Offset(500, 0));
+    expect(tester.getRect(speed).left, greaterThanOrEqualTo(altitude.right));
+    await drag(const Offset(-450, 0));
+    expect(tester.getRect(speed).right, lessThanOrEqualTo(altitude.left));
     await drag(const Offset(0, -300));
     final compass = tester.getRect(find.byType(CompassBar));
     expect(tester.getRect(speed).top, closeTo(compass.bottom, 0.01));
@@ -601,9 +604,8 @@ void main() {
     );
     final clock = instrument('utc_clock_widget');
     expect(find.text('14:32 UTC', findRichText: true), findsOneWidget);
-    final wrapper = tester.widget<MapWidgetWrapper>(clock);
-    expect(wrapper.defaultLeft, 652);
-    expect(wrapper.defaultTop, 50);
+    final map = tester.getRect(find.byType(Scaffold));
+    expect(tester.getBottomLeft(clock), map.bottomLeft + const Offset(16, -16));
 
     await tester.tap(clock);
     await tester.pumpAndSettle();

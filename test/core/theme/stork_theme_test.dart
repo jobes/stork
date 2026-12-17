@@ -60,6 +60,7 @@ void main() {
         'Traffic and alerts',
         'Instruments and connection',
         'Data sources',
+        'Privacy Policy',
       ],
     );
     expect(find.text('Gateway disconnected'), findsOneWidget);

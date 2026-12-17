@@ -161,6 +161,21 @@ class SettingsPage extends ConsumerWidget {
                 subtitle: l10n.dataSourcesSummary,
                 onTap: () => context.push('/settings/data-sources'),
               ),
+              StorkNavigationTile(
+                icon: Icons.privacy_tip_outlined,
+                title: l10n.privacyPolicyTitle,
+                onTap: () => open(
+                  Scaffold(
+                    appBar: AppBar(title: Text(l10n.privacyPolicyTitle)),
+                    body: SafeArea(
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.all(16),
+                        child: SelectableText(l10n.privacyPolicyBody),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             ],
           ),
         ],

@@ -1217,6 +1217,48 @@ void main() {
     },
   );
 
+  testWidgets('GPS asks for confirmation before requesting location', (
+    tester,
+  ) async {
+    final controller = StreamController<Position>.broadcast();
+    final previousPlatform = GeolocatorPlatform.instance;
+    final gps = _GpsPermissions(controller)..grantOnRequest = true;
+    GeolocatorPlatform.instance = gps;
+    addTearDown(() async {
+      GeolocatorPlatform.instance = previousPlatform;
+      await controller.close();
+    });
+    final setup = await _setupFollow(tester);
+    setup.telemetry.setMapViewState(MapViewState.overview);
+
+    await setup.camera.handleGpsToggle(
+      confirmLocationRequest: () async {
+        expect(gps.permissionRequests, 0);
+        return false;
+      },
+    );
+    expect(gps.permissionRequests, 0);
+    expect(gps.getPositionStreamCallCount, 0);
+    expect(setup.telemetry.view, MapViewState.overview);
+
+    await setup.camera.handleGpsToggle(
+      confirmLocationRequest: () async {
+        expect(gps.permissionRequests, 0);
+        return true;
+      },
+    );
+    expect(gps.permissionRequests, 1);
+    expect(gps.getPositionStreamCallCount, 1);
+
+    await setup.camera.handleGpsToggle(
+      confirmLocationRequest: () async {
+        fail('Existing location access must not show the disclosure again');
+      },
+    );
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(gps.permissionRequests, 1);
+  });
+
   testWidgets('GPS can request permission after focusing a search result', (
     tester,
   ) async {
@@ -1255,6 +1297,29 @@ void main() {
     await setup.camera.handleGpsToggle();
     await tester.pump(const Duration(milliseconds: 250));
     expect(gps.permissionRequests, 2);
+    expect(setup.telemetry.view, MapViewState.follow);
+  });
+
+  testWidgets('GPS starts when location was granted from app settings', (
+    tester,
+  ) async {
+    final controller = StreamController<Position>.broadcast();
+    final previousPlatform = GeolocatorPlatform.instance;
+    final gps = _GpsPermissions(controller);
+    GeolocatorPlatform.instance = gps;
+    addTearDown(() async {
+      GeolocatorPlatform.instance = previousPlatform;
+      await controller.close();
+    });
+    final setup = await _setupFollow(tester);
+    setup.telemetry.setMapViewState(MapViewState.overview);
+    gps.permission = LocationPermission.always;
+
+    await setup.camera.handleGpsToggle();
+    await tester.pump(const Duration(milliseconds: 250));
+
+    expect(gps.getPositionStreamCallCount, 1);
+    expect(gps.permissionRequests, 0);
     expect(setup.telemetry.view, MapViewState.follow);
   });
 

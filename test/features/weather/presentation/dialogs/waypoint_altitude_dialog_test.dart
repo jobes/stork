@@ -1,3 +1,9 @@
+import 'dart:async';
+
+import 'package:stork/features/weather/domain/forecast_profile.dart';
+import 'package:stork/features/weather/domain/forecast_route.dart';
+import 'package:stork/features/weather/data/models/forecast_series.dart';
+import 'package:stork/features/weather/presentation/providers/flight_weather_provider.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -41,6 +47,77 @@ class _Navigation extends NavigationNotifier {
 }
 
 void main() {
+  testWidgets(
+    'open preview replaces its initial reference when terrain arrives',
+    (tester) async {
+      final eta = DateTime.utc(2026, 11, 16, 14);
+      final point = ForecastRoutePoint(
+        id: 'waypoint-0',
+        waypointIndex: 0,
+        location: (latitude: 48, longitude: 17),
+        eta: eta,
+        duration: Duration.zero,
+        distanceMeters: 0,
+        altitudeFeet: null,
+      );
+      final reference = Completer<ForecastReference>();
+      final series = ForecastSeries.fromJson({
+        'elevation': 0,
+        'hourly': {
+          'time': [
+            for (var i = 0; i < 2; i++)
+              eta.add(Duration(hours: i)).millisecondsSinceEpoch ~/ 1000,
+          ],
+          'surface_pressure': [1000, 1000],
+          'wind_speed_950hPa': [36, 36],
+          'wind_direction_950hPa': [90, 90],
+          'geopotential_height_950hPa': [400, 400],
+          'wind_speed_925hPa': [72, 72],
+          'wind_direction_925hPa': [90, 90],
+          'geopotential_height_925hPa': [600, 600],
+        },
+      }, eta);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            appSettingsProvider.overrideWith(_Settings.new),
+            navigationProvider.overrideWith(_Navigation.new),
+            flightWeatherPlanProvider.overrideWithValue([point]),
+            routeForecastReferenceProvider(point.id)
+                .overrideWith((ref) => reference.future),
+          ],
+          child: MaterialApp(
+            localizationsDelegates: appLocalizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: Consumer(
+                builder: (context, ref, _) => TextButton(
+                  onPressed: () => showWaypointAltitudeDialog(
+                    context,
+                    ref,
+                    waypoint: _first,
+                    waypointIndex: 0,
+                    defaultFeet: null,
+                    forecastPoint: point,
+                    series: series,
+                    reference: (terrainMeters: null, airportMeters: 95.2),
+                  ),
+                  child: const Text('Edit'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Edit'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('090° · 36'), findsOneWidget);
+      reference.complete((terrainMeters: 295.2, airportMeters: 95.2));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('090° · 72'), findsOneWidget);
+    },
+  );
+
   for (final action in ['remove earlier', 'remove edited', 'default']) {
     testWidgets('altitude save handles $action while the dialog is open', (
       tester,

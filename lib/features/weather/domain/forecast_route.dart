@@ -16,6 +16,14 @@ typedef ForecastWaypoint = ({
   int? altitudeFeet,
 });
 
+/// One end of a mixed leg needs a terrain lookup after route planning.
+typedef MixedAltitude = ({
+  String automaticId,
+  ForecastLocation automaticLocation,
+  double automaticWeight,
+  double manualFeet,
+});
+
 @freezed
 abstract class ForecastRoutePoint with _$ForecastRoutePoint {
   const factory ForecastRoutePoint({
@@ -26,6 +34,7 @@ abstract class ForecastRoutePoint with _$ForecastRoutePoint {
     required Duration duration,
     required double distanceMeters,
     required double? altitudeFeet,
+    MixedAltitude? mixedAltitude,
     double? bearing,
     int? waypointIndex,
   }) = _ForecastRoutePoint;
@@ -164,6 +173,7 @@ class ForecastRoute {
       ForecastLocation? profileLocation,
       required double distance,
       required double? feet,
+      MixedAltitude? mixed,
       double? bearing,
       int? waypoint,
     }) {
@@ -176,6 +186,7 @@ class ForecastRoute {
         duration: duration,
         distanceMeters: distance,
         altitudeFeet: feet,
+        mixedAltitude: mixed,
         bearing: bearing,
         waypointIndex: waypoint,
       );
@@ -187,20 +198,48 @@ class ForecastRoute {
     final firstStartHeight =
         (previousWaypointAltitudeFeet ?? defaultAltitudeFeet)?.toDouble();
 
-    double? heightBetween(double? start, double? end, double fraction) =>
-        start != null && end != null ? start + (end - start) * fraction : null;
+    ({double? feet, MixedAltitude? mixed}) heightBetween(
+      int index,
+      double fraction,
+    ) {
+      final start = index == 0 ? firstStartHeight : altitude(index - 1);
+      final end = altitude(index);
+      if (start == null && end == null) return (feet: null, mixed: null);
+      if (fraction == 0 && start != null) return (feet: start, mixed: null);
+      if (fraction == 1 && end != null) return (feet: end, mixed: null);
+      // Auto-advance can start the next leg before reaching its first point.
+      // Even at zero progress, its automatic endpoint is at fixed coordinates.
+      if (start != null && end != null) {
+        return (feet: start + (end - start) * fraction, mixed: null);
+      }
+      final leg = _legs[index + offset];
+      final automaticId = start != null
+          ? forecastWaypointPointId(index + offset)
+          : index + offset == 0
+          ? forecastOriginPointId
+          : forecastWaypointPointId(index + offset - 1);
+      return (
+        feet: null,
+        mixed: (
+          automaticId: automaticId,
+          automaticLocation: start == null ? leg.start : leg.end,
+          automaticWeight: start == null ? 1 - fraction : fraction,
+          manualFeet: start ?? end!,
+        ),
+      );
+    }
 
     final originFraction = flying && first.distance > 0
         ? (1 - remainingFirst / first.distance).clamp(0.0, 1.0)
         : 0.0;
+    final originHeight = heightBetween(0, originFraction);
     result.add(
       point(
         id: forecastOriginPointId,
         location: origin,
         distance: 0,
-        feet: originFraction == 0
-            ? firstStartHeight
-            : heightBetween(firstStartHeight, altitude(0), originFraction),
+        feet: originHeight.feet,
+        mixed: originHeight.mixed,
         bearing: forecastBearing(origin, first.end),
       ),
     );
@@ -239,21 +278,15 @@ class ForecastRoute {
               sampleDistance,
             )
           : sample.location;
-      final startHeight = legIndex == 0
-          ? firstStartHeight
-          : altitude(legIndex - 1);
-      final height = heightBetween(
-        startHeight,
-        altitude(legIndex),
-        sample.fraction,
-      );
+      final height = heightBetween(legIndex, sample.fraction);
       result.add(
         point(
           id: forecastSamplePointId(index),
           location: location,
           profileLocation: sample.location,
           distance: sampleDistance,
-          feet: height,
+          feet: height.feet,
+          mixed: height.mixed,
           bearing: forecastBearing(location, leg.end),
         ),
       );

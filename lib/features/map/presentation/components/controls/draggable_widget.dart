@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 
 class DraggableWidget extends StatefulWidget {
   final Widget child;
+  final Rect? defaultSlot;
+  final Alignment alignment;
   final double initialTop;
   final double initialLeft;
   final bool isDraggable;
@@ -13,6 +15,8 @@ class DraggableWidget extends StatefulWidget {
   const DraggableWidget({
     super.key,
     required this.child,
+    this.defaultSlot,
+    this.alignment = Alignment.topLeft,
     required this.initialTop,
     required this.initialLeft,
     required this.isDraggable,
@@ -29,6 +33,7 @@ class _DraggableWidgetState extends State<DraggableWidget>
   late double _top;
   late double _left;
   bool _isDragging = false;
+  late Offset _dragTarget;
   Size? _lastScreenSize;
   final GlobalKey _key = GlobalKey();
 
@@ -96,8 +101,16 @@ class _DraggableWidgetState extends State<DraggableWidget>
 
     final current = Offset(_left, _top);
     final screen = MediaQuery.sizeOf(context);
-    final target = _boundedPosition(current + delta, box.size, screen);
+    // Keep tracking the gesture while the visible card waits at an obstacle.
+    _dragTarget = _boundedPosition(_dragTarget + delta, box.size, screen);
+    final target = _dragTarget;
     final obstacles = widget.dragObstacles?.call().toList() ?? const <Rect>[];
+    final destination = target & box.size;
+    if (!obstacles.any(destination.overlaps)) {
+      _left = target.dx;
+      _top = target.dy;
+      return;
+    }
     final rect = current & box.size;
 
     // Resolve each axis separately so a diagonal drag can slide along an edge.
@@ -164,9 +177,10 @@ class _DraggableWidgetState extends State<DraggableWidget>
   }
 
   /// Resolves screen bounds after layout, when the widget has its final size.
-  void _constrainToBounds({bool saveAfterConstrain = false}) {
+  void _constrainToBounds() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      if (widget.defaultSlot != null) return;
       final context = _key.currentContext;
       final box = context?.findRenderObject();
       if (context == null || box is! RenderBox || !box.hasSize) return;
@@ -185,7 +199,7 @@ class _DraggableWidgetState extends State<DraggableWidget>
         });
       }
 
-      if (widget.isDraggable && (saveAfterConstrain || changed)) {
+      if (widget.isDraggable && changed) {
         widget.onDragEnd(_top, _left);
       }
     });
@@ -272,13 +286,27 @@ class _DraggableWidgetState extends State<DraggableWidget>
       ],
     );
 
+    final slot = _isDragging ? null : widget.defaultSlot;
+    final right = slot != null && widget.alignment.x > 0;
+    final bottom = slot != null && widget.alignment.y > 0;
     return Positioned(
-      top: _top,
-      left: _left,
+      top: bottom ? null : slot?.top ?? _top,
+      left: right ? null : slot?.left ?? _left,
+      right: right ? screenSize.width - slot.right : null,
+      bottom: bottom ? screenSize.height - slot.bottom : null,
       child: GestureDetector(
         onPanStart: widget.isDraggable
             ? (details) {
                 setState(() {
+                  if (slot != null) {
+                    final size = _key.currentContext!.size!;
+                    final origin = widget.alignment
+                        .inscribe(size, slot)
+                        .topLeft;
+                    _left = origin.dx;
+                    _top = origin.dy;
+                  }
+                  _dragTarget = Offset(_left, _top);
                   _isDragging = true;
                 });
               }
@@ -290,10 +318,8 @@ class _DraggableWidgetState extends State<DraggableWidget>
             : null,
         onPanEnd: widget.isDraggable
             ? (details) {
-                setState(() {
-                  _isDragging = false;
-                });
-                _constrainToBounds(saveAfterConstrain: true);
+                widget.onDragEnd(_top, _left);
+                setState(() => _isDragging = false);
               }
             : null,
         onPanCancel: widget.isDraggable

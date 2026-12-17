@@ -3,12 +3,39 @@ import 'dart:convert';
 import '../utils/geo_utils.dart';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart' as geo;
 import 'package:http/http.dart' as http;
 import 'package:maplibre/maplibre.dart';
 
 class LocationService {
   static const String _geoIpUrl = 'https://ipapi.co/json/';
+  static const _locationPermissions = MethodChannel(
+    'stork/location_permissions',
+  );
+
+  /// Null on platforms without a separate background location permission.
+  /// Android 10 returns an empty label because its option label API arrived in 11.
+  static Future<String?> backgroundPermissionOptionLabel() async {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return null;
+    try {
+      return await _locationPermissions.invokeMethod<String>(
+        'backgroundPermissionOptionLabel',
+      );
+    } on PlatformException {
+      return null;
+    } on MissingPluginException {
+      return null;
+    }
+  }
+
+  static Future<bool> openAppLocationSettings() async {
+    try {
+      return await geo.Geolocator.openAppSettings();
+    } on PlatformException {
+      return false;
+    }
+  }
 
   /// Checks if the application already has GPS permissions.
   static Future<bool> hasPermission() async {

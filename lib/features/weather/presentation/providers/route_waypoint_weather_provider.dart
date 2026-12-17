@@ -40,7 +40,7 @@ Map<int, RouteWaypointWeather> routeWaypointWeather(Ref ref) {
   final enabled = ref.watch(
     appSettingsProvider.select((s) => s.value?.showFlightWeather ?? false),
   );
-  final points = ref.watch(flightWeatherPlanProvider);
+  final points = ref.watch(resolvedWeatherPlanProvider);
   final timing = ref.watch(routePointTimingProvider);
   final profiles = enabled
       ? ref.watch(flightForecastProfilesProvider).value
@@ -90,6 +90,7 @@ RouteWaypointWeather _weatherForPoint(
       ? series.atReference(
           eta,
           altitudeFeet: altitudeFeet,
+          useAutomaticAltitude: point.mixedAltitude == null,
           reference: reference,
         )
       : null;
@@ -126,7 +127,7 @@ Map<String, RoutePointWind> routePointWinds(Ref ref) {
   final enabled = ref.watch(
     appSettingsProvider.select((s) => s.value?.showFlightWeather ?? false),
   );
-  final points = ref.watch(flightWeatherPlanProvider);
+  final points = ref.watch(resolvedWeatherPlanProvider);
   if (!enabled || points.isEmpty) return const {};
   final profiles = ref.watch(flightForecastProfilesProvider).value;
   if (profiles == null) return const {};
@@ -158,10 +159,11 @@ RoutePointWind? _pointWind(
 }) {
   final eta = timing == null ? point.eta : timing.eta;
   final altitudeFeet = point.altitudeFeet;
-  if (eta == null || series == null || altitudeFeet == null) return null;
+  if (eta == null || series == null) return null;
   final forecast = series.atReference(
     eta,
     altitudeFeet: altitudeFeet,
+    useAutomaticAltitude: point.mixedAltitude == null,
     reference: reference,
   );
   if (forecast == null) return null;

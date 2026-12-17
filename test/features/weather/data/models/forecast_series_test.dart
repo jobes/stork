@@ -30,6 +30,42 @@ void main() {
     }, time);
   });
 
+  test('automatic height follows terrain, airport, then model elevation', () {
+    const terrain = (terrainMeters: 975.0, airportMeters: 965.0);
+    const airport = (terrainMeters: null, airportMeters: 965.0);
+    expect(series.automaticAltitudeMeters(terrain), closeTo(1279.8, 0.001));
+    expect(series.automaticAltitudeMeters(airport), closeTo(1269.8, 0.001));
+    expect(series.automaticAltitudeMeters(null), closeTo(1254.8, 0.001));
+    expect(series.atReference(time)!.wind!.speedMs, closeTo(10, 0.001));
+    expect(series.atReference(time, altitudeFeet: 1000)!.wind, isNull);
+  });
+
+  test('automatic wind and temperature use the same local height', () {
+    final profile = ForecastSeries.fromJson({
+      'elevation': 100,
+      'hourly': {
+        'time': [
+          for (var i = 0; i < 2; i++)
+            time.add(Duration(hours: i)).millisecondsSinceEpoch ~/ 1000,
+        ],
+        'surface_pressure': [1000, 1000],
+        'temperature_180m': [20, 20],
+        'temperature_925hPa': [10, 10],
+        'wind_speed_180m': [36, 36],
+        'wind_speed_925hPa': [72, 72],
+        'wind_direction_180m': [90, 90],
+        'wind_direction_925hPa': [90, 90],
+        'geopotential_height_925hPa': [580, 580],
+      },
+    }, time);
+    final forecast = profile.atReference(
+      time,
+      reference: (terrainMeters: 125.2, airportMeters: null),
+    )!;
+    expect(forecast.wind!.speedMs, closeTo(15, 0.001));
+    expect(forecast.temperatureC, closeTo(15, 0.001));
+  });
+
   test(
     'samples near-surface and pressure levels through north and over time',
     () {

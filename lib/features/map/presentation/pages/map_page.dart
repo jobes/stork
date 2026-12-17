@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -13,6 +14,7 @@ import '../../../../core/services/style_provider.dart';
 import '../../../../core/startup/initial_map_camera.dart';
 import '../../../../core/startup/map_startup_provider.dart';
 import '../../../../core/services/location_provider.dart';
+import '../../../../core/widgets/location_access_disclosure.dart';
 
 import '../../../telemetry/presentation/providers/telemetry_provider.dart';
 import '../components/controls/map_drawer.dart';
@@ -34,6 +36,7 @@ import '../../../telemetry/presentation/widgets/vhf_radio_telemetry_widget.dart'
 import '../../../telemetry/presentation/widgets/vario_telemetry_widget.dart';
 import '../../../telemetry/presentation/widgets/collision_warning_banner.dart';
 import '../components/controls/map_widget_wrapper.dart';
+import '../components/controls/map_widget_layout.dart';
 import '../components/controls/utc_clock_widget.dart';
 import '../providers/map_camera_provider.dart';
 import '../providers/map_radar.dart';
@@ -54,6 +57,7 @@ class MapPage extends ConsumerStatefulWidget {
 
 class _MapPageState extends ConsumerState<MapPage> with WidgetsBindingObserver {
   bool _isDrawerOpen = false;
+  bool _gpsToggleInProgress = false;
   late final InitialMapCamera? _initialCamera = _prepareInitialCamera();
 
   InitialMapCamera? _prepareInitialCamera() {
@@ -128,6 +132,25 @@ class _MapPageState extends ConsumerState<MapPage> with WidgetsBindingObserver {
     // Restore normal system UI mode when leaving the map page
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
     super.dispose();
+  }
+
+  Future<void> _toggleGps() async {
+    if (_gpsToggleInProgress) return;
+    _gpsToggleInProgress = true;
+    try {
+      final isAndroid =
+          !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+      await ref
+          .read(mapCameraProvider.notifier)
+          .handleGpsToggle(
+            confirmLocationRequest: isAndroid
+                ? () async =>
+                      mounted && await showLocationAccessDisclosure(context)
+                : null,
+          );
+    } finally {
+      _gpsToggleInProgress = false;
+    }
   }
 
   Future<void> _openMapSearch() async {
@@ -356,15 +379,39 @@ class _MapPageState extends ConsumerState<MapPage> with WidgetsBindingObserver {
     final overlayTop = isEditingWidgets || controlScale > 1.0
         ? math.max(compassBarHeight, controlsBottom + MapControls.padding)
         : compassBarHeight;
-    double currentX = 16.0;
-    double currentY = controlScale > 1.0 ? overlayTop : 50.0;
-    const double rightMargin = 16.0;
-    const double itemGap = 9.0;
-    const double rowHeight = 60.0;
+    final layout = MapWidgetLayout(
+      size: MediaQuery.sizeOf(context),
+      padding: safePadding,
+      scale: controlScale,
+      buttonScale: buttonScale,
+    );
+
+    Widget instrument(
+      String id,
+      Rect slot,
+      Widget child, [
+      Alignment alignment = Alignment.topLeft,
+    ]) {
+      return MapWidgetWrapper(
+        key: _widgetKeys.putIfAbsent(id, GlobalKey.new),
+        dragObstacles: () => _dragObstacles(id),
+        widgetId: id,
+        slot: slot,
+        alignment: alignment,
+        child: child,
+      );
+    }
+
+    final startX = layout.speed.left;
+    double currentX = startX;
+    double currentY = layout.vario.bottom + MapWidgetLayout.gap;
+    final rightMargin = safePadding.right + MapControls.padding;
+    const itemGap = MapWidgetLayout.gap;
+    final rowHeight = 60.0 * controlScale;
 
     Widget buildWidget(String id, double width, Widget child) {
-      if (currentX > 16.0 && currentX + width > screenWidth - rightMargin) {
-        currentX = 16.0;
+      if (currentX > startX && currentX + width > screenWidth - rightMargin) {
+        currentX = startX;
         currentY += rowHeight + itemGap;
       }
       final double left = currentX;
@@ -483,17 +530,27 @@ class _MapPageState extends ConsumerState<MapPage> with WidgetsBindingObserver {
               right: 0,
               child: AbsorbPointer(key: _compassKey, child: const CompassBar()),
             ),
-            buildWidget('speed_widget', 150.0, const SpeedTelemetryWidget()),
-            buildWidget(
-              'altitude_widget',
-              150.0,
-              const AltitudeTelemetryWidget(),
+            instrument(
+              'speed_widget',
+              layout.speed,
+              const SpeedTelemetryWidget(),
             ),
-            buildWidget('vario_widget', 150.0, const VarioTelemetryWidget()),
-            buildWidget(
+            instrument(
+              'altitude_widget',
+              layout.altitude,
+              const AltitudeTelemetryWidget(),
+              Alignment.topRight,
+            ),
+            instrument(
+              'vario_widget',
+              layout.vario,
+              const VarioTelemetryWidget(),
+            ),
+            instrument(
               'flight_time_widget',
-              150.0,
+              layout.flightTime,
               const FlightTimeTelemetryWidget(),
+              Alignment.topRight,
             ),
             if (isOilTempSupported)
               buildWidget(
@@ -534,10 +591,11 @@ class _MapPageState extends ConsumerState<MapPage> with WidgetsBindingObserver {
                 const VhfRadioTelemetryWidget(),
               ),
             if (showUtcClock)
-              buildWidget(
+              instrument(
                 'utc_clock_widget',
-                120.0 * controlScale,
+                layout.clock,
                 const UtcClockWidget(),
+                Alignment.bottomLeft,
               ),
             if (navigationAsync.value?.isActive == true &&
                 navigationAsync.value?.points.isNotEmpty == true)
@@ -548,8 +606,10 @@ class _MapPageState extends ConsumerState<MapPage> with WidgetsBindingObserver {
                 ),
                 dragObstacles: () => _dragObstacles('navigation_widget'),
                 widgetId: 'navigation_widget',
-                defaultTop: currentY + rowHeight + itemGap,
-                defaultLeft: 16.0,
+                defaultTop: currentX == startX
+                    ? currentY
+                    : currentY + rowHeight + itemGap,
+                defaultLeft: startX,
                 child: const NavigationTelemetryWidget(),
               ),
             Builder(
@@ -562,7 +622,7 @@ class _MapPageState extends ConsumerState<MapPage> with WidgetsBindingObserver {
                 doneButtonKey: _doneButtonKey,
                 alertIndicatorKey: _alertIndicatorKey,
                 onMenuPressed: () => Scaffold.of(context).openDrawer(),
-                onGpsPressed: cameraController.handleGpsToggle,
+                onGpsPressed: _toggleGps,
                 onSearchPressed: _openMapSearch,
                 onFinishEditing: isEditingWidgets ? _finishEditing : null,
               ),

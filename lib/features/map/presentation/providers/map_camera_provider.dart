@@ -570,7 +570,9 @@ class MapCamera extends _$MapCamera {
     }
   }
 
-  Future<void> handleGpsToggle() async {
+  Future<void> handleGpsToggle({
+    Future<bool> Function()? confirmLocationRequest,
+  }) async {
     // A live external GPS fix does not require the phone's location service.
     final external = ref.read(telemetryProvider);
     if (external.isGpsDroneCan &&
@@ -588,6 +590,11 @@ class MapCamera extends _$MapCamera {
 
     final hasPermission = await LocationService.hasPermission();
     if (!ref.mounted) return;
+
+    if (!hasPermission && confirmLocationRequest != null) {
+      final confirmed = await confirmLocationRequest();
+      if (!confirmed || !ref.mounted) return;
+    }
 
     final telemetry = ref.read(telemetryProvider);
     final mapViewState = telemetry.mapViewState;
@@ -624,6 +631,9 @@ class MapCamera extends _$MapCamera {
         ref.read(telemetryProvider.notifier).setMapViewState(previousView);
       }
     } else {
+      // Location may have been granted from Android settings while the map
+      // was already open.
+      ref.read(geolocatorStreamProvider.notifier).start();
       final nextState = mapViewState == MapViewState.follow
           ? MapViewState.overview
           : MapViewState.follow;
