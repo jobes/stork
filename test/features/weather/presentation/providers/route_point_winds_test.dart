@@ -60,6 +60,28 @@ class _Plan extends FlightWeatherPlanNotifier {
   ];
 }
 
+const _missingEndpoint = (latitude: 48.8, longitude: 17.2);
+
+class _UnresolvedMixedPlan extends _Plan {
+  @override
+  List<ForecastRoutePoint> build() {
+    final points = super.build();
+    return [
+      points[0],
+      points[1].copyWith(altitudeFeet: null),
+      points[2].copyWith(
+        altitudeFeet: null,
+        mixedAltitude: (
+          automaticId: 'waypoint-1',
+          automaticLocation: _missingEndpoint,
+          automaticWeight: 0.5,
+          manualFeet: 2000,
+        ),
+      ),
+    ];
+  }
+}
+
 ForecastSeries _series() => ForecastSeries.fromJson({
   'elevation': 100,
   'hourly': {
@@ -68,6 +90,8 @@ ForecastSeries _series() => ForecastSeries.fromJson({
         _now.add(Duration(hours: i)).millisecondsSinceEpoch ~/ 1000,
     ],
     'surface_pressure': [1000, 1000, 1000],
+    'wind_speed_180m': [36, 72, 36],
+    'wind_direction_180m': [0, 0, 0],
     'wind_speed_950hPa': [36, 72, 36],
     'wind_direction_950hPa': [0, 0, 0],
     'geopotential_height_950hPa': [500, 500, 500],
@@ -106,13 +130,16 @@ ProviderContainer _container({
   bool enabled = true,
   Map<String, TimedRoutePoint>? timing,
   double? terrain,
+  FlightWeatherPlanNotifier Function() plan = _Plan.new,
 }) {
   final series = _series();
   return ProviderContainer(
     overrides: [
       appSettingsProvider.overrideWith(() => _Settings(enabled: enabled)),
       navigationProvider.overrideWith(_Navigation.new),
-      flightWeatherPlanProvider.overrideWith(_Plan.new),
+      flightWeatherPlanProvider.overrideWith(plan),
+      forecastPointTerrainProvider(_missingEndpoint)
+          .overrideWith((ref) async => null),
       routePointTimingProvider.overrideWith((ref) => timing ?? _timing()),
       forecastPointTerrainProvider(_location)
           .overrideWith((ref) async => terrain),
@@ -130,6 +157,108 @@ ProviderContainer _container({
 }
 
 void main() {
+  test('unresolved mixed samples keep gusts and omit altitude wind', () async {
+    final container = _container(
+      plan: _UnresolvedMixedPlan.new,
+      timing: {..._timing(), 'sample-0': _timing()['waypoint-0']!},
+    );
+    addTearDown(container.dispose);
+    final subscription = container.listen(routePointWindsProvider, (_, _) {});
+    await container.read(flightForecastProfilesProvider.future);
+    await container.read(routeForecastReferencesProvider.future);
+    await container.read(forecastPointTerrainProvider(_missingEndpoint).future);
+    final winds = subscription.read();
+    expect(winds['waypoint-0']!.wind, isNotNull);
+    expect(winds['sample-0']!.wind, isNull);
+    expect(winds['sample-0']!.gustMs, 20);
+  });
+
+  test(
+    'mixed legs interpolate in AMSL and automatic legs keep local AGL',
+    () async {
+      const waypoints = [
+        (latitude: 48.6, longitude: 17.2, altitudeFeet: 5000),
+        (latitude: 49.0, longitude: 17.2, altitudeFeet: null),
+        (latitude: 49.4, longitude: 17.2, altitudeFeet: null),
+      ];
+      final route = ForecastRoute.plan(_location, waypoints, 20);
+      final plan = route.forecastPoints(
+        position: _location,
+        points: waypoints,
+        departure: _now,
+        groundSpeed: 20,
+        flying: false,
+        defaultAltitudeFeet: null,
+      );
+      final container = ProviderContainer(
+        overrides: [
+          appSettingsProvider.overrideWith(_Settings.new),
+          flightWeatherPlanProvider.overrideWithValue(plan),
+          flightForecastProfilesProvider.overrideWith((ref) async => null),
+          forecastPointTerrainProvider(_location)
+              .overrideWith((ref) async => 152.4),
+          routeForecastReferenceProvider('waypoint-1').overrideWith(
+            (ref) async => (terrainMeters: null, airportMeters: 304.8),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      final sub = container.listen(resolvedWeatherPlanProvider, (_, _) {});
+      await container.read(forecastPointTerrainProvider(_location).future);
+      await container.read(routeForecastReferenceProvider('waypoint-1').future);
+      final points = sub.read();
+      final leg = points[1].distanceMeters;
+      final samples = points.skip(4);
+      expect(samples.length, greaterThan(8));
+      for (final sample in samples) {
+        final progress = sample.distanceMeters / leg;
+        if (progress < 1) {
+          expect(sample.altitudeFeet, closeTo(1500 + 3500 * progress, 0.1));
+        } else if (progress < 2) {
+          expect(
+            sample.altitudeFeet,
+            closeTo(5000 - 3000 * (progress - 1), 0.1),
+          );
+        } else {
+          expect(sample.altitudeFeet, isNull);
+        }
+      }
+      expect(points[1].altitudeFeet, 5000);
+      expect(points[2].altitudeFeet, isNull);
+    },
+  );
+
+  test(
+    'mixed climb keeps the departure terrain as the aircraft moves',
+    () async {
+      const waypoints = [(latitude: 48.6, longitude: 17.2, altitudeFeet: 5000)];
+      final route = ForecastRoute.plan(_location, waypoints, 20);
+      final plan = route.forecastPoints(
+        position: (latitude: 48.4, longitude: 17.2),
+        points: waypoints,
+        departure: _now,
+        groundSpeed: 20,
+        flying: true,
+        defaultAltitudeFeet: null,
+      );
+      final container = ProviderContainer(
+        overrides: [
+          appSettingsProvider.overrideWith(_Settings.new),
+          flightWeatherPlanProvider.overrideWithValue(plan),
+          flightForecastProfilesProvider.overrideWith((ref) async => null),
+          forecastPointTerrainProvider(_location)
+              .overrideWith((ref) async => 152.4),
+          forecastPointTerrainProvider(plan.first.location)
+              .overrideWith((ref) async => 900),
+        ],
+      );
+      addTearDown(container.dispose);
+      final sub = container.listen(resolvedWeatherPlanProvider, (_, _) {});
+      await container.read(forecastPointTerrainProvider(_location).future);
+      expect(sub.read().first.altitudeFeet, closeTo(3250, 0.1));
+    },
+  );
+
   test('reads wind at each point at its estimated arrival time', () async {
     final container = _container();
     addTearDown(container.dispose);

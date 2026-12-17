@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:clock/clock.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -54,9 +56,10 @@ class _MapAlerts extends MapAlerts {
 }
 
 class _Settings extends AppSettingsNotifier {
-  _Settings(this.widgetPositions);
+  _Settings(this.widgetPositions, this.positionSaveGate);
 
   final Map<String, WidgetPosition> widgetPositions;
+  final Future<void>? positionSaveGate;
   @override
   AppSettings build() => AppSettings(
     pilotId: 'pilot',
@@ -91,6 +94,7 @@ class _Settings extends AppSettingsNotifier {
     double top,
     double left,
   ) async {
+    if (positionSaveGate != null) await positionSaveGate;
     state = AsyncData(
       state.requireValue.copyWith(
         widgetPositions: {
@@ -162,9 +166,12 @@ class _MapCamera extends MapCamera {
 }
 
 class _Telemetry extends TelemetryNotifier {
+  _Telemetry(this.telemetry);
+
+  final TelemetryState telemetry;
+
   @override
-  TelemetryState build() =>
-      const TelemetryState(mapViewState: MapViewState.overview);
+  TelemetryState build() => telemetry;
 }
 
 class _MapStub extends StatelessWidget {
@@ -183,6 +190,10 @@ Future<ProviderContainer> _pumpDrawer(
   bool useMapPage = false,
   List<Map<String, dynamic>>? airportRecords,
   Map<String, WidgetPosition> widgetPositions = const {},
+  Future<void>? positionSaveGate,
+  TelemetryState telemetry = const TelemetryState(
+    mapViewState: MapViewState.overview,
+  ),
 }) async {
   final router = GoRouter(
     routes: [
@@ -205,7 +216,9 @@ Future<ProviderContainer> _pumpDrawer(
   final container = ProviderContainer(
     retry: (_, _) => null,
     overrides: [
-      appSettingsProvider.overrideWith(() => _Settings(widgetPositions)),
+      appSettingsProvider.overrideWith(
+        () => _Settings(widgetPositions, positionSaveGate),
+      ),
       pilotStateProvider.overrideWith(_Pilots.new),
       aircraftStateProvider.overrideWith(_Aircraft.new),
       navigationProvider.overrideWith(() => _Navigation(navigation)),
@@ -221,7 +234,7 @@ Future<ProviderContainer> _pumpDrawer(
         mapCameraProvider.overrideWith(_MapCamera.new),
         mapClockProvider.overrideWithValue(DateTime.utc(2026, 11, 12, 14, 32)),
         mapAlertsProvider.overrideWith(_MapAlerts.new),
-        telemetryProvider.overrideWith(_Telemetry.new),
+        telemetryProvider.overrideWith(() => _Telemetry(telemetry)),
         activeCollisionAlertProvider.overrideWith((ref) => null),
         aglProvider.overrideWith(
           (ref) => const AglState(
@@ -519,7 +532,7 @@ void main() {
     },
   );
 
-  testWidgets('dragging stops at instruments, compass and map buttons', (
+  testWidgets('dragging skips instruments but respects map controls', (
     tester,
   ) async {
     final container = await _pumpDrawer(
@@ -550,10 +563,13 @@ void main() {
     }
 
     final altitude = tester.getRect(instrument('altitude_widget'));
-    await drag(const Offset(500, 0));
+    await drag(const Offset(130, 0));
     expect(tester.getRect(speed).right, closeTo(altitude.left, 0.01));
 
-    await drag(const Offset(-70, 0));
+    await drag(const Offset(500, 0));
+    expect(tester.getRect(speed).left, greaterThanOrEqualTo(altitude.right));
+    await drag(const Offset(-450, 0));
+    expect(tester.getRect(speed).right, lessThanOrEqualTo(altitude.left));
     await drag(const Offset(0, -300));
     final compass = tester.getRect(find.byType(CompassBar));
     expect(tester.getRect(speed).top, closeTo(compass.bottom, 0.01));
@@ -590,6 +606,91 @@ void main() {
     expect(saved.top, closeTo(gps.bottom, 0.01));
   });
 
+  testWidgets('released default slot stays put while settings are queued', (
+    tester,
+  ) async {
+    final save = Completer<void>();
+    final container = await _pumpDrawer(
+      tester,
+      useMapPage: true,
+      positionSaveGate: save.future,
+    );
+    tester.state<ScaffoldState>(find.byType(Scaffold)).closeDrawer();
+    await container
+        .read(appSettingsProvider.notifier)
+        .updateAreWidgetsDraggable(true);
+    await tester.pumpAndSettle();
+
+    final clock = find.byWidgetPredicate(
+      (widget) =>
+          widget is MapWidgetWrapper && widget.widgetId == 'utc_clock_widget',
+    );
+    final initial = tester.getTopLeft(clock);
+    final gesture = await tester.startGesture(tester.getCenter(clock));
+    await gesture.moveBy(const Offset(0, -30));
+    await gesture.moveBy(const Offset(0, -100));
+    await tester.pump();
+    final released = tester.getTopLeft(clock);
+    expect(released.dy, lessThan(initial.dy));
+
+    await gesture.up();
+    await tester.pump();
+    expect(
+      container.read(appSettingsProvider).requireValue.widgetPositions,
+      isEmpty,
+    );
+    expect(tester.getTopLeft(clock), released);
+
+    save.complete();
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(clock), released);
+  });
+
+  testWidgets('unsaved clock and navigation stay separate on a small map', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 340);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await _pumpDrawer(
+      tester,
+      useMapPage: true,
+      navigation: const NavigationState(
+        isActive: true,
+        points: [
+          NavigationPoint(latitude: 48.7, longitude: 17.7, name: 'Waypoint'),
+          NavigationPoint(latitude: 48.6, longitude: 17.8, name: 'Destination'),
+        ],
+      ),
+      telemetry: const TelemetryState(
+        mapViewState: MapViewState.overview,
+        isOilTempSupported: true,
+        isOilPressureSupported: true,
+        isChtSupported: true,
+        isEgtSupported: true,
+        isFuelSupported: true,
+        isEngineRpmSupported: true,
+      ),
+    );
+    final scaffold = find.byType(Scaffold);
+    tester.state<ScaffoldState>(scaffold).closeDrawer();
+    await tester.pumpAndSettle();
+
+    Rect instrument(String id) => tester.getRect(
+      find.byWidgetPredicate(
+        (widget) => widget is MapWidgetWrapper && widget.widgetId == id,
+      ),
+    );
+    final clock = instrument('utc_clock_widget');
+    final navigation = instrument('navigation_widget');
+    expect(clock.overlaps(navigation), isFalse);
+    for (final bounds in [clock, navigation]) {
+      expect(bounds.isEmpty, isFalse);
+      expect(tester.getRect(scaffold).contains(bounds.center), isTrue);
+    }
+  });
+
   testWidgets('UTC clock uses the default and saved map layout', (
     tester,
   ) async {
@@ -601,9 +702,8 @@ void main() {
     );
     final clock = instrument('utc_clock_widget');
     expect(find.text('14:32 UTC', findRichText: true), findsOneWidget);
-    final wrapper = tester.widget<MapWidgetWrapper>(clock);
-    expect(wrapper.defaultLeft, 652);
-    expect(wrapper.defaultTop, 50);
+    final map = tester.getRect(find.byType(Scaffold));
+    expect(tester.getBottomLeft(clock), map.bottomLeft + const Offset(16, -16));
 
     await tester.tap(clock);
     await tester.pumpAndSettle();

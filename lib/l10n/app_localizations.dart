@@ -5,7 +5,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_en.dart';
@@ -81,8 +81,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -90,9 +89,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -796,6 +793,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tracking location in background'**
   String get gpsNotificationText;
+
+  /// No description provided for @locationAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Location access'**
+  String get locationAccess;
+
+  /// No description provided for @backgroundLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Background location'**
+  String get backgroundLocation;
+
+  /// No description provided for @backgroundLocationAllowAllTheTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow all the time'**
+  String get backgroundLocationAllowAllTheTime;
+
+  /// No description provided for @privacyPolicyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get privacyPolicyTitle;
+
+  /// No description provided for @privacyPolicyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'STORK collects and uses precise device location for navigation and Black Box flight recording, including in the background when the screen is locked or you switch apps. You can limit location access or revoke it in Android settings. This can interrupt navigation and recording.\n\nSTORK stores flight tracks, pilot and aircraft profiles, routes and settings on your device. Delete individual flights in Flight Records or clear app storage in Android settings to remove local app data. GPX files you export and copies you share remain outside the app. Delete those separately.\n\nOnline providers receive your IP address when you connect. If GPS is unavailable, STORK may use ipapi.co to estimate your location from your IP address. Flight weather sends coordinates to Open-Meteo for forecasts. Traffic services can receive the area you request. If you connect PureTrack, it processes your sign-in and traffic requests.\n\nIf you enable live position sharing, STORK sends your aircraft identifier and position to the Open Glider Network (OGN). Others may see and record your flight. OGN traffic can travel over unencrypted connections. Disable live sharing in aircraft settings to stop future transmissions.\n\nClearing local data does not delete copies held by recipients or providers. Their own privacy and retention policies apply. Contact them directly about deletion.\n\nFor privacy questions, contact the STORK maintainer through the profile at https://github.com/jobes. Do not post personal data or flight tracks in public issues.'**
+  String get privacyPolicyBody;
+
+  /// No description provided for @locationAccessDisclosure.
+  ///
+  /// In en, this message translates to:
+  /// **'STORK collects and uses location data to enable navigation and Black Box flight recording, including in the background when the screen is locked or you switch apps. Black Box saves flight tracks on this device. You can export and share them as GPX files. If flight weather is enabled, STORK sends location-derived coordinates to Open-Meteo to request forecasts. If you enable live sharing, STORK sends your position and aircraft identifier to OGN.'**
+  String get locationAccessDisclosure;
+
+  /// No description provided for @locationAccessForegroundInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'You can allow location while using STORK. You can review or change location permissions in your device settings.'**
+  String get locationAccessForegroundInstructions;
+
+  /// No description provided for @locationAccessBackgroundInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'In Android settings, open Permissions, then Location, and select “{option}” to allow background location. You can keep using STORK with location allowed only while using the app.'**
+  String locationAccessBackgroundInstructions(String option);
+
+  /// No description provided for @locationAccessContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get locationAccessContinue;
+
+  /// No description provided for @locationAccessOpenSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Android settings'**
+  String get locationAccessOpenSettings;
+
+  /// No description provided for @locationAccessSettingsUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open Android settings. Open STORK’s app info in Android settings to review its location permissions.'**
+  String get locationAccessSettingsUnavailable;
 
   /// No description provided for @altitude.
   ///
@@ -5823,11 +5886,23 @@ abstract class AppLocalizations {
   /// **'ft AMSL'**
   String get weatherAltitudeFt;
 
-  /// No description provided for @weatherMissingAltitude.
+  /// No description provided for @weatherAutomaticMode.
   ///
   /// In en, this message translates to:
-  /// **'Set the forecast altitude in the aircraft profile or at this waypoint.'**
-  String get weatherMissingAltitude;
+  /// **'Automatic'**
+  String get weatherAutomaticMode;
+
+  /// No description provided for @weatherAutomaticHeight.
+  ///
+  /// In en, this message translates to:
+  /// **'1,000 ft AGL'**
+  String get weatherAutomaticHeight;
+
+  /// No description provided for @weatherAutomaticAltitude.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic (1,000 ft AGL)'**
+  String get weatherAutomaticAltitude;
 
   /// No description provided for @weatherInvalidAltitude.
   ///

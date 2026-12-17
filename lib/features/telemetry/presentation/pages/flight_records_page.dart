@@ -4,7 +4,9 @@ import 'package:intl/intl.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../../core/services/export/gpx_export_service.dart';
+import '../../../../core/services/location_service.dart';
 import '../../../../core/utils/number_formatter.dart';
+import '../../../../core/widgets/location_access_disclosure.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../map/presentation/components/controls/map_alert_indicator.dart';
 import '../../domain/models/flight.dart';
@@ -29,6 +31,9 @@ class FlightRecordsPage extends ConsumerStatefulWidget {
 
 class _FlightRecordsPageState extends ConsumerState<FlightRecordsPage> {
   final ScrollController _scrollController = ScrollController();
+  final _backgroundPermissionOption =
+      LocationService.backgroundPermissionOptionLabel();
+  bool _openingLocationSettings = false;
 
   @override
   void initState() {
@@ -46,6 +51,28 @@ class _FlightRecordsPageState extends ConsumerState<FlightRecordsPage> {
     if (_scrollController.position.pixels >=
         _scrollController.position.maxScrollExtent - 200) {
       ref.read(flightRecordsProvider.notifier).loadNextPage();
+    }
+  }
+
+  Future<void> _manageBackgroundLocation(String optionLabel) async {
+    if (_openingLocationSettings) return;
+    _openingLocationSettings = true;
+    try {
+      final confirmed = await showLocationAccessDisclosure(
+        context,
+        backgroundOptionLabel: optionLabel,
+      );
+      if (!confirmed || !mounted) return;
+
+      final opened = await LocationService.openAppLocationSettings();
+      if (!opened && mounted) {
+        final l10n = AppLocalizations.of(context)!;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(l10n.locationAccessSettingsUnavailable)),
+        );
+      }
+    } finally {
+      _openingLocationSettings = false;
     }
   }
 
@@ -200,7 +227,23 @@ class _FlightRecordsPageState extends ConsumerState<FlightRecordsPage> {
     ];
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.flightRecordsTitle)),
+      appBar: AppBar(
+        title: Text(l10n.flightRecordsTitle),
+        actions: [
+          FutureBuilder<String?>(
+            future: _backgroundPermissionOption,
+            builder: (context, snapshot) {
+              final label = snapshot.data;
+              if (label == null) return const SizedBox.shrink();
+              return IconButton(
+                tooltip: l10n.backgroundLocation,
+                icon: const Icon(Icons.location_on_outlined),
+                onPressed: () => _manageBackgroundLocation(label),
+              );
+            },
+          ),
+        ],
+      ),
       body: Column(
         children: [
           Padding(

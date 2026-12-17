@@ -49,6 +49,7 @@ List<WeatherHazardDetail> _evaluateHazards(_HazardInput input) {
     final forecast = sample.series.atReference(
       sample.time,
       altitudeFeet: sample.point.altitudeFeet,
+      useAutomaticAltitude: sample.point.mixedAltitude == null,
       reference: sample.reference,
     );
     if (forecast == null) continue;
@@ -93,7 +94,7 @@ Future<List<WeatherHazardDetail>> weatherHazardDetails(Ref ref) async {
     appSettingsProvider.select((s) => s.value?.showFlightWeather ?? false),
   );
   if (!enabled) return const [];
-  final points = ref.watch(flightWeatherPlanProvider);
+  final points = ref.watch(resolvedWeatherPlanProvider);
   final timing = ref.watch(routePointTimingProvider);
   final profiles = ref.watch(flightForecastProfilesProvider).value;
   final aircraft = ref.watch(selectedAircraftProvider);
@@ -150,7 +151,7 @@ List<WeatherHazardDetail> activeWeatherHazardDetails(Ref ref) {
       retained.snapshot.aircraft != ref.watch(selectedAircraftProvider) ||
       !listEquals(
         retained.snapshot.points,
-        ref.watch(flightWeatherPlanProvider),
+        ref.watch(resolvedWeatherPlanProvider),
       )) {
     return const [];
   }

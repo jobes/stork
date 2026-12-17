@@ -150,11 +150,14 @@ Map<String, TimedRoutePoint> _calculateWindTiming(_WindTimingInput input) =>
       currentAltitudeMeters: input.currentAltitudeMeters,
       windAt: (point, time, altitudeMeters) {
         final profile = input.profiles[point.id];
-        if (altitudeMeters == null || profile == null) return null;
+        if (profile == null ||
+            (altitudeMeters == null && point.mixedAltitude != null)) {
+          return null;
+        }
         final reference = profile.reference;
         return profile.series.windAt(
           time,
-          altitudeMeters,
+          altitudeMeters ?? profile.series.automaticAltitudeMeters(reference),
           terrainMeters: reference?.terrainMeters ?? reference?.airportMeters,
         );
       },
@@ -180,7 +183,7 @@ class RouteWindTimingNotifier extends _$RouteWindTimingNotifier {
   @override
   Future<WindTimingResult?> build() async {
     final revision = ++_revision;
-    final points = ref.watch(flightWeatherPlanProvider);
+    final points = ref.watch(resolvedWeatherPlanProvider);
     if (points.isEmpty || points.first.id != forecastOriginPointId) return null;
     final enabled = ref.watch(
       appSettingsProvider.select((s) => s.value?.showFlightWeather ?? false),
@@ -294,7 +297,7 @@ class RouteWindTimingNotifier extends _$RouteWindTimingNotifier {
 
 @riverpod
 Map<String, TimedRoutePoint> routePointTiming(Ref ref) {
-  final points = ref.watch(flightWeatherPlanProvider);
+  final points = ref.watch(resolvedWeatherPlanProvider);
   if (points.isEmpty || points.first.id != forecastOriginPointId) {
     return const {};
   }

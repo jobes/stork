@@ -34,7 +34,7 @@ class NavigationDetailsDialog extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final scheme = Theme.of(context).colorScheme;
     final calculations = ref.watch(navigationEtaProvider);
-    final forecastPoints = ref.watch(flightWeatherPlanProvider);
+    final forecastPoints = ref.watch(resolvedWeatherPlanProvider);
     final planByWaypoint = forecastPointsByWaypoint(forecastPoints);
     final timing = ref.watch(routePointTimingProvider);
     final profiles = ref.watch(flightForecastProfilesProvider).value;
@@ -398,6 +398,7 @@ class NavigationDetailsDialog extends ConsumerWidget {
         : series?.atReference(
             estimatedAt,
             altitudeFeet: feet,
+            useAutomaticAltitude: point.mixedAltitude == null,
             reference: reference,
           );
     final values = <String>[];

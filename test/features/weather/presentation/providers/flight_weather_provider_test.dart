@@ -1,3 +1,8 @@
+import 'package:stork/features/map/domain/models/airport_metadata.dart';
+import 'package:stork/features/map/presentation/providers/airport_metadata_provider.dart';
+import 'package:stork/features/navigation/domain/models/navigation_point.dart';
+import 'package:stork/features/telemetry/presentation/providers/telemetry_provider.dart';
+import 'package:stork/features/telemetry/presentation/providers/throttled_telemetry_provider.dart';
 import 'package:stork/features/navigation/domain/models/navigation_state.dart';
 import 'package:stork/features/navigation/presentation/providers/navigation_provider.dart';
 import 'package:stork/features/settings/presentation/providers/aircraft_provider.dart';
@@ -21,6 +26,61 @@ const _location = (latitude: 48.2, longitude: 17.2);
 class _Navigation extends NavigationNotifier {
   @override
   NavigationState build() => const NavigationState();
+}
+
+const _mixedAirport = NavigationPoint(
+  latitude: 48.4,
+  longitude: 17.2,
+  name: 'Airport',
+  airportId: 'mixed-airport',
+  airportCountry: 'SK',
+);
+const _mixedDestination = NavigationPoint(
+  latitude: 48.8,
+  longitude: 17.2,
+  name: 'Destination',
+  weatherAltitudeFeet: 5000,
+);
+
+class _MixedNavigation extends NavigationNotifier {
+  _MixedNavigation(this.includeAirport);
+
+  final bool includeAirport;
+
+  @override
+  NavigationState build() => NavigationState(
+    isActive: true,
+    points: [if (includeAirport) _mixedAirport, _mixedDestination],
+  );
+
+  void passAirport() {
+    state = const AsyncData(
+      NavigationState(
+        isActive: true,
+        wasAutoAdvanced: true,
+        points: [_mixedDestination],
+      ),
+    );
+  }
+}
+
+class _MixedTelemetry extends ThrottledTelemetry {
+  @override
+  TelemetryState build() => const TelemetryState(
+    latitude: 48.2,
+    longitude: 17.2,
+    isFlying: true,
+    groundSpeed: 20,
+  );
+
+  void move(double latitude) {
+    state = TelemetryState(
+      latitude: latitude,
+      longitude: 17.2,
+      isFlying: true,
+      groundSpeed: 20,
+    );
+  }
 }
 
 class _Settings extends AppSettingsNotifier {
@@ -134,6 +194,115 @@ ProviderContainer _container(FlightWeatherPlanNotifier Function() plan) {
 }
 
 void main() {
+  for (final fromAirport in [false, true]) {
+    test(
+      fromAirport
+          ? 'keeps the airport elevation after automatically advancing'
+          : 'uses the fixed departure model elevation after reloading the moving profile',
+      () async {
+        final navigation = _MixedNavigation(fromAirport);
+        final telemetry = _MixedTelemetry();
+        const airportLocation = (latitude: 48.4, longitude: 17.2);
+        final departureProfile = quantizeForecastLocation(_location);
+        final movingLatitude = fromAirport ? 48.395 : 48.5;
+        final movingProfile = quantizeForecastLocation((
+          latitude: movingLatitude,
+          longitude: 17.2,
+        ));
+        final low = _series();
+        final high = ForecastSeries.fromJson({
+          'elevation': 900,
+          'hourly': {
+            'time': [
+              for (var i = 0; i < 2; i++)
+                _now.add(Duration(hours: i)).millisecondsSinceEpoch ~/ 1000,
+            ],
+          },
+        }, _now);
+        final container = ProviderContainer(
+          overrides: [
+            appSettingsProvider.overrideWith(_Settings.new),
+            navigationProvider.overrideWith(() => navigation),
+            throttledTelemetryProvider.overrideWith(() => telemetry),
+            selectedAircraftProvider.overrideWith((ref) => null),
+            cruiseSpeedProvider.overrideWith((ref) => 20),
+            forecastPointTerrainProvider(_location)
+                .overrideWith((ref) async => null),
+            forecastPointTerrainProvider(airportLocation)
+                .overrideWith((ref) async => null),
+            airportMetadataProvider('mixed-airport', 'SK').overrideWith(
+              (ref) async => AirportMetadata.fromJson({
+                'elevation': {'value': 800, 'unit': 1, 'referenceDatum': 1},
+              }),
+            ),
+            flightForecastProfilesProvider.overrideWith((ref) async {
+              final query = ref.watch(flightWeatherQueryProvider)!;
+              return (
+                series: {
+                  for (final key in query.locations.keys)
+                    key: key == forecastLocationKey(departureProfile)
+                        ? low
+                        : high,
+                },
+                refreshFailed: false,
+              );
+            }),
+          ],
+        );
+        addTearDown(container.dispose);
+        final subscription = container.listen(
+          resolvedWeatherPlanProvider,
+          (_, _) {},
+        );
+        await container.read(flightForecastProfilesProvider.future);
+        if (fromAirport) {
+          await container.read(
+            routeForecastReferenceProvider('waypoint-0').future,
+          );
+        }
+        final before = {
+          for (final point in subscription.read())
+            if (point.mixedAltitude != null) point.id: point.altitudeFeet,
+        };
+        telemetry.move(movingLatitude);
+        if (fromAirport) navigation.passAirport();
+        await container.read(flightForecastProfilesProvider.future);
+        final query = container.read(flightWeatherQueryProvider)!;
+        expect(query.locations, contains(forecastLocationKey(movingProfile)));
+        expect(
+          query.locations,
+          contains(
+            forecastLocationKey(
+              fromAirport ? airportLocation : departureProfile,
+            ),
+          ),
+        );
+        if (fromAirport) {
+          expect(subscription.read().first.altitudeFeet, closeTo(1800, 0.01));
+        }
+        final remaining = subscription.read().where(
+          (point) =>
+              point.id.startsWith('sample-') && before.containsKey(point.id),
+        );
+        expect(remaining, isNotEmpty);
+        final automaticFeet = fromAirport ? 1800.0 : 1000 + 100 / 0.3048;
+        for (final sample in remaining) {
+          expect(before[sample.id], isNotNull);
+          expect(sample.altitudeFeet, closeTo(before[sample.id]!, 0.01));
+          expect(
+            sample.altitudeFeet,
+            closeTo(
+              5000 +
+                  (automaticFeet - 5000) *
+                      sample.mixedAltitude!.automaticWeight,
+              0.01,
+            ),
+          );
+        }
+      },
+    );
+  }
+
   test('provides wind next to the aircraft without a route', () async {
     final container = _container(_AircraftPlan.new);
     addTearDown(container.dispose);

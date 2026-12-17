@@ -6,7 +6,7 @@ import '../../../features/telemetry/domain/models/time_based_stats.dart';
 
 import 'black_box_database_stub.dart'
     if (dart.library.io) 'black_box_database_io.dart'
-    if (dart.library.html) 'black_box_database_web.dart';
+    if (dart.library.js_interop) 'black_box_database_web.dart';
 
 abstract interface class BlackBoxDatabase {
   factory BlackBoxDatabase() => getDatabase();

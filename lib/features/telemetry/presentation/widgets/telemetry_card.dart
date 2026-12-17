@@ -34,6 +34,8 @@ class TelemetryCard extends ConsumerWidget {
   static Color warningColor({required bool isDark}) =>
       isDark ? Colors.orangeAccent : Colors.orange.shade700;
 
+  static const double defaultBorderWidth = 2.0;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(appSettingsProvider).value;
@@ -59,7 +61,6 @@ class TelemetryCard extends ConsumerWidget {
     }
     final resolvedBorderColor = borderColor ?? defaultBorderColor;
 
-    const double defaultBorderWidth = 2.0;
     final resolvedBorderWidth = borderWidth ?? defaultBorderWidth;
 
     final List<BoxShadow> defaultBoxShadow;

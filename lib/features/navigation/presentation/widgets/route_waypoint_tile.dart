@@ -364,7 +364,7 @@ class _AltitudeChip extends StatelessWidget {
     final custom = altitudeFeet != null;
     final value = (altitudeFeet ?? defaultFeet?.toDouble())?.round();
     final label = value == null
-        ? l10n.altitudeSetAction
+        ? l10n.weatherAutomaticHeight
         : custom
         ? l10n.altitudeChipValue(context.formatNumber(value.toDouble(), 0))
         : l10n.altitudeDefaultChip(context.formatNumber(value.toDouble(), 0));

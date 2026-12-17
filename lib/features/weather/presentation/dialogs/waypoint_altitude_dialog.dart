@@ -17,7 +17,7 @@ import '../providers/flight_weather_provider.dart';
 typedef _AltitudeResult = ({int? altitude});
 
 /// Edits the forecast altitude for a waypoint. A `null` altitude means the
-/// waypoint should use the selected aircraft's default.
+/// waypoint inherits the aircraft setting or the automatic height.
 Future<void> showWaypointAltitudeDialog(
   BuildContext context,
   WidgetRef ref, {
@@ -142,33 +142,34 @@ class _WaypointAltitudeDialogState
           )[currentIndex];
     final eta = widget.eta ?? point?.eta;
     final series = widget.series;
-    final reference = point == null
+    final liveReference = point == null
         ? null
         : ref
               .watch(routeForecastReferenceProvider(point.id))
               .unwrapPrevious()
               .value;
+    final reference = liveReference ?? widget.reference;
     final forecast =
-        series != null && eta != null && feet != null && reference != null
+        series != null && eta != null && (_useDefault || feet != null)
         ? series.atReference(
             eta,
-            altitudeFeet: feet.toDouble(),
+            altitudeFeet: feet?.toDouble(),
             reference: reference,
           )
         : null;
     final wind = forecast?.wind;
     final presets = <int>{?widget.defaultFeet, 1000, 2000, 3000, 5000};
-    final defaultHint = widget.defaultFeet == null
-        ? null
-        : <Widget>[
-            const SizedBox(height: 2),
-            Text(
-              l10n.altitudeAircraftDefault(number.format(widget.defaultFeet!)),
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: colors.onSurfaceVariant,
-              ),
-            ),
-          ];
+    final defaultHint = <Widget>[
+      const SizedBox(height: 2),
+      Text(
+        widget.defaultFeet == null
+            ? l10n.weatherAutomaticAltitude
+            : l10n.altitudeAircraftDefault(number.format(widget.defaultFeet!)),
+        style: theme.textTheme.bodySmall?.copyWith(
+          color: colors.onSurfaceVariant,
+        ),
+      ),
+    ];
 
     return BaseDetailsDialog(
       titleText: l10n.weatherPlannedAltitude,
@@ -188,7 +189,7 @@ class _WaypointAltitudeDialogState
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
-            ...?defaultHint,
+            if (_useDefault || widget.defaultFeet != null) ...defaultHint,
             const SizedBox(height: 12),
             SegmentedButton<bool>(
               showSelectedIcon: false,
@@ -207,53 +208,55 @@ class _WaypointAltitudeDialogState
                   setState(() => _useDefault = selection.first),
             ),
             const SizedBox(height: 16),
-            Row(
-              children: [
-                IconButton.filledTonal(
-                  onPressed: _useDefault ? null : () => _shiftAltitude(-100),
-                  icon: const Icon(Icons.remove),
-                  tooltip: l10n.altitudeDecrease,
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: TextFormField(
-                    controller: _controller,
-                    enabled: !_useDefault,
-                    textAlign: TextAlign.center,
-                    keyboardType: const TextInputType.numberWithOptions(
-                      signed: true,
-                    ),
-                    inputFormatters: [
-                      FilteringTextInputFormatter.allow(RegExp(r'[0-9-]')),
-                      LengthLimitingTextInputFormatter(6),
-                    ],
-                    style: theme.textTheme.headlineSmall?.copyWith(
-                      fontFamily: 'monospace',
-                      fontWeight: FontWeight.bold,
-                    ),
-                    decoration: InputDecoration(
-                      suffixText: l10n.weatherAltitudeFt,
-                      isDense: true,
-                    ),
-                    validator: (value) {
-                      if (_useDefault) return null;
-                      final parsed = int.tryParse(value?.trim() ?? '');
-                      if (parsed == null || parsed < -1000 || parsed > 30000) {
-                        return l10n.weatherInvalidAltitude;
-                      }
-                      return null;
-                    },
-                    onChanged: (_) => setState(() {}),
+            if (!_useDefault)
+              Row(
+                children: [
+                  IconButton.filledTonal(
+                    onPressed: () => _shiftAltitude(-100),
+                    icon: const Icon(Icons.remove),
+                    tooltip: l10n.altitudeDecrease,
                   ),
-                ),
-                const SizedBox(width: 8),
-                IconButton.filledTonal(
-                  onPressed: _useDefault ? null : () => _shiftAltitude(100),
-                  icon: const Icon(Icons.add),
-                  tooltip: l10n.altitudeIncrease,
-                ),
-              ],
-            ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: TextFormField(
+                      controller: _controller,
+                      textAlign: TextAlign.center,
+                      keyboardType: const TextInputType.numberWithOptions(
+                        signed: true,
+                      ),
+                      inputFormatters: [
+                        FilteringTextInputFormatter.allow(RegExp(r'[0-9-]')),
+                        LengthLimitingTextInputFormatter(6),
+                      ],
+                      style: theme.textTheme.headlineSmall?.copyWith(
+                        fontFamily: 'monospace',
+                        fontWeight: FontWeight.bold,
+                      ),
+                      decoration: InputDecoration(
+                        suffixText: l10n.weatherAltitudeFt,
+                        isDense: true,
+                      ),
+                      validator: (value) {
+                        if (_useDefault) return null;
+                        final parsed = int.tryParse(value?.trim() ?? '');
+                        if (parsed == null ||
+                            parsed < -1000 ||
+                            parsed > 30000) {
+                          return l10n.weatherInvalidAltitude;
+                        }
+                        return null;
+                      },
+                      onChanged: (_) => setState(() {}),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  IconButton.filledTonal(
+                    onPressed: () => _shiftAltitude(100),
+                    icon: const Icon(Icons.add),
+                    tooltip: l10n.altitudeIncrease,
+                  ),
+                ],
+              ),
             const SizedBox(height: 12),
             Wrap(
               spacing: 8,

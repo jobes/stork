@@ -5,7 +5,9 @@ import '../../../../l10n/app_localizations.dart';
 import '../widgets/stork_settings_section.dart';
 
 class DataSourcesPage extends StatelessWidget {
-  const DataSourcesPage({super.key});
+  const DataSourcesPage({super.key, this.logoProvider = NetworkImage.new});
+
+  final ImageProvider<Object> Function(String url) logoProvider;
 
   @override
   Widget build(BuildContext context) {
@@ -20,35 +22,43 @@ class DataSourcesPage extends StatelessWidget {
               _DataSource(
                 title: l10n.dataSourcesOsmTitle,
                 description: l10n.dataSourcesOsmDescription,
-                logoUrl: 'https://www.openstreetmap.org/assets/favicon-96x96-6ffbc38962fddb870f9577b76430a0ee4db5fb4eca485f850cd45436d7f3eb87.png',
+                logo: logoProvider(
+                  'https://www.openstreetmap.org/assets/favicon-96x96-6ffbc38962fddb870f9577b76430a0ee4db5fb4eca485f850cd45436d7f3eb87.png',
+                ),
                 website: 'https://www.openstreetmap.org/',
               ),
               const Divider(height: 1),
               _DataSource(
                 title: l10n.dataSourcesProtomapsTitle,
                 description: l10n.dataSourcesProtomapsDescription,
-                logoUrl: 'https://protomaps.com/favicon.png',
+                logo: logoProvider('https://protomaps.com/favicon.png'),
                 website: 'https://protomaps.com/',
               ),
               const Divider(height: 1),
               _DataSource(
                 title: l10n.dataSourcesOpenAipTitle,
                 description: l10n.dataSourcesOpenAipDescription,
-                logoUrl: 'https://www.openaip.net/apple-touch-icon.png',
+                logo: logoProvider(
+                  'https://www.openaip.net/apple-touch-icon.png',
+                ),
                 website: 'https://www.openaip.net/',
               ),
               const Divider(height: 1),
               _DataSource(
                 title: l10n.dataSourcesMapterhornTitle,
                 description: l10n.dataSourcesMapterhornDescription,
-                logoUrl: 'https://mapterhorn.github.io/.github/brand/screen/mapterhorn-icon.png',
+                logo: logoProvider(
+                  'https://mapterhorn.github.io/.github/brand/screen/mapterhorn-icon.png',
+                ),
                 website: 'https://mapterhorn.com/',
               ),
               const Divider(height: 1),
               _DataSource(
                 title: l10n.dataSourcesDistributionTitle,
                 description: l10n.dataSourcesDistributionDescription,
-                logoUrl: 'https://huggingface.co/datasets/huggingface/brand-assets/resolve/main/hf-logo.png',
+                logo: logoProvider(
+                  'https://huggingface.co/datasets/huggingface/brand-assets/resolve/main/hf-logo.png',
+                ),
                 website:
                     'https://huggingface.co/datasets/jobes666/openaip-mptiles',
               ),
@@ -60,21 +70,27 @@ class DataSourcesPage extends StatelessWidget {
               _DataSource(
                 title: l10n.dataSourcesNotamsTitle,
                 description: l10n.dataSourcesNotamsDescription,
-                logoUrl: 'https://notams.online/assets/images/favicon.png',
+                logo: logoProvider(
+                  'https://notams.online/assets/images/favicon.png',
+                ),
                 website: 'https://notams.online/',
               ),
               const Divider(height: 1),
               _DataSource(
                 title: l10n.dataSourcesSlovakiaTitle,
                 description: l10n.dataSourcesSlovakiaDescription,
-                logoUrl: 'https://www.lps.sk/images/apple-touch-icon.png',
+                logo: logoProvider(
+                  'https://www.lps.sk/images/apple-touch-icon.png',
+                ),
                 website: 'https://gis.lps.sk/',
               ),
               const Divider(height: 1),
               _DataSource(
                 title: l10n.dataSourcesCzechiaTitle,
                 description: l10n.dataSourcesCzechiaDescription,
-                logoUrl: 'https://www.rlp.cz/content/img/apple-touch-icon.png',
+                logo: logoProvider(
+                  'https://www.rlp.cz/content/img/apple-touch-icon.png',
+                ),
                 website: 'https://aup.rlp.cz/',
               ),
             ],
@@ -85,14 +101,18 @@ class DataSourcesPage extends StatelessWidget {
               _DataSource(
                 title: l10n.dataSourcesForecastTitle,
                 description: l10n.dataSourcesForecastDescription,
-                logoUrl: 'https://open-meteo.com/apple-touch-icon.png',
+                logo: logoProvider(
+                  'https://open-meteo.com/apple-touch-icon.png',
+                ),
                 website: 'https://open-meteo.com/',
               ),
               const Divider(height: 1),
               _DataSource(
                 title: l10n.dataSourcesRadarTitle,
                 description: l10n.dataSourcesRadarDescription,
-                logoUrl: 'https://www.rainviewer.com/apple-touch-icon-v3.png',
+                logo: logoProvider(
+                  'https://www.rainviewer.com/apple-touch-icon-v3.png',
+                ),
                 website: 'https://www.rainviewer.com/',
               ),
             ],
@@ -103,21 +123,25 @@ class DataSourcesPage extends StatelessWidget {
               _DataSource(
                 title: l10n.dataSourcesOgnTitle,
                 description: l10n.dataSourcesOgnDescription,
-                logoUrl: 'https://ddb.glidernet.org/pict/ogn-logo-ani.gif',
+                logo: logoProvider(
+                  'https://ddb.glidernet.org/pict/ogn-logo-ani.gif',
+                ),
                 website: 'https://www.glidernet.org/',
               ),
               const Divider(height: 1),
               _DataSource(
                 title: l10n.dataSourcesDdbTitle,
                 description: l10n.dataSourcesDdbDescription,
-                logoUrl: 'https://ddb.glidernet.org/pict/ogn-logo-ani.gif',
+                logo: logoProvider(
+                  'https://ddb.glidernet.org/pict/ogn-logo-ani.gif',
+                ),
                 website: 'https://ddb.glidernet.org/',
               ),
               const Divider(height: 1),
               _DataSource(
                 title: l10n.dataSourcesPureTrackTitle,
                 description: l10n.dataSourcesPureTrackDescription,
-                logoUrl: 'https://puretrack.io/apple-touch-icon.png',
+                logo: logoProvider('https://puretrack.io/apple-touch-icon.png'),
                 website: 'https://puretrack.io/',
               ),
               const Divider(height: 1),
@@ -134,14 +158,18 @@ class DataSourcesPage extends StatelessWidget {
               _DataSource(
                 title: l10n.dataSourcesPhotonTitle,
                 description: l10n.dataSourcesPhotonDescription,
-                logoUrl: 'https://photon.komoot.io/static/img/photon_logo.png',
+                logo: logoProvider(
+                  'https://photon.komoot.io/static/img/photon_logo.png',
+                ),
                 website: 'https://photon.komoot.io/',
               ),
               const Divider(height: 1),
               _DataSource(
                 title: l10n.dataSourcesIpTitle,
                 description: l10n.dataSourcesIpDescription,
-                logoUrl: 'https://ipapi.co/static/images/icon/icon-72.png',
+                logo: logoProvider(
+                  'https://ipapi.co/static/images/icon/icon-72.png',
+                ),
                 website: 'https://ipapi.co/',
               ),
               const Divider(height: 1),
@@ -163,14 +191,14 @@ class _DataSource extends StatelessWidget {
     required this.title,
     required this.description,
     this.website,
-    this.logoUrl,
+    this.logo,
     this.icon = Icons.public,
   });
 
   final String title;
   final String description;
   final String? website;
-  final String? logoUrl;
+  final ImageProvider<Object>? logo;
   final IconData icon;
 
   Future<void> _openWebsite(BuildContext context) async {
@@ -199,7 +227,7 @@ class _DataSource extends StatelessWidget {
         children: [
           Row(
             children: [
-              _SourceLogo(url: logoUrl, fallbackIcon: icon),
+              _SourceLogo(image: logo, fallbackIcon: icon),
               const SizedBox(width: 12),
               Expanded(child: Text(title, style: theme.textTheme.titleMedium)),
             ],
@@ -230,9 +258,9 @@ class _DataSource extends StatelessWidget {
 
 /// Logos load only when the sources page is shown; no image assets are bundled.
 class _SourceLogo extends StatelessWidget {
-  const _SourceLogo({required this.url, required this.fallbackIcon});
+  const _SourceLogo({required this.image, required this.fallbackIcon});
 
-  final String? url;
+  final ImageProvider<Object>? image;
   final IconData fallbackIcon;
 
   @override
@@ -251,10 +279,10 @@ class _SourceLogo extends StatelessWidget {
           borderRadius: BorderRadius.circular(10),
           border: Border.all(color: colors.outlineVariant),
         ),
-        child: url == null
+        child: image == null
             ? placeholder()
-            : Image.network(
-                url!,
+            : Image(
+                image: image!,
                 width: 32,
                 height: 32,
                 fit: BoxFit.contain,

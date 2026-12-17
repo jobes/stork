@@ -15,6 +15,18 @@ import 'segmented_gauge_painter.dart';
 class CylinderTempTelemetryWidget extends ConsumerWidget {
   const CylinderTempTelemetryWidget({super.key});
 
+  static const double _horizontalPadding = 6.0;
+
+  static double _columnWidth(int channelCount) =>
+      channelCount <= 2 ? 36.0 : 28.0;
+
+  static double _contentWidth(int channelCount) =>
+      channelCount * _columnWidth(channelCount) + 12.0;
+
+  static double naturalWidth(int channelCount, double scale) =>
+      (_contentWidth(channelCount) + 2 * _horizontalPadding) * scale +
+      2 * TelemetryCard.defaultBorderWidth;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final cylinderHeadTemperatures = ref.watch(
@@ -58,18 +70,17 @@ class CylinderTempTelemetryWidget extends ConsumerWidget {
     final defaultTextColor = palette.label;
 
     // Dynamically calculate column layout sizes
-    final double colWidth = (chts.length <= 2 ? 36.0 : 28.0) * fontScale;
-    final double totalContentWidth = chts.length * colWidth;
+    final double colWidth = _columnWidth(chts.length) * fontScale;
 
     return TelemetryCard(
       state: worstState,
       disableAnimations: disableAnimations,
       padding: EdgeInsets.symmetric(
-        horizontal: 6.0 * fontScale,
+        horizontal: _horizontalPadding * fontScale,
         vertical: 8.0 * fontScale,
       ),
       child: SizedBox(
-        width: totalContentWidth + 12.0 * fontScale,
+        width: _contentWidth(chts.length) * fontScale,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.center,

@@ -1,13 +1,15 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-enum SourceLogoState { loaded, loading, failed }
+enum SourceLogoState { loading, failed }
 
-/// Replaces online logos with a deterministic PNG, pending request or failure.
+/// Simulates a pending or failed request for online logos.
 /// Tests never contact providers or depend on their current branding.
 Future<void> withSourceLogos(
   SourceLogoState state,
@@ -34,8 +36,6 @@ class _LogoClient extends Fake implements HttpClient {
   @override
   Future<HttpClientRequest> getUrl(Uri url) async {
     switch (state) {
-      case SourceLogoState.loaded:
-        return _LogoRequest();
       case SourceLogoState.loading:
         return Completer<HttpClientRequest>().future;
       case SourceLogoState.failed:
@@ -44,37 +44,38 @@ class _LogoClient extends Fake implements HttpClient {
   }
 }
 
-class _LogoRequest extends Fake implements HttpClientRequest {
-  @override
-  Future<HttpClientResponse> close() async => _LogoResponse();
-}
+/// Supplies the same decoded PNG for each provider logo in loaded-state goldens.
+class SourceLogoFixture extends ImageProvider<SourceLogoFixture> {
+  SourceLogoFixture._(this._image);
 
-class _LogoResponse extends Fake implements HttpClientResponse {
-  // A synthetic 32 × 32 logo fixture, not a downloaded provider image.
-  static final _bytes = base64Decode(
-    'iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAMklEQVR4nO3OwQkAMAgAMWfojG7h8HYKpYUc3D8R0oudrJ4YAAAAAAAAAAAA4B+AtNkFsS2p7t+dx1IAAAAASUVORK5CYII=',
+  final ui.Image _image;
+
+  static Future<SourceLogoFixture> decode() async {
+    // A synthetic 32 × 32 logo fixture.
+    final codec = await ui.instantiateImageCodec(
+      base64Decode(
+        'iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAMklEQVR4nO3OwQkAMAgAMWfojG7h8HYKpYUc3D8R0oudrJ4YAAAAAAAAAAAA4B+AtNkFsS2p7t+dx1IAAAAASUVORK5CYII=',
+      ),
+    );
+    try {
+      final frame = await codec.getNextFrame();
+      return SourceLogoFixture._(frame.image);
+    } finally {
+      codec.dispose();
+    }
+  }
+
+  @override
+  Future<SourceLogoFixture> obtainKey(ImageConfiguration configuration) =>
+      SynchronousFuture(this);
+
+  @override
+  ImageStreamCompleter loadImage(
+    SourceLogoFixture key,
+    ImageDecoderCallback decode,
+  ) => OneFrameImageStreamCompleter(
+    SynchronousFuture(ImageInfo(image: key._image.clone())),
   );
 
-  @override
-  int get statusCode => HttpStatus.ok;
-
-  @override
-  int get contentLength => _bytes.length;
-
-  @override
-  HttpClientResponseCompressionState get compressionState =>
-      HttpClientResponseCompressionState.notCompressed;
-
-  @override
-  StreamSubscription<List<int>> listen(
-    void Function(List<int>)? onData, {
-    Function? onError,
-    void Function()? onDone,
-    bool? cancelOnError,
-  }) => Stream<List<int>>.value(_bytes).listen(
-    onData,
-    onError: onError,
-    onDone: onDone,
-    cancelOnError: cancelOnError,
-  );
+  void dispose() => _image.dispose();
 }

@@ -131,7 +131,7 @@ final class FlightWeatherPlanNotifierProvider
 }
 
 String _$flightWeatherPlanNotifierHash() =>
-    r'833c7e3fe7f155ff6ea1bf441f84c12a46fe93a7';
+    r'4172e026bef9b963f9dab57110aed95e2144c1ba';
 
 abstract class _$FlightWeatherPlanNotifier
     extends $Notifier<List<ForecastRoutePoint>> {
@@ -152,6 +152,62 @@ abstract class _$FlightWeatherPlanNotifier
     return element.handleCreate(ref, build);
   }
 }
+
+/// Keep the request geometry independent of the profiles it downloads.
+/// Only mixed legs need absolute endpoint elevations before sampling.
+
+@ProviderFor(resolvedWeatherPlan)
+final resolvedWeatherPlanProvider = ResolvedWeatherPlanProvider._();
+
+/// Keep the request geometry independent of the profiles it downloads.
+/// Only mixed legs need absolute endpoint elevations before sampling.
+
+final class ResolvedWeatherPlanProvider
+    extends
+        $FunctionalProvider<
+          List<ForecastRoutePoint>,
+          List<ForecastRoutePoint>,
+          List<ForecastRoutePoint>
+        >
+    with $Provider<List<ForecastRoutePoint>> {
+  /// Keep the request geometry independent of the profiles it downloads.
+  /// Only mixed legs need absolute endpoint elevations before sampling.
+  ResolvedWeatherPlanProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'resolvedWeatherPlanProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$resolvedWeatherPlanHash();
+
+  @$internal
+  @override
+  $ProviderElement<List<ForecastRoutePoint>> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  List<ForecastRoutePoint> create(Ref ref) {
+    return resolvedWeatherPlan(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(List<ForecastRoutePoint> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<List<ForecastRoutePoint>>(value),
+    );
+  }
+}
+
+String _$resolvedWeatherPlanHash() =>
+    r'cef2ce00f1ad58a20b89103c14b156bb79f0ecb1';
 
 /// Latches the profile location for the moving aircraft. Small movements reuse
 /// the previous profile instead of requesting a new one every grid cell.
@@ -308,7 +364,7 @@ final class FlightWeatherQueryProvider
 }
 
 String _$flightWeatherQueryHash() =>
-    r'd1e60e34052f401f0d3117a8f1804b9142a64b97';
+    r'244f611d34bcd4168913d762f615177c48916bad';
 
 abstract class _$FlightWeatherQuery extends $Notifier<ForecastQuery?> {
   ForecastQuery? build();

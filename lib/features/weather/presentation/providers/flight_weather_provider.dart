@@ -72,23 +72,23 @@ Stream<DateTime> flightWeatherClock(Ref ref) async* {
 class _PlanCache {
   const _PlanCache({
     this.route,
-    this.waypoints = const [],
+    this.navigationPoints = const [],
     this.plan,
-    this.previousWaypointAltitudeFeet,
+    this.previousWaypoint,
     this.wasFlying = false,
   });
 
   final ForecastRoute? route;
-  final List<ForecastWaypoint> waypoints;
+  final List<NavigationPoint> navigationPoints;
   final List<ForecastRoutePoint>? plan;
-  final int? previousWaypointAltitudeFeet;
+  final NavigationPoint? previousWaypoint;
   final bool wasFlying;
 
   _PlanCache copyWith({List<ForecastRoutePoint>? plan}) => _PlanCache(
     route: route,
-    waypoints: waypoints,
+    navigationPoints: navigationPoints,
     plan: plan ?? this.plan,
-    previousWaypointAltitudeFeet: previousWaypointAltitudeFeet,
+    previousWaypoint: previousWaypoint,
     wasFlying: wasFlying,
   );
 }
@@ -99,13 +99,15 @@ class _PlanCache {
 _PlanCache _advancePlan(
   _PlanCache previous, {
   required List<ForecastWaypoint> waypoints,
+  required List<NavigationPoint> navigationPoints,
   required ForecastLocation position,
   required double cruiseSpeed,
   required bool flying,
   required bool wasAutoAdvanced,
 }) {
   final route = previous.route;
-  final removedCount = previous.waypoints.length - waypoints.length;
+  final removedCount =
+      previous.navigationPoints.length - navigationPoints.length;
   final needsNewGeometry =
       route == null ||
       !route.matches(waypoints) ||
@@ -117,18 +119,18 @@ _PlanCache _advancePlan(
   if (needsNewGeometry) {
     return _PlanCache(
       route: ForecastRoute.plan(position, waypoints, cruiseSpeed),
-      waypoints: waypoints,
+      navigationPoints: navigationPoints,
       plan: previous.plan,
       wasFlying: flying,
     );
   }
   return _PlanCache(
     route: route,
-    waypoints: waypoints,
+    navigationPoints: navigationPoints,
     plan: previous.plan,
-    previousWaypointAltitudeFeet: removedCount > 0
-        ? previous.waypoints[removedCount - 1].altitudeFeet
-        : previous.previousWaypointAltitudeFeet,
+    previousWaypoint: removedCount > 0
+        ? previous.navigationPoints[removedCount - 1]
+        : previous.previousWaypoint,
     wasFlying: flying,
   );
 }
@@ -137,10 +139,13 @@ _PlanCache _advancePlan(
 class FlightWeatherPlanNotifier extends _$FlightWeatherPlanNotifier {
   _PlanCache _cache = const _PlanCache();
 
+  NavigationPoint? get previousWaypoint => _cache.previousWaypoint;
+
   @override
   List<ForecastRoutePoint> build() {
     final route = ref.watch(navigationProvider).value;
-    final waypoints = _forecastWaypoints(route?.points ?? const []);
+    final navigationPoints = route?.points ?? const <NavigationPoint>[];
+    final waypoints = _forecastWaypoints(navigationPoints);
     final telemetry = ref.watch(
       throttledTelemetryProvider.select(
         (s) => (
@@ -180,6 +185,7 @@ class FlightWeatherPlanNotifier extends _$FlightWeatherPlanNotifier {
     final cache = _advancePlan(
       _cache,
       waypoints: waypoints,
+      navigationPoints: navigationPoints,
       position: position,
       cruiseSpeed: cruiseSpeed,
       flying: flying,
@@ -196,7 +202,7 @@ class FlightWeatherPlanNotifier extends _$FlightWeatherPlanNotifier {
       groundSpeed: groundSpeed,
       flying: flying,
       defaultAltitudeFeet: defaultFeet,
-      previousWaypointAltitudeFeet: cache.previousWaypointAltitudeFeet,
+      previousWaypointAltitudeFeet: cache.previousWaypoint?.weatherAltitudeFeet,
     );
     final previousPlan = cache.plan;
     if (previousPlan != null && listEquals(previousPlan, forecastPoints)) {
@@ -206,6 +212,82 @@ class FlightWeatherPlanNotifier extends _$FlightWeatherPlanNotifier {
     _cache = cache.copyWith(plan: forecastPoints);
     return forecastPoints;
   }
+}
+
+ForecastLocation _mixedEndpointProfileLocation(MixedAltitude mixed) =>
+    mixed.automaticId == forecastOriginPointId
+    ? quantizeForecastLocation(mixed.automaticLocation)
+    : mixed.automaticLocation;
+
+/// Keep the request geometry independent of the profiles it downloads.
+/// Only mixed legs need absolute endpoint elevations before sampling.
+@riverpod
+List<ForecastRoutePoint> resolvedWeatherPlan(Ref ref) {
+  final points = ref.watch(flightWeatherPlanProvider);
+  if (!points.any((p) => p.mixedAltitude != null) ||
+      !ref.watch(
+        appSettingsProvider.select((s) => s.value?.showFlightWeather ?? false),
+      )) {
+    return points;
+  }
+  final profiles = ref.watch(flightForecastProfilesProvider).value;
+  final endpoints = <String, double?>{};
+  double? automaticFeet(MixedAltitude mixed) {
+    final id = mixed.automaticId;
+    final location = mixed.automaticLocation;
+    final ForecastReference? reference;
+    if (id != forecastOriginPointId && weatherPoint(points, id) != null) {
+      reference = ref
+          .watch(routeForecastReferenceProvider(id))
+          .unwrapPrevious()
+          .value;
+    } else {
+      // A moving origin or an already passed waypoint still uses the
+      // coordinates and airport of the original leg endpoint.
+      final previous = id == forecastOriginPointId
+          ? null
+          : ref.read(flightWeatherPlanProvider.notifier).previousWaypoint;
+      final airportId = previous?.airportId;
+      final airport = airportId == null || airportId.isEmpty
+          ? null
+          : ref
+                .watch(
+                  airportMetadataProvider(
+                    airportId,
+                    previous?.airportCountry ?? '',
+                  ),
+                )
+                .value;
+      reference = (
+        terrainMeters: ref.watch(forecastPointTerrainProvider(location)).value,
+        airportMeters: airport?.elevation?.metersMsl,
+      );
+    }
+    final model = profiles
+        ?.series[forecastLocationKey(_mixedEndpointProfileLocation(mixed))];
+    final ground =
+        reference?.terrainMeters ??
+        reference?.airportMeters ??
+        model?.modelElevationMeters;
+    return ground == null
+        ? null
+        : ground / feetInMeters + automaticForecastHeightFeet;
+  }
+
+  return points.map((point) {
+    final mixed = point.mixedAltitude;
+    if (mixed == null) return point;
+    final automatic = endpoints.putIfAbsent(
+      mixed.automaticId,
+      () => automaticFeet(mixed),
+    );
+    if (automatic == null) return point;
+    return point.copyWith(
+      altitudeFeet:
+          mixed.manualFeet +
+          (automatic - mixed.manualFeet) * mixed.automaticWeight,
+    );
+  }).toList();
 }
 
 /// Latches the profile location for the moving aircraft. Small movements reuse
@@ -326,6 +408,9 @@ class FlightWeatherQuery extends _$FlightWeatherQuery {
         quantizeForecastLocation(origin),
         for (final point in points.skip(1))
           point.profileLocation ?? point.location,
+        for (final point in points)
+          if (point.mixedAltitude case final mixed?)
+            _mixedEndpointProfileLocation(mixed),
       ],
       hour(firstEta).subtract(forecastTimeReserve),
       hour(lastEta).add(forecastTimeReserve + const Duration(hours: 1)),

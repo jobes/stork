@@ -65,7 +65,7 @@ class FlightWeatherDetailsDialog extends ConsumerWidget {
     final number = NumberFormat.decimalPattern(l10n.localeName);
     final settings = ref.watch(appSettingsProvider).value;
     final aircraft = ref.watch(selectedAircraftProvider);
-    final point = weatherPoint(ref.watch(flightWeatherPlanProvider), pointId);
+    final point = weatherPoint(ref.watch(resolvedWeatherPlanProvider), pointId);
     final route =
         ref.watch(navigationProvider).value?.points ??
         const <NavigationPoint>[];
@@ -112,6 +112,7 @@ class FlightWeatherDetailsDialog extends ConsumerWidget {
         : const <String, ForecastLocation>{};
     final location = locations[point.id] ?? point.location;
     final altitude = point.altitudeFeet;
+    final isAutomatic = altitude == null && point.mixedAltitude == null;
     final altitudeMeters = altitude == null ? null : altitude * feetInMeters;
     final series = enabled
         ? profiles?.value?.series[forecastLocationKey(location)]
@@ -121,6 +122,7 @@ class FlightWeatherDetailsDialog extends ConsumerWidget {
         : series?.atReference(
             eta,
             altitudeFeet: altitude,
+            useAutomaticAltitude: point.mixedAltitude == null,
             reference: forecastReference,
           );
     final speedUnit = settings?.windSpeedUnit ?? SpeedUnit.kmh;
@@ -226,9 +228,15 @@ class FlightWeatherDetailsDialog extends ConsumerWidget {
                   child: _MetricCard(
                     label: l10n.weatherPlannedAltitude,
                     value: altitude == null
-                        ? l10n.placeholderDash
+                        ? (isAutomatic
+                              ? l10n.weatherAutomaticHeight
+                              : l10n.placeholderDash)
                         : number.format(altitude.round()),
-                    note: l10n.weatherAltitudeFt,
+                    note: isAutomatic
+                        ? l10n.weatherAutomaticMode
+                        : altitude != null
+                        ? l10n.weatherAltitudeFt
+                        : null,
                     onTap: waypoint == null
                         ? null
                         : () => unawaited(
@@ -249,15 +257,6 @@ class FlightWeatherDetailsDialog extends ConsumerWidget {
               ],
             ),
           ),
-          if (altitude == null) ...[
-            const SizedBox(height: 8),
-            Text(
-              l10n.weatherMissingAltitude,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: colors.onSurfaceVariant,
-              ),
-            ),
-          ],
           if (point.distanceMeters > 0) ...[
             const SizedBox(height: 8),
             Text(
@@ -442,15 +441,18 @@ class _MetricCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 2),
-          Text(
-            value,
-            style: theme.textTheme.titleLarge?.copyWith(
-              fontFamily: 'monospace',
-              fontWeight: FontWeight.bold,
-              color: highlighted ? colors.primary : colors.onSurface,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              value,
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontFamily: 'monospace',
+                fontWeight: FontWeight.bold,
+                color: highlighted ? colors.primary : colors.onSurface,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
           ),
           if (note case final note?)
             Text(

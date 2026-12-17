@@ -346,12 +346,17 @@ class _AircraftSettingsDialogState
           const SizedBox(height: 12),
           TextField(
             controller: _weatherAltitudeController,
+            onChanged: (_) => setState(() {}),
             keyboardType: const TextInputType.numberWithOptions(signed: true),
             decoration: InputDecoration(
               labelText: l10n.weatherDefaultAltitude,
               helperText: l10n.weatherAltitudeHelp,
+              hintText: l10n.weatherAutomaticAltitude,
+              floatingLabelBehavior: FloatingLabelBehavior.always,
               helperMaxLines: 3,
-              suffixText: l10n.weatherAltitudeFt,
+              suffixText: _weatherAltitudeController.text.isEmpty
+                  ? null
+                  : l10n.weatherAltitudeFt,
             ),
           ),
           const SizedBox(height: 12),

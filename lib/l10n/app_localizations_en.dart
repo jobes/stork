@@ -386,6 +386,45 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gpsNotificationText => 'Tracking location in background';
 
   @override
+  String get locationAccess => 'Location access';
+
+  @override
+  String get backgroundLocation => 'Background location';
+
+  @override
+  String get backgroundLocationAllowAllTheTime => 'Allow all the time';
+
+  @override
+  String get privacyPolicyTitle => 'Privacy Policy';
+
+  @override
+  String get privacyPolicyBody =>
+      'STORK collects and uses precise device location for navigation and Black Box flight recording, including in the background when the screen is locked or you switch apps. You can limit location access or revoke it in Android settings. This can interrupt navigation and recording.\n\nSTORK stores flight tracks, pilot and aircraft profiles, routes and settings on your device. Delete individual flights in Flight Records or clear app storage in Android settings to remove local app data. GPX files you export and copies you share remain outside the app. Delete those separately.\n\nOnline providers receive your IP address when you connect. If GPS is unavailable, STORK may use ipapi.co to estimate your location from your IP address. Flight weather sends coordinates to Open-Meteo for forecasts. Traffic services can receive the area you request. If you connect PureTrack, it processes your sign-in and traffic requests.\n\nIf you enable live position sharing, STORK sends your aircraft identifier and position to the Open Glider Network (OGN). Others may see and record your flight. OGN traffic can travel over unencrypted connections. Disable live sharing in aircraft settings to stop future transmissions.\n\nClearing local data does not delete copies held by recipients or providers. Their own privacy and retention policies apply. Contact them directly about deletion.\n\nFor privacy questions, contact the STORK maintainer through the profile at https://github.com/jobes. Do not post personal data or flight tracks in public issues.';
+
+  @override
+  String get locationAccessDisclosure =>
+      'STORK collects and uses location data to enable navigation and Black Box flight recording, including in the background when the screen is locked or you switch apps. Black Box saves flight tracks on this device. You can export and share them as GPX files. If flight weather is enabled, STORK sends location-derived coordinates to Open-Meteo to request forecasts. If you enable live sharing, STORK sends your position and aircraft identifier to OGN.';
+
+  @override
+  String get locationAccessForegroundInstructions =>
+      'You can allow location while using STORK. You can review or change location permissions in your device settings.';
+
+  @override
+  String locationAccessBackgroundInstructions(String option) {
+    return 'In Android settings, open Permissions, then Location, and select “$option” to allow background location. You can keep using STORK with location allowed only while using the app.';
+  }
+
+  @override
+  String get locationAccessContinue => 'Continue';
+
+  @override
+  String get locationAccessOpenSettings => 'Open Android settings';
+
+  @override
+  String get locationAccessSettingsUnavailable =>
+      'Could not open Android settings. Open STORK’s app info in Android settings to review its location permissions.';
+
+  @override
   String get altitude => 'Altitude';
 
   @override
@@ -3176,8 +3215,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get weatherAltitudeFt => 'ft AMSL';
 
   @override
-  String get weatherMissingAltitude =>
-      'Set the forecast altitude in the aircraft profile or at this waypoint.';
+  String get weatherAutomaticMode => 'Automatic';
+
+  @override
+  String get weatherAutomaticHeight => '1,000 ft AGL';
+
+  @override
+  String get weatherAutomaticAltitude => 'Automatic (1,000 ft AGL)';
 
   @override
   String get weatherInvalidAltitude => 'Enter a whole number in feet AMSL.';
