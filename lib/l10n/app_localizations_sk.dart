@@ -406,7 +406,7 @@ class AppLocalizationsSk extends AppLocalizations {
 
   @override
   String get locationAccessForegroundInstructions =>
-      'Polohu môžete povoliť počas používania STORK. Ak chcete neskôr zmeniť prístup k polohe na pozadí, otvorte Záznamy letov a vyberte Poloha na pozadí.';
+      'Polohu môžete povoliť počas používania aplikácie STORK. Povolenia na prístup k polohe môžete skontrolovať alebo zmeniť v nastaveniach zariadenia.';
 
   @override
   String locationAccessBackgroundInstructions(String option) {

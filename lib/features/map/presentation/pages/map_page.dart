@@ -379,12 +379,6 @@ class _MapPageState extends ConsumerState<MapPage> with WidgetsBindingObserver {
     final overlayTop = isEditingWidgets || controlScale > 1.0
         ? math.max(compassBarHeight, controlsBottom + MapControls.padding)
         : compassBarHeight;
-    final layout = MapWidgetLayout(
-      size: MediaQuery.sizeOf(context),
-      padding: safePadding,
-      scale: controlScale,
-      buttonScale: buttonScale,
-    );
 
     Widget instrument(
       String id,
@@ -402,30 +396,82 @@ class _MapPageState extends ConsumerState<MapPage> with WidgetsBindingObserver {
       );
     }
 
-    final startX = layout.speed.left;
-    double currentX = startX;
-    double currentY = layout.vario.bottom + MapWidgetLayout.gap;
-    final rightMargin = safePadding.right + MapControls.padding;
+    final startX = safePadding.left + MapControls.padding;
+    final rightEdge = screenWidth - safePadding.right - MapControls.padding;
     const itemGap = MapWidgetLayout.gap;
     final rowHeight = 60.0 * controlScale;
+    final instruments = <({String id, double width, Widget child})>[
+      if (isOilTempSupported)
+        (
+          id: 'oil_temp_widget',
+          width: 50,
+          child: const OilTempTelemetryWidget(),
+        ),
+      if (isOilPressureSupported)
+        (
+          id: 'oil_pressure_widget',
+          width: 50,
+          child: const OilPressureTelemetryWidget(),
+        ),
+      if (hasCylinderTemp)
+        (
+          id: 'cylinder_temp_widget',
+          width: 50,
+          child: const CylinderTempTelemetryWidget(),
+        ),
+      if (hasEgt)
+        (id: 'egt_widget', width: 50, child: const EgtTelemetryWidget()),
+      if (isFuelSupported)
+        (
+          id: 'fuel_status_widget',
+          width: 50,
+          child: const FuelStatusTelemetryWidget(),
+        ),
+      if (isEngineRpmSupported)
+        (
+          id: 'rpm_widget',
+          width: 150,
+          child: const RpmHorizontalTelemetryWidget(),
+        ),
+      if (isRadioSupported)
+        (
+          id: 'radio_widget',
+          width: 150,
+          child: const VhfRadioTelemetryWidget(),
+        ),
+    ];
 
-    Widget buildWidget(String id, double width, Widget child) {
-      if (currentX > startX && currentX + width > screenWidth - rightMargin) {
+    double currentX = startX;
+    int row = 0;
+    final instrumentSlots = <({double left, int row, double width})>[];
+    for (final item in instruments) {
+      final width = math.min(item.width, math.max(0.0, rightEdge - startX));
+      if (currentX > startX && currentX + width > rightEdge) {
         currentX = startX;
-        currentY += rowHeight + itemGap;
+        row++;
       }
-      final double left = currentX;
-      final double top = currentY;
+      instrumentSlots.add((left: currentX, row: row, width: width));
       currentX += width + itemGap;
-      return MapWidgetWrapper(
-        key: _widgetKeys.putIfAbsent(id, GlobalKey.new),
-        dragObstacles: () => _dragObstacles(id),
-        widgetId: id,
-        defaultTop: top,
-        defaultLeft: left,
-        child: child,
-      );
     }
+    final rowCount = instruments.isEmpty ? 0 : row + 1;
+    final layout = MapWidgetLayout(
+      size: MediaQuery.sizeOf(context),
+      padding: safePadding,
+      scale: controlScale,
+      buttonScale: buttonScale,
+      extraRows: showUtcClock ? rowCount : 0,
+    );
+    final startY = layout.vario.bottom + itemGap;
+    // Keep the bottom row available for the clock and navigation.
+    final availableHeight = math.max(0.0, layout.clock.top - startY);
+    final rowExtent = showUtcClock && rowCount > 0
+        ? math.min(rowHeight + itemGap, availableHeight / rowCount)
+        : rowHeight + itemGap;
+    final instrumentHeight = rowExtent - math.min(itemGap, rowExtent / 4);
+
+    final showNavigation =
+        navigationAsync.value?.isActive == true &&
+        navigationAsync.value?.points.isNotEmpty == true;
 
     final mapScaffold = Scaffold(
       onDrawerChanged: (isOpen) {
@@ -552,43 +598,22 @@ class _MapPageState extends ConsumerState<MapPage> with WidgetsBindingObserver {
               const FlightTimeTelemetryWidget(),
               Alignment.topRight,
             ),
-            if (isOilTempSupported)
-              buildWidget(
-                'oil_temp_widget',
-                50.0,
-                const OilTempTelemetryWidget(),
-              ),
-            if (isOilPressureSupported)
-              buildWidget(
-                'oil_pressure_widget',
-                50.0,
-                const OilPressureTelemetryWidget(),
-              ),
-            if (hasCylinderTemp)
-              buildWidget(
-                'cylinder_temp_widget',
-                50.0,
-                const CylinderTempTelemetryWidget(),
-              ),
-            if (hasEgt)
-              buildWidget('egt_widget', 50.0, const EgtTelemetryWidget()),
-            if (isFuelSupported)
-              buildWidget(
-                'fuel_status_widget',
-                50.0,
-                const FuelStatusTelemetryWidget(),
-              ),
-            if (isEngineRpmSupported)
-              buildWidget(
-                'rpm_widget',
-                150.0,
-                const RpmHorizontalTelemetryWidget(),
-              ),
-            if (isRadioSupported)
-              buildWidget(
-                'radio_widget',
-                150.0,
-                const VhfRadioTelemetryWidget(),
+            for (final (index, item) in instruments.indexed)
+              MapWidgetWrapper(
+                key: _widgetKeys.putIfAbsent(item.id, GlobalKey.new),
+                dragObstacles: () => _dragObstacles(item.id),
+                widgetId: item.id,
+                defaultLeft: instrumentSlots[index].left,
+                defaultTop: startY + instrumentSlots[index].row * rowExtent,
+                slot: showUtcClock
+                    ? Rect.fromLTWH(
+                        instrumentSlots[index].left,
+                        startY + instrumentSlots[index].row * rowExtent,
+                        instrumentSlots[index].width,
+                        instrumentHeight,
+                      )
+                    : null,
+                child: item.child,
               ),
             if (showUtcClock)
               instrument(
@@ -597,8 +622,7 @@ class _MapPageState extends ConsumerState<MapPage> with WidgetsBindingObserver {
                 const UtcClockWidget(),
                 Alignment.bottomLeft,
               ),
-            if (navigationAsync.value?.isActive == true &&
-                navigationAsync.value?.points.isNotEmpty == true)
+            if (showNavigation)
               MapWidgetWrapper(
                 key: _widgetKeys.putIfAbsent(
                   'navigation_widget',
@@ -606,9 +630,9 @@ class _MapPageState extends ConsumerState<MapPage> with WidgetsBindingObserver {
                 ),
                 dragObstacles: () => _dragObstacles('navigation_widget'),
                 widgetId: 'navigation_widget',
-                defaultTop: currentX == startX
-                    ? currentY
-                    : currentY + rowHeight + itemGap,
+                slot: showUtcClock ? layout.navigation : null,
+                alignment: Alignment.bottomLeft,
+                defaultTop: startY + rowCount * rowExtent,
                 defaultLeft: startX,
                 child: const NavigationTelemetryWidget(),
               ),

@@ -833,7 +833,7 @@ abstract class AppLocalizations {
   /// No description provided for @locationAccessForegroundInstructions.
   ///
   /// In en, this message translates to:
-  /// **'You can allow location while using STORK. To review background location later, open Flight Records and select Background location.'**
+  /// **'You can allow location while using STORK. You can review or change location permissions in your device settings.'**
   String get locationAccessForegroundInstructions;
 
   /// No description provided for @locationAccessBackgroundInstructions.

@@ -407,7 +407,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get locationAccessForegroundInstructions =>
-      'You can allow location while using STORK. To review background location later, open Flight Records and select Background location.';
+      'You can allow location while using STORK. You can review or change location permissions in your device settings.';
 
   @override
   String locationAccessBackgroundInstructions(String option) {

@@ -221,78 +221,74 @@ ForecastLocation _mixedEndpointProfileLocation(MixedAltitude mixed) =>
 
 /// Keep the request geometry independent of the profiles it downloads.
 /// Only mixed legs need absolute endpoint elevations before sampling.
-final resolvedWeatherPlanProvider =
-    Provider.autoDispose<List<ForecastRoutePoint>>((ref) {
-      final points = ref.watch(flightWeatherPlanProvider);
-      if (!points.any((p) => p.mixedAltitude != null) ||
-          !ref.watch(
-            appSettingsProvider.select(
-              (s) => s.value?.showFlightWeather ?? false,
-            ),
-          )) {
-        return points;
-      }
-      final profiles = ref.watch(flightForecastProfilesProvider).value;
-      final endpoints = <String, double?>{};
-      double? automaticFeet(MixedAltitude mixed) {
-        final id = mixed.automaticId;
-        final location = mixed.automaticLocation;
-        final ForecastReference? reference;
-        if (id != forecastOriginPointId && weatherPoint(points, id) != null) {
-          reference = ref
-              .watch(routeForecastReferenceProvider(id))
-              .unwrapPrevious()
-              .value;
-        } else {
-          // A moving origin or an already passed waypoint still uses the
-          // coordinates and airport of the original leg endpoint.
-          final previous = id == forecastOriginPointId
-              ? null
-              : ref.read(flightWeatherPlanProvider.notifier).previousWaypoint;
-          final airportId = previous?.airportId;
-          final airport = airportId == null || airportId.isEmpty
-              ? null
-              : ref
-                    .watch(
-                      airportMetadataProvider(
-                        airportId,
-                        previous?.airportCountry ?? '',
-                      ),
-                    )
-                    .value;
-          reference = (
-            terrainMeters: ref
-                .watch(forecastPointTerrainProvider(location))
-                .value,
-            airportMeters: airport?.elevation?.metersMsl,
-          );
-        }
-        final model = profiles
-            ?.series[forecastLocationKey(_mixedEndpointProfileLocation(mixed))];
-        final ground =
-            reference?.terrainMeters ??
-            reference?.airportMeters ??
-            model?.modelElevationMeters;
-        return ground == null
-            ? null
-            : ground / feetInMeters + automaticForecastHeightFeet;
-      }
+@riverpod
+List<ForecastRoutePoint> resolvedWeatherPlan(Ref ref) {
+  final points = ref.watch(flightWeatherPlanProvider);
+  if (!points.any((p) => p.mixedAltitude != null) ||
+      !ref.watch(
+        appSettingsProvider.select((s) => s.value?.showFlightWeather ?? false),
+      )) {
+    return points;
+  }
+  final profiles = ref.watch(flightForecastProfilesProvider).value;
+  final endpoints = <String, double?>{};
+  double? automaticFeet(MixedAltitude mixed) {
+    final id = mixed.automaticId;
+    final location = mixed.automaticLocation;
+    final ForecastReference? reference;
+    if (id != forecastOriginPointId && weatherPoint(points, id) != null) {
+      reference = ref
+          .watch(routeForecastReferenceProvider(id))
+          .unwrapPrevious()
+          .value;
+    } else {
+      // A moving origin or an already passed waypoint still uses the
+      // coordinates and airport of the original leg endpoint.
+      final previous = id == forecastOriginPointId
+          ? null
+          : ref.read(flightWeatherPlanProvider.notifier).previousWaypoint;
+      final airportId = previous?.airportId;
+      final airport = airportId == null || airportId.isEmpty
+          ? null
+          : ref
+                .watch(
+                  airportMetadataProvider(
+                    airportId,
+                    previous?.airportCountry ?? '',
+                  ),
+                )
+                .value;
+      reference = (
+        terrainMeters: ref.watch(forecastPointTerrainProvider(location)).value,
+        airportMeters: airport?.elevation?.metersMsl,
+      );
+    }
+    final model = profiles
+        ?.series[forecastLocationKey(_mixedEndpointProfileLocation(mixed))];
+    final ground =
+        reference?.terrainMeters ??
+        reference?.airportMeters ??
+        model?.modelElevationMeters;
+    return ground == null
+        ? null
+        : ground / feetInMeters + automaticForecastHeightFeet;
+  }
 
-      return points.map((point) {
-        final mixed = point.mixedAltitude;
-        if (mixed == null) return point;
-        final automatic = endpoints.putIfAbsent(
-          mixed.automaticId,
-          () => automaticFeet(mixed),
-        );
-        if (automatic == null) return point;
-        return point.copyWith(
-          altitudeFeet:
-              mixed.manualFeet +
-              (automatic - mixed.manualFeet) * mixed.automaticWeight,
-        );
-      }).toList();
-    });
+  return points.map((point) {
+    final mixed = point.mixedAltitude;
+    if (mixed == null) return point;
+    final automatic = endpoints.putIfAbsent(
+      mixed.automaticId,
+      () => automaticFeet(mixed),
+    );
+    if (automatic == null) return point;
+    return point.copyWith(
+      altitudeFeet:
+          mixed.manualFeet +
+          (automatic - mixed.manualFeet) * mixed.automaticWeight,
+    );
+  }).toList();
+}
 
 /// Latches the profile location for the moving aircraft. Small movements reuse
 /// the previous profile instead of requesting a new one every grid cell.

@@ -11,6 +11,7 @@ class MapWidgetLayout {
     required EdgeInsets padding,
     required double scale,
     required double buttonScale,
+    int extraRows = 0,
   }) {
     const margin = MapControls.padding;
     final controlsBottom =
@@ -22,9 +23,10 @@ class MapWidgetLayout {
     final right = size.width - padding.right - margin;
     final bottom = size.height - padding.bottom - margin;
     final width = math.max(0.0, (right - left - gap) / 2);
+    final rows = 3 + extraRows;
     final height = math.max(
       0.0,
-      math.min(66 * scale, (bottom - top - 2 * gap) / 3),
+      math.min(66 * scale, (bottom - top - (rows - 1) * gap) / rows),
     );
 
     Rect slot(double x, double y) => Rect.fromLTWH(x, y, width, height);
@@ -33,8 +35,9 @@ class MapWidgetLayout {
     vario = slot(left, speed.bottom + gap);
     flightTime = slot(right - width, vario.top);
     clock = slot(left, bottom - height);
+    navigation = slot(right - width, clock.top);
   }
 
   static const gap = 9.0;
-  late final Rect speed, altitude, vario, flightTime, clock;
+  late final Rect speed, altitude, vario, flightTime, clock, navigation;
 }
