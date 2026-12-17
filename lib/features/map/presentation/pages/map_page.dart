@@ -336,10 +336,16 @@ class _MapPageState extends ConsumerState<MapPage> with WidgetsBindingObserver {
     final isOilPressureSupported = ref.watch(
       telemetryProvider.select((t) => t.isOilPressureSupported),
     );
-    final hasCylinderTemp = ref.watch(
-      telemetryProvider.select((t) => t.isChtSupported),
+    final chtChannelCount = ref.watch(
+      telemetryProvider.select(
+        (t) => t.isChtSupported ? t.cylinderHeadTemperatures.length : 0,
+      ),
     );
-    final hasEgt = ref.watch(telemetryProvider.select((t) => t.isEgtSupported));
+    final egtChannelCount = ref.watch(
+      telemetryProvider.select(
+        (t) => t.isEgtSupported ? t.exhaustGasTemperatures.length : 0,
+      ),
+    );
     final isFuelSupported = ref.watch(
       telemetryProvider.select((t) => t.isFuelSupported),
     );
@@ -413,14 +419,21 @@ class _MapPageState extends ConsumerState<MapPage> with WidgetsBindingObserver {
           width: 50,
           child: const OilPressureTelemetryWidget(),
         ),
-      if (hasCylinderTemp)
+      if (chtChannelCount > 0)
         (
           id: 'cylinder_temp_widget',
-          width: 50,
+          width: CylinderTempTelemetryWidget.naturalWidth(
+            chtChannelCount,
+            controlScale,
+          ),
           child: const CylinderTempTelemetryWidget(),
         ),
-      if (hasEgt)
-        (id: 'egt_widget', width: 50, child: const EgtTelemetryWidget()),
+      if (egtChannelCount > 0)
+        (
+          id: 'egt_widget',
+          width: EgtTelemetryWidget.naturalWidth(egtChannelCount, controlScale),
+          child: const EgtTelemetryWidget(),
+        ),
       if (isFuelSupported)
         (
           id: 'fuel_status_widget',
