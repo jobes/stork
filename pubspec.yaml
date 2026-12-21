@@ -44,7 +44,7 @@ dependencies:
   maplibre: ^0.4.1
   flutter_dotenv: ^6.0.2
   path: ^1.9.1
-  path_provider: ^2.1.6
+  path_provider: ^2.1.7
   shelf: ^1.4.3
   sqlite3: ^3.9.3
   go_router: ^18.1.5
